@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.26',
+      version:     '1.3.27',
     });
   }
 
@@ -189,6 +189,9 @@
     '♻️ 未完了に戻す':                    '♻️ Unarchive',
     '未完了に戻す':                       'Unarchive',
     '完了にする':                         'Archive',
+    'プラグイン':                         'Plugins',
+    'プラグインを展開':                   'Expand plugins',
+    'プラグインを1行に収納':              'Collapse plugins to one row',
 
     // ── プロジェクトヘッダー / フィルター ────────────────────
     '＋ タスク追加':                      '＋ Add Task',
@@ -848,6 +851,7 @@
     s = s.replace(/^タスク #(\d+) を追加しました$/, 'Task #$1 added');
     s = s.replace(/^#(\d+) を「(.+)」に移動$/, '#$1 moved to "$2"');
     s = s.replace(/^「(.+)」を完了にしました$/, '"$1" archived');
+    s = s.replace(/^「(.+)」を完了にしますか？\n（完了にすると一覧の下部に移動します。あとから未完了に戻せます）$/, 'Archive "$1"?\n(It will move to the bottom of the list. You can unarchive it later.)');
     s = s.replace(/^「(.+)」を未完了に戻しました$/, '"$1" unarchived');
     s = s.replace(/^(C\d+) のURLをコピーしました$/, '$1 URL copied');
     s = s.replace(/^⚠️ (\d+)件の競合があります — Ctrl\+S で解決してください$/, '⚠️ $1 conflicts — press Ctrl+S to resolve');

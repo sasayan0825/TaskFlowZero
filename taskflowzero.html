@@ -228,6 +228,10 @@ html.mobile-mode #timer-banner,html.mobile-mode #timer-panel-btn{display:none !i
 #sidebar.collapsed #plugin-sidebar-items{padding:8px 4px}
 #sidebar.collapsed #plugin-sidebar-items .sidebar-item{justify-content:center;padding:8px 4px;gap:0;width:100%;box-sizing:border-box;overflow:hidden}
 #sidebar.collapsed #plugin-sidebar-items .sidebar-item-label{display:none !important}
+#plugin-fold-btn .plugin-fold-icon{display:none}
+#sidebar.collapsed #plugin-fold-btn{display:flex !important;justify-content:center;gap:2px !important;padding:6px 2px !important;margin:0 0 2px !important}
+#sidebar.collapsed #plugin-fold-btn .plugin-fold-icon{display:inline;font-size:14px;letter-spacing:0}
+#sidebar.collapsed #plugin-fold-btn .plugin-fold-text,#sidebar.collapsed #plugin-fold-btn .plugin-fold-chev{display:none}
 
 /* SIDEBAR */
 .sidebar-section{padding:16px 12px 8px}
@@ -7348,7 +7352,7 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.4.6';
+const APP_VERSION      = '1.4.7';
 const APP_VERSION_DATE = '2026-11-30';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
@@ -11741,6 +11745,8 @@ function _setArchiveBtnLabel(btn, archived) {
 }
 function toggleArchiveProject(id) {
   const p = getProject(id); if(!p) return;
+  // 完了にするときだけ確認する（未完了に戻すときは確認なし）
+  if (!p.archived && !confirm(`「${p.name}」を完了にしますか？\n（完了にすると一覧の下部に移動します。あとから未完了に戻せます）`)) return;
   p.archived = !p.archived;
   autoSave(id); renderSidebar();
   window.TaskFlow.emit('project-archive', { project: p, archived: p.archived });
@@ -15620,6 +15626,7 @@ window.TaskFlow = {
         if (def.hidden !== undefined)     btnNow.style.display = def.hidden ? 'none' : '';
       }
     }
+    _updatePluginFoldMark();
   },
 
   // ── プラグインメタ情報登録 API ──
@@ -15665,6 +15672,21 @@ window.TaskFlow = {
   },
 };
 
+// 収納中、強調表示（赤字など）のプラグイン項目があれば見出しに印（●）を出す
+function _updatePluginFoldMark() {
+  const mark = document.getElementById('plugin-fold-mark');
+  const list = document.getElementById('plugin-sidebar-list');
+  if (!mark || !list) return;
+  // 表示できるプラグイン項目が1つもなければ、見出しごとプラグイン欄を隠す
+  const wrapEl = document.getElementById('plugin-sidebar-items');
+  const anyVisible = window.TaskFlow._sidebarItems.some(function(d) { return !d.hidden; });
+  if (wrapEl) wrapEl.style.display = anyVisible ? '' : 'none';
+  const folded = list.dataset.folded === '1';
+  const alert = window.TaskFlow._sidebarItems.some(function(d) {
+    return !d.hidden && d.color !== undefined && d.color !== '' && d.color !== 'var(--muted)';
+  });
+  mark.style.display = (folded && alert) ? '' : 'none';
+}
 // サイドバープラグインアイテムの描画
 function _renderPluginSidebarItems() {
   let wrap = document.getElementById('plugin-sidebar-items');
@@ -15680,6 +15702,55 @@ function _renderPluginSidebarItems() {
   wrap.innerHTML = '';
   const sb = document.getElementById('sidebar');
   const collapsed = sb && sb.classList.contains('collapsed');
+  // 見出しボタン（クリックでプラグイン欄を1行に収納／展開。状態は localStorage に保存）
+  let _folded = false;
+  try { _folded = localStorage.getItem('taskflow-plugin-fold') === '1'; } catch(e) {}
+  const foldBtn = document.createElement('button');
+  foldBtn.id = 'plugin-fold-btn';
+  // 「ナビゲーション」「プロジェクト」の見出し（.sidebar-label）と同じ字体にする
+  foldBtn.className = 'sidebar-label';
+  foldBtn.style.cssText = 'width:100%;background:none;border:none;cursor:pointer;font-family:inherit;' +
+    'display:flex;align-items:center;gap:6px;margin:0 0 4px;padding:4px 8px;box-sizing:border-box;text-align:left';
+  // サイドバーを折りたたんだとき用のアイコン（通常幅では非表示、CSSで切替）
+  const foldIcon = document.createElement('span');
+  foldIcon.className = 'plugin-fold-icon';
+  foldIcon.textContent = '🔌';
+  const foldLabel = document.createElement('span');
+  foldLabel.className = 'plugin-fold-text';
+  foldLabel.textContent = 'プラグイン';
+  const foldMark = document.createElement('span');
+  foldMark.id = 'plugin-fold-mark';
+  foldMark.textContent = '●';
+  foldMark.title = '強調表示中の項目があります';
+  foldMark.style.cssText = 'display:none;color:var(--red);font-size:9px;line-height:1;position:relative;top:2px';
+  const foldChev = document.createElement('span');
+  foldChev.className = 'plugin-fold-chev';
+  foldChev.style.cssText = 'margin-left:auto;font-size:10px';
+  foldBtn.appendChild(foldIcon); foldBtn.appendChild(foldLabel); foldBtn.appendChild(foldMark); foldBtn.appendChild(foldChev);
+  // 開閉アニメーション用：外側は grid の行高を 1fr↔0fr で動かし、内側(listInner)に項目を入れる
+  const list = document.createElement('div');
+  list.id = 'plugin-sidebar-list';
+  list.style.cssText = 'display:grid;grid-template-rows:1fr';
+  const listInner = document.createElement('div');
+  listInner.style.cssText = 'min-height:0;overflow:hidden';
+  list.appendChild(listInner);
+  function _applyFold(f) {
+    list.dataset.folded = f ? '1' : '0';
+    list.style.gridTemplateRows = f ? '0fr' : '1fr';
+    foldChev.textContent = f ? '▸' : '▾';
+    foldBtn.title = f ? 'プラグインを展開' : 'プラグインを1行に収納';
+    foldBtn.setAttribute('aria-expanded', f ? 'false' : 'true');
+    _updatePluginFoldMark();
+  }
+  _applyFold(_folded);
+  foldBtn.addEventListener('click', function() {
+    _folded = !_folded;
+    try { localStorage.setItem('taskflow-plugin-fold', _folded ? '1' : '0'); } catch(e) {}
+    list.style.transition = 'grid-template-rows .22s ease';   // クリック時だけアニメーション（再描画時は動かさない）
+    _applyFold(_folded);
+  });
+  wrap.appendChild(foldBtn);
+  wrap.appendChild(list);
   window.TaskFlow._sidebarItems.forEach(function(def) {
     const btn = document.createElement('button');
     btn.className = 'sidebar-item';
@@ -15741,8 +15812,9 @@ function _renderPluginSidebarItems() {
         catch(e) { console.error('[TaskFlow Plugin click]', e); }
       };
     })(def));
-    wrap.appendChild(btn);
+    listInner.appendChild(btn);
   });
+  _updatePluginFoldMark();
 }
 
 // ── プラグインファイルの自動ロード ──
