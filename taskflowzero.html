@@ -449,9 +449,10 @@ html.mobile-mode .list-col-btn{display:none}
 html.mobile-mode .list-table th.qd-cell,html.mobile-mode .list-table td.qd-cell{position:sticky;right:0;z-index:1}
 html.mobile-mode .list-table th.qd-cell{background:var(--surface)}
 html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
-#undo-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(140px);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 14px;font-size:13px;z-index:9999;transition:transform .25s}
-#undo-toast.show{transform:translateX(-50%) translateY(0)}
-#undo-toast button{background:none;border:none;color:var(--accent);font-weight:700;font-size:13px;padding:6px 4px;cursor:pointer;white-space:nowrap;font-family:inherit}
+#undo-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(calc(100% + 76px + env(safe-area-inset-bottom,0px) + 24px));opacity:0;visibility:hidden;pointer-events:none;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 14px;font-size:13px;z-index:9999;transition:transform .25s,opacity .2s,visibility 0s linear .25s}
+/* v1.4.6: 非表示のとき、画面の下に上端が残らないよう、高さ＋下の余白ぶん下げて見えなくする */
+#undo-toast.show{transform:translateX(-50%) translateY(0);opacity:1;visibility:visible;pointer-events:auto;transition:transform .25s,opacity .2s,visibility 0s}
+#undo-toast button{background:none;border:none;color:var(--accent);font-weight:700;font-size:13px;padding:10px 8px;min-height:40px;cursor:pointer;white-space:nowrap;font-family:inherit;touch-action:manipulation}
 .mt-group-caret{display:inline-block;width:14px;font-size:10px}
 .mt-group-count{margin-left:8px;padding:0 7px;border-radius:8px;background:var(--surface3);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
 .assignee-avatar{width:22px;height:22px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--accent2)}
@@ -2830,45 +2831,70 @@ function openIDB() {
     req.onupgradeneeded = e => e.target.result.createObjectStore(IDB_STORE);
     req.onsuccess  = e => resolve(e.target.result);
     req.onerror    = e => reject(e.target.error);
+    req.onblocked  = () => reject(new Error('IDB blocked'));
+  });
+}
+
+// v1.4.6: 応答が返らない処理（切断されたフォルダのハンドル等）で画面が固まらないよう、待ち時間に上限を付ける。
+// 時間内に終わらなければ onTimeout の値で解決する（元の処理はバックグラウンドで続く）
+function _withTimeout(promise, ms, onTimeout) {
+  return new Promise(resolve => {
+    const t = setTimeout(() => resolve(onTimeout), ms);
+    Promise.resolve(promise).then(v => { clearTimeout(t); resolve(v); }, () => { clearTimeout(t); resolve(onTimeout); });
+  });
+}
+
+// v1.4.6: トランザクションの完了／失敗／中断のどれでも必ず結果が返る（旧実装は abort で永久に待ち続けることがあった）
+function _idbDone(tx) {
+  return new Promise((res, rej) => {
+    tx.oncomplete = () => res();
+    tx.onerror    = () => rej(tx.error || new Error('IDB tx error'));
+    tx.onabort    = () => rej(tx.error || new Error('IDB tx aborted'));
   });
 }
 
 // フォルダ履歴を読み込む → [{ handle, name, lastAccessed }] (新しい順)
 async function loadFolderHistory() {
+  let db = null;
   try {
-    const db  = await openIDB();
+    db = await openIDB();
     const tx  = db.transaction(IDB_STORE, 'readonly');
     const req = tx.objectStore(IDB_STORE).get(IDB_HISTORY_KEY);
     const result = await new Promise(res => {
       req.onsuccess = () => res(req.result || []);
       req.onerror   = () => res([]);
+      tx.onabort    = () => res([]);
     });
-    db.close();
-    return result;
+    // v1.4.6: 不正なデータが混ざっていても、画面全体が空にならないよう取り除く
+    if (!Array.isArray(result)) return [];
+    return result.filter(h => h && h.handle && typeof h.handle === 'object' && typeof h.name === 'string' && h.name);
   } catch(e) { return []; }
+  finally { try { if (db) db.close(); } catch(_) {} }
 }
 
 // フォルダ履歴を保存する
 async function saveFolderHistory(history) {
+  let db = null;
   try {
-    const db = await openIDB();
+    db = await openIDB();
     const tx = db.transaction(IDB_STORE, 'readwrite');
     tx.objectStore(IDB_STORE).put(history, IDB_HISTORY_KEY);
-    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
-    db.close();
+    await _idbDone(tx);
   } catch(e) { console.warn('IDB history save error:', e); }
+  finally { try { if (db) db.close(); } catch(_) {} }
 }
 
 // ハンドルを保存 + 履歴に追加（旧 saveHandleToIDB と同じシグネチャ）
 async function saveHandleToIDB(handle) {
+  let db = null;
   try {
     // 旧形式キーも更新（互換性）
-    const db = await openIDB();
+    db = await openIDB();
     const tx = db.transaction(IDB_STORE, 'readwrite');
     tx.objectStore(IDB_STORE).put(handle, IDB_ROOT_DIR_KEY);
-    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
-    db.close();
+    await _idbDone(tx);
   } catch(e) { console.warn('IDB save error:', e); }
+  finally { try { if (db) db.close(); } catch(_) {} }
 
   // 履歴に追加・更新
   try {
@@ -2883,24 +2909,29 @@ async function saveHandleToIDB(handle) {
 }
 
 async function loadHandleFromIDB() {
+  let db = null;
   try {
-    const db  = await openIDB();
+    db  = await openIDB();
     const tx  = db.transaction(IDB_STORE, 'readonly');
     const req = tx.objectStore(IDB_STORE).get(IDB_ROOT_DIR_KEY);
     return await new Promise((res) => {
       req.onsuccess = () => res(req.result || null);
       req.onerror   = () => res(null);
+      tx.onabort    = () => res(null);
     });
   } catch(e) { return null; }
+  finally { try { if (db) db.close(); } catch(_) {} }
 }
 
 async function clearHandleFromIDB() {
+  let db = null;
   try {
-    const db = await openIDB();
+    db = await openIDB();
     const tx = db.transaction(IDB_STORE, 'readwrite');
     tx.objectStore(IDB_STORE).delete(IDB_ROOT_DIR_KEY);
-    db.close();
+    await _idbDone(tx);
   } catch(e) {}
+  finally { try { if (db) db.close(); } catch(_) {} }
 }
 
 // 履歴から特定フォルダを削除する
@@ -3563,7 +3594,10 @@ async function _tryAutoOpenHashFolder(history) {
 }
 
 async function initFolderHistory() {
+  // v1.4.6: 描画が重なっても二重に出ないよう、最後に呼ばれたものだけを描画する
+  const seq = window._fhSeq = (window._fhSeq || 0) + 1;
   const history = await loadFolderHistory();
+  if (seq !== window._fhSeq) return;
 
   // 直リンクの自動オープン（起動時に1回だけ試行。TOPへ戻る・履歴削除後の再描画では行わない）
   if (window._pendingHashFolder && !window._hashAutoOpenTried) {
@@ -3591,7 +3625,11 @@ async function initFolderHistory() {
     // 「別のフォルダを開く」ボタンのパルスは行わない
   }
 
-  if (!history.length) return;
+  if (!history.length) {
+    const sec = document.getElementById('folder-history-section');
+    if (sec) sec.style.display = 'none';
+    return;
+  }
 
   const section = document.getElementById('folder-history-section');
   section.style.display = 'block';
@@ -3600,36 +3638,24 @@ async function initFolderHistory() {
   const empty = document.getElementById('folder-history-empty');
   list.innerHTML = '';
   list.appendChild(empty);
-
-  // 各エントリのアクセス許可を並列チェック
-  const permChecks = await Promise.all(history.map(async h => {
-    try {
-      const perm = await h.handle.queryPermission({ mode: 'readwrite' });
-      return perm === 'granted';
-    } catch(e) { return false; }
-  }));
-
-  if (!history.length) {
-    empty.style.display = 'block';
-    return;
-  }
   empty.style.display = 'none';
 
+  // v1.4.6: 履歴はアクセス許可の確認を待たずに先に描画し、許可の状態は確認できたものから反映する。
+  // 応答のないフォルダ（切断・同期中のネットワークフォルダなど）があっても、一覧は消えない
   history.forEach((entry, idx) => {
-    const hasPerm = permChecks[idx];
     const isTarget = _pendingFolder && entry.name === _pendingFolder;
     const item = document.createElement('div');
-    item.className = 'folder-history-item ' + (hasPerm ? 'has-perm' : 'no-perm') + (isTarget ? ' hash-target' : '');
+    item.className = 'folder-history-item no-perm' + (isTarget ? ' hash-target' : '');
     item.innerHTML = `
       <span class="folder-history-icon">📁</span>
       <div class="folder-history-info">
         <div class="folder-history-name" title="${esc(entry.name)}">${esc(entry.name)}</div>
-        <div class="folder-history-meta">${hasPerm ? '✅ アクセス許可あり' : '🔑 許可が必要'} · ${_fmtHistoryDate(entry.lastAccessed)}</div>
+        <div class="folder-history-meta">🔑 許可が必要 · ${_fmtHistoryDate(entry.lastAccessed)}</div>
       </div>
       <button class="btn btn-primary btn-sm folder-history-open" data-idx="${idx}">
-        ${hasPerm ? '↩ すぐに開く' : '↩ 開く'}
+        ↩ 開く
       </button>
-      <button class="folder-history-del" title="履歴から削除" data-name="${entry.name}">✕</button>`;
+      <button class="folder-history-del" title="履歴から削除" data-name="${esc(entry.name)}">✕</button>`;
 
     item.querySelector('.folder-history-open').addEventListener('click', () => openFolderFromHistory(idx));
     item.querySelector('.folder-history-del').addEventListener('click', (e) => {
@@ -3637,6 +3663,17 @@ async function initFolderHistory() {
       removeFolderHistoryItem(entry.name);
     });
     list.appendChild(item);
+
+    const check = Promise.resolve().then(() => entry.handle.queryPermission({ mode: 'readwrite' })).then(p => p === 'granted');
+    _withTimeout(check, 3000, false).then(ok => {
+      if (!ok || seq !== window._fhSeq || !item.isConnected) return;
+      item.classList.remove('no-perm');
+      item.classList.add('has-perm');
+      const meta = item.querySelector('.folder-history-meta');
+      if (meta) meta.textContent = `✅ アクセス許可あり · ${_fmtHistoryDate(entry.lastAccessed)}`;
+      const btn = item.querySelector('.folder-history-open');
+      if (btn && !btn.disabled) btn.textContent = '↩ すぐに開く';
+    });
   });
 }
 
@@ -3653,7 +3690,13 @@ async function openFolderFromHistory(idx) {
   if (btn) { btn.textContent = '読み込み中…'; btn.disabled = true; }
 
   try {
-    let perm = await entry.handle.queryPermission({ mode: 'readwrite' });
+    // v1.4.6: 応答が返らないフォルダ（切断・同期中のネットワークフォルダなど）で「読み込み中…」のまま固まらないよう、上限を付ける
+    let perm = await _withTimeout(entry.handle.queryPermission({ mode: 'readwrite' }), 5000, 'timeout');
+    if (perm === 'timeout') {
+      toast('フォルダに接続できません。「別のフォルダを開く」で選び直してください', 'error', 6000);
+      if (btn) { btn.textContent = '↩ 開く'; btn.disabled = false; }
+      return;
+    }
     if (perm !== 'granted') perm = await entry.handle.requestPermission({ mode: 'readwrite' });
     if (perm !== 'granted') {
       toast('アクセスが拒否されました', 'error');
@@ -3717,7 +3760,7 @@ async function createNewFile() {
     state.avatars = {};
     _baseSnapshots  = {};
     _dirtyProjects  = new Set();
-    await saveHandleToIDB(dir);
+    await _withTimeout(saveHandleToIDB(dir), 3000);
     await loadAvatars();
     initApp();
     toast('新規ファイルを作成しました', 'success');
@@ -3760,7 +3803,8 @@ async function _loadFromRootDir(rootDir) {
     await _loadLegacyFormat(legacyText);
   }
 
-  if (!IS_MOBILE_MODE) await saveHandleToIDB(rootDir);
+  // v1.4.6: 履歴の保存が止まっても、フォルダを開く処理は止めない（最大3秒待って先へ進む）
+  if (!IS_MOBILE_MODE) await _withTimeout(saveHandleToIDB(rootDir), 3000);
   await loadAvatars();
   initApp();
 }
@@ -7304,7 +7348,7 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.4.5';
+const APP_VERSION      = '1.4.6';
 const APP_VERSION_DATE = '2026-11-30';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
@@ -9065,8 +9109,15 @@ function mobileQuickToggleDone(ev, tid) {
   const label = STATUSES.find(x => x.id === to)?.label || to;
   const msg = to === 'done' ? `#${t.number} を完了にしました` : `#${t.number} を「${label}」に戻しました`;
   const undo = () => {
-    Object.assign(t, snap);
-    if (entry && t.activity) { const i = t.activity.indexOf(entry); if (i >= 0) t.activity.splice(i, 1); }
+    // v1.4.6: 自動保存のマージで、タスクのオブジェクトが新しいものに入れ替わることがある。
+    // 操作した時点のオブジェクトではなく、元に戻す時点のタスクを取り直して書き換える
+    const cur = getTask(pid, tid);
+    if (!cur) return;
+    Object.assign(cur, snap);
+    if (entry && cur.activity) {
+      const i = cur.activity.findIndex(a => a.type === 'status' && a.at === entry.at && a.text === entry.text);
+      if (i >= 0) cur.activity.splice(i, 1);
+    }
     autoSave(pid); renderCurrentView(); renderSidebar();
   };
   if (row) { row.style.transition = 'opacity .15s'; row.style.opacity = '.35'; }

@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.25',
+      version:     '1.3.26',
     });
   }
 
@@ -471,6 +471,7 @@
     '保存に失敗しました':                 'Save failed',
     '新規ファイルを作成しました':         'New file created',
     'フォルダを開けませんでした':         'Could not open folder',
+    'フォルダに接続できません。「別のフォルダを開く」で選び直してください': 'Cannot connect to the folder. Choose it again with "Open Another Folder".',
     'アクセスが拒否されました':           'Access denied',
     '既に最新です':                       'Already up to date',
     '更新に失敗しました':                 'Update failed',
