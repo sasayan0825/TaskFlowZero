@@ -274,11 +274,13 @@
   "title": "Home",
   "content": "# 見出し\n\nMarkdown本文",
   "order": 0,
-  "updatedAt": "2026-08-10T05:52:02.877Z"
+  "updatedAt": "2026-08-10T05:52:02.877Z",
+  "updatedBy": "佐藤"
 }
 ```
 
 - `order` は表示順（0始まり）
+- `updatedBy` は最終更新者の名前（v1.4.5〜）。省略してよい（省略したページは、更新者が表示されないだけ）
 - 最低1ページ（`title: "Home"`）を用意しておくと自然です
 - `content` はMarkdown文字列。空文字可
 

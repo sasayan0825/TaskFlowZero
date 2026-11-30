@@ -1,0 +1,32 @@
+{
+  "plugins": {
+    "value": [
+      {
+        "file": "plugin_lang.js",
+        "enabled": true,
+        "config": {}
+      },
+      {
+        "file": "plugin_overdue_badge.js",
+        "enabled": true,
+        "config": {}
+      },
+      {
+        "file": "plugin_search.js",
+        "enabled": true,
+        "config": {}
+      },
+      {
+        "file": "plugin_csv_export.js",
+        "enabled": true,
+        "config": {}
+      },
+      {
+        "file": "plugin_dashboard.js",
+        "enabled": true,
+        "config": {}
+      }
+    ],
+    "_updatedAt": "2026-11-30T06:41:05.207Z"
+  }
+}

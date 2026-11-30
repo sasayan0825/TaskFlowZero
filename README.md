@@ -4,7 +4,7 @@
 
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue.svg)](./LICENSE)
 [![Chrome / Edge](https://img.shields.io/badge/browser-Chrome%20%2F%20Edge-green.svg)](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)
-[![Version](https://img.shields.io/badge/version-v1.4.4-orange.svg)](./taskflowzero.html)
+[![Version](https://img.shields.io/badge/version-v1.4.5-orange.svg)](./taskflowzero.html)
 
 🔗 **[Try it now →](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)**
 
@@ -161,6 +161,7 @@ URLは `#[FolderName-]P1-42-C3` 形式に対応。特定のコメントへ直接
 | `plugin_lang.js` | 日本語 / 英語 切り替え |
 | `plugin_csv_export.js` | タスク一覧をCSVエクスポート |
 | `plugin_overdue_badge.js` | 期限切れタスク数をサイドバーに表示 |
+| `plugin_dashboard.js` | プロジェクトの状況（進捗率・マイルストーン別の遅れ判定・メンバー別の負荷）を確認するビュータブと、全プロジェクトを横断したグラフ付きの画面（本体 v1.4.4 以降） |
 
 ### プラグイン管理UI
 

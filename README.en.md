@@ -4,7 +4,7 @@
 
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue.svg)](./LICENSE)
 [![Chrome / Edge](https://img.shields.io/badge/browser-Chrome%20%2F%20Edge-green.svg)](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)
-[![Version](https://img.shields.io/badge/version-v1.4.4-orange.svg)](./taskflowzero.html)
+[![Version](https://img.shields.io/badge/version-v1.4.5-orange.svg)](./taskflowzero.html)
 
 🔗 **[Try it now →](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)**
 
@@ -164,6 +164,7 @@ Extend functionality with plugins. Installing one through the Plugin Manager UI 
 | `plugin_lang.js` | Switch UI language between Japanese and English |
 | `plugin_csv_export.js` | Export task list to CSV |
 | `plugin_overdue_badge.js` | Show overdue task count in the sidebar |
+| `plugin_dashboard.js` | A view tab showing project status (progress, milestone delay status, workload by member) and an all-projects screen with charts (requires v1.4.4 or later) |
 
 ### Plugin Manager UI
 

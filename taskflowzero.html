@@ -404,6 +404,9 @@ button.filter-select:hover{background:var(--surface3)}
 .list-milestone-dot{width:8px;height:8px;border-radius:50%}
 .list-milestone-count{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto}
 .list-table{width:100%;border-collapse:collapse}
+/* v1.4.5: 画面が狭いとき、タイトル列が潰れて1文字ずつ折り返されないよう最小幅を確保する（足りない分は横スクロール） */
+.list-table th:nth-child(2){min-width:300px}
+.list-table td.due-cell{white-space:nowrap}
 .list-table th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:9}
 .list-table td{padding:9px 12px;border-bottom:1px solid rgba(42,53,80,.5);font-size:13px;vertical-align:middle}
 .list-table tr{cursor:pointer;transition:background .1s}
@@ -433,6 +436,22 @@ html.light .list-table tbody tr:hover td{background:#dce6f5}
 .my-tasks-group-row td{padding:9px 8px 6px;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
 .my-tasks-group-row.overdue td{color:var(--red)}
 .my-tasks-group-row.today td{color:var(--orange)}
+.col-sum{font-size:11px;color:var(--muted);padding:0 4px 6px;min-height:14px;font-family:'JetBrains Mono',monospace}
+.wiki-toolbar-meta{margin-left:10px;font-size:11px;font-weight:400;color:var(--muted)}
+.list-col-btn{margin-left:auto;align-self:center;margin-right:12px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:var(--radius);font-size:12px;padding:3px 10px;cursor:pointer;font-family:inherit;white-space:nowrap}
+.list-col-btn:hover{color:var(--text);border-color:var(--border2)}
+html.mobile-mode .list-col-btn{display:none}
+.list-table th.qd-cell{width:52px;text-align:center}
+.list-table td.qd-cell{width:52px;text-align:center;padding:0 4px}
+.qd-box{display:inline-block;width:26px;height:26px;border-radius:50%;border:2px solid var(--border2);box-sizing:border-box;vertical-align:middle;position:relative;transition:background .12s,border-color .12s}
+.qd-box.on{background:var(--green);border-color:var(--green)}
+.qd-box.on::after{content:'';position:absolute;left:7px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+html.mobile-mode .list-table th.qd-cell,html.mobile-mode .list-table td.qd-cell{position:sticky;right:0;z-index:1}
+html.mobile-mode .list-table th.qd-cell{background:var(--surface)}
+html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
+#undo-toast{position:fixed;left:50%;bottom:calc(76px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(140px);display:flex;align-items:center;gap:14px;max-width:calc(100vw - 24px);background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);box-shadow:var(--shadow);padding:10px 14px;font-size:13px;z-index:9999;transition:transform .25s}
+#undo-toast.show{transform:translateX(-50%) translateY(0)}
+#undo-toast button{background:none;border:none;color:var(--accent);font-weight:700;font-size:13px;padding:6px 4px;cursor:pointer;white-space:nowrap;font-family:inherit}
 .mt-group-caret{display:inline-block;width:14px;font-size:10px}
 .mt-group-count{margin-left:8px;padding:0 7px;border-radius:8px;background:var(--surface3);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600}
 .assignee-avatar{width:22px;height:22px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--accent2)}
@@ -1593,7 +1612,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
           <div id="settings-nav-sync"    class="settings-nav-item"        onclick="showSettingsPane('sync')">📱 スマホ連携<span id="sync-unsent" class="sync-unsent" style="display:none"></span></div>
           <div id="settings-nav-files"   class="settings-nav-item"        onclick="showSettingsPane('files')">📎 添付ファイル</div>
           <div id="settings-nav-accounts" class="settings-nav-item"       onclick="showSettingsPane('accounts')">👤 アカウント</div>
-          <div id="settings-nav-holidays" class="settings-nav-item"       onclick="showSettingsPane('holidays')">🗓 共通の休み</div>
+          <div id="settings-nav-holidays" class="settings-nav-item"       onclick="showSettingsPane('holidays')">📅 共通の休み</div>
           <div id="settings-nav-plugins" class="settings-nav-item"        onclick="showSettingsPane('plugins')">🔌 プラグイン</div>
         </div>
         <!-- 右ペイン -->
@@ -1664,7 +1683,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
             <div id="accounts-body"></div>
           </div>
           <div id="settings-pane-holidays" style="display:none">
-            <div style="font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text)">🗓 共通の休み</div>
+            <div style="font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text)">📅 共通の休み</div>
             <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:14px;max-width:760px">全プロジェクトのガントチャートに反映する休みです。日付をクリックすると休みのON/OFFを切り替えられ、ドラッグで範囲をまとめて切り替えられます（変更はその場で保存されます）。プロジェクトごとの指定が優先されます。</div>
             <div id="holidays-body"></div>
           </div>
@@ -1817,6 +1836,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
             <span>✓</span> 完了 <span id="ltab-closed-count" style="font-family:'JetBrains Mono',monospace;font-size:11px;margin-left:4px;color:var(--muted)"></span>
           </div>
           <div class="list-tab" id="ltab-all" onclick="setListTab('all')">全て</div>
+          <button type="button" class="list-col-btn" id="list-col-settings-btn" onclick="openListColumnSettings()" title="リストに表示する列を設定します">⚙ 列の設定</button>
         </div>
         <div class="list-body-wrap">
           <div class="list-body-inner">
@@ -1828,22 +1848,22 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
       <!-- KANBAN VIEW -->
       <div id="kanban-view">
         <div class="kanban-col">
-          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-todo)"></div><span class="col-label">To Do</span><span class="col-count" id="cnt-todo">0</span></div>
+          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-todo)"></div><span class="col-label">To Do</span><span class="col-count" id="cnt-todo">0</span></div><div class="col-sum" id="sum-todo" title="SP合計／工数（実績/見積）"></div>
           <div class="kanban-cards" id="cards-todo" data-status="todo" ondragover="onDragOver(event)" ondrop="onDrop(event,'todo')" ondragleave="onDragLeave(event)"></div>
           <button class="btn-add-task" onclick="openTaskModal('todo')">＋ タスクを追加</button>
         </div>
         <div class="kanban-col">
-          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-inprogress)"></div><span class="col-label">進行中</span><span class="col-count" id="cnt-inprogress">0</span></div>
+          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-inprogress)"></div><span class="col-label">進行中</span><span class="col-count" id="cnt-inprogress">0</span></div><div class="col-sum" id="sum-inprogress" title="SP合計／工数（実績/見積）"></div>
           <div class="kanban-cards" id="cards-inprogress" data-status="inprogress" ondragover="onDragOver(event)" ondrop="onDrop(event,'inprogress')" ondragleave="onDragLeave(event)"></div>
           <button class="btn-add-task" onclick="openTaskModal('inprogress')">＋ タスクを追加</button>
         </div>
         <div class="kanban-col">
-          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-review)"></div><span class="col-label">レビュー</span><span class="col-count" id="cnt-review">0</span></div>
+          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-review)"></div><span class="col-label">レビュー</span><span class="col-count" id="cnt-review">0</span></div><div class="col-sum" id="sum-review" title="SP合計／工数（実績/見積）"></div>
           <div class="kanban-cards" id="cards-review" data-status="review" ondragover="onDragOver(event)" ondrop="onDrop(event,'review')" ondragleave="onDragLeave(event)"></div>
           <button class="btn-add-task" onclick="openTaskModal('review')">＋ タスクを追加</button>
         </div>
         <div class="kanban-col">
-          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-done)"></div><span class="col-label">完了</span><span class="col-count" id="cnt-done">0</span></div>
+          <div class="kanban-col-header"><div class="col-indicator" style="background:var(--col-done)"></div><span class="col-label">完了</span><span class="col-count" id="cnt-done">0</span></div><div class="col-sum" id="sum-done" title="SP合計／工数（実績/見積）"></div>
           <div class="kanban-cards" id="cards-done" data-status="done" ondragover="onDragOver(event)" ondrop="onDrop(event,'done')" ondragleave="onDragLeave(event)"></div>
           <button class="btn-add-task" onclick="openTaskModal('done')">＋ タスクを追加</button>
         </div>
@@ -2099,6 +2119,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
           <span style="font-size:11px;color:var(--muted);margin-left:8px">実績</span>
           <div id="panel-actual-hours" style="font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--text);min-width:32px">—</div>
         </div>
+        <div id="panel-effort-summary" style="font-size:11px;color:var(--muted);padding:0 0 4px"></div>
       </div>
       <div class="meta-field">
         <div class="meta-label">マイルストーン</div>
@@ -2488,6 +2509,8 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
           <label class="ps-check-row"><input type="checkbox" id="ps-col-storypoints">    SP</label>
           <label class="ps-check-row"><input type="checkbox" id="ps-col-estimated">      工数（予定）</label>
           <label class="ps-check-row"><input type="checkbox" id="ps-col-actual">         工数（実績）</label>
+          <label class="ps-check-row"><input type="checkbox" id="ps-col-remaining">      工数（残り）</label>
+          <label class="ps-check-row"><input type="checkbox" id="ps-col-burnrate">       消化率</label>
           <label class="ps-check-row"><input type="checkbox" id="ps-col-startdate">      開始日</label>
           <label class="ps-check-row"><input type="checkbox" id="ps-col-duedate">        期限</label>
         </div>
@@ -4446,7 +4469,7 @@ function _tryTextMergeFields(res, b, m, d, target) {
 const _PROJ_HANDLED = new Set(['id','number','deleted','tasks','milestones','events','wikiPages','weeklyNotes','nextTaskNum','wiki','name','description','startDate','endDate','members','color','archived','projectSettings']);
 const _TASK_HANDLED = new Set(['id','comments','checklist','activity','likes','bookmarks','_deletedCommentIds','nextCommentNo','estimatedHours','actualHours','creator','createdAtTime','title','status','assignee','startDate','dueDate','storyPoints','baseEstimatedHours','description','milestoneId','labels','priority','completedAt','completedAtTime','completedBy']);
 const _MS_HANDLED = new Set(['id','name','description','startDate','endDate','color']);
-const _WP_HANDLED = new Set(['id','title','content','order','updatedAt']);
+const _WP_HANDLED = new Set(['id','title','content','order','updatedAt','updatedBy']);   // v1.4.5: updatedBy（最終更新者）を追加
 
 function threeWayMerge(base, mine, disk) {
   // Work on deep copies
@@ -4638,6 +4661,8 @@ function threeWayMerge(base, mine, disk) {
           // 本文は行単位で3-wayマージ（変更箇所が重ならなければ自動マージ）
           autoMerged += _tryTextMergeFields(wpFieldRes, wb, wm, wd, mergedWpItem);
           if (wm.updatedAt || wd.updatedAt) mergedWpItem.updatedAt = (wm.updatedAt || '') > (wd.updatedAt || '') ? wm.updatedAt : wd.updatedAt;
+          // 最終更新者は、更新日時が新しいほうに合わせる（競合にはしない）
+          if (wm.updatedBy || wd.updatedBy) mergedWpItem.updatedBy = (((wm.updatedAt || '') > (wd.updatedAt || '')) ? wm.updatedBy : wd.updatedBy) || wm.updatedBy || wd.updatedBy;
           if (wpFieldRes.conflictFields.length > 0) {
             conflicts.push({
               kind: 'wikipage',
@@ -5845,7 +5870,24 @@ function sanitizeMdHtml(html){
   // 再パースしても内容が変わらない形になるまで2回通す（mutation XSS 対策）
   return _sanOnce(_sanOnce(String(html == null ? '' : html)));
 }
-function mdParse(raw){ return sanitizeMdHtml(marked.parse(raw)); }
+// v1.4.5: CDNにもローカルにも marked.min.js がない環境で「marked is not defined」になっていたため、
+//         本文をそのまま表示し、何を置けばよいかを案内する
+const _libWarned = {};
+function _libMissingText(file) {
+  return `${file} を読み込めませんでした。ネットワークに接続できない環境では、taskflowzero.html と同じフォルダに ${file} を置いてください（READMEの「オフライン環境」を参照）`;
+}
+function _warnLibMissing(file) {
+  if (_libWarned[file]) return;
+  _libWarned[file] = true;
+  toast(_libMissingText(file), 'error', 12000);
+}
+function mdParse(raw){
+  if (typeof marked === 'undefined') {
+    _warnLibMissing('marked.min.js');
+    return '<pre style="white-space:pre-wrap;margin:0;font-family:inherit">' + esc(String(raw == null ? '' : raw)) + '</pre>';
+  }
+  return sanitizeMdHtml(marked.parse(raw));
+}
 
 // 読み込んだプロジェクトJSON内の、HTML/JS を壊しうる文字を含むIDを無効化する。
 // ・IDは AI が作るJSONなどで自由な文字列になりうるため（空白・日本語・& なども正常）、形式は限定しない。
@@ -7262,8 +7304,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.4.4';
-const APP_VERSION_DATE = '2026-11-27';
+const APP_VERSION      = '1.4.5';
+const APP_VERSION_DATE = '2026-11-30';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -8521,7 +8563,7 @@ function renderList() {
   });
 
   // Build single unified table
-  const gcs = _listPortraitCompact() ? 2 : 10;   // グループ行の結合列数（スマホ縦持ちは「#」「タイトル」の2列だけ）
+  const gcs = (_listPortraitCompact() ? 2 : 12) + (IS_MOBILE_MODE ? 1 : 0);   // グループ行の結合列数（スマホ縦持ちは「#」「タイトル」と右端のチェック枠だけ）
   let rows = '';
   (p.milestones||[]).forEach(ms => {
     const msTasks = grouped[ms.id]||[];
@@ -8552,8 +8594,8 @@ function renderList() {
       <colgroup>
         <col style="width:60px"><col><col data-col="checklist" style="width:110px">
         <col data-col="status" style="width:90px"><col data-col="assignee" style="width:130px"><col data-col="storyPoints" style="width:55px">
-        <col data-col="estimatedHours" style="width:75px"><col data-col="actualHours" style="width:75px">
-        <col data-col="startDate" style="width:95px"><col data-col="dueDate" style="width:95px">
+        <col data-col="estimatedHours" style="width:75px"><col data-col="actualHours" style="width:75px"><col data-col="remainingHours" style="width:75px"><col data-col="burnRate" style="width:75px">
+        <col data-col="startDate" style="width:95px"><col data-col="dueDate" style="width:95px">${IS_MOBILE_MODE ? '<col class="qd-col" style="width:52px">' : ''}
       </colgroup>
       <thead>
         <tr>
@@ -8565,8 +8607,11 @@ function renderList() {
           <th data-col="storyPoints">SP</th>
           <th data-col="estimatedHours" style="text-align:right;padding-right:8px">見積(h)</th>
           <th data-col="actualHours" style="text-align:right;padding-right:8px">実績(h)</th>
+          <th data-col="remainingHours" style="text-align:right;padding-right:8px">残り(h)</th>
+          <th data-col="burnRate" style="text-align:right;padding-right:8px">消化率</th>
           <th data-col="startDate">開始日</th>
           <th data-col="dueDate">期限</th>
+          ${IS_MOBILE_MODE ? '<th class="qd-cell">✓</th>' : ''}
         </tr>
       </thead>
       ${rows}
@@ -8805,20 +8850,25 @@ function buildListRow(t) {
     <td class="sp-cell" data-col="storyPoints">${t.storyPoints>0?`<span style="background:rgba(79,142,255,.15);color:var(--accent);padding:1px 7px;border-radius:4px">${t.storyPoints}</span>`:'—'}</td>
     <td data-col="estimatedHours" style="text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">${t.estimatedHours>0?t.estimatedHours:'—'}</td>
     <td data-col="actualHours" style="text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;${t.actualHours>0&&t.estimatedHours>0?(t.actualHours>t.estimatedHours?'color:var(--red)':'color:var(--green)'):'color:var(--muted)'}">${t.actualHours>0?t.actualHours:'—'}</td>
+    ${_listRemainCell(t)}
+    ${_listBurnCell(t)}
     <td class="due-cell${_taskDatesInvalid(t)?' date-invalid-cell':''}" data-col="startDate"${_taskDatesInvalid(t)?' title="期限が開始日より前です"':''}>${t.startDate?fmtFull(t.startDate):'—'}</td>
     <td class="due-cell ${dueCls}${_taskDatesInvalid(t)?' date-invalid-cell':''}" data-col="dueDate"${_taskDatesInvalid(t)?' title="期限が開始日より前です"':''}>${t.dueDate?fmtFull(t.dueDate):'—'}${relDueHtml(t)}</td>
+    ${_qdCell(t)}
   </tr>`;
 }
 
 // projectSettings.checklistColumns に従い、リストビューの列表示/非表示を切り替える
 function _applyListColumnVisibility(p) {
   const cols = (p && p.projectSettings && p.projectSettings.checklistColumns) || {};
-  const keys = ['checklist','status','assignee','storyPoints','estimatedHours','actualHours','startDate','dueDate'];
+  const keys = ['checklist','status','assignee','storyPoints','estimatedHours','actualHours','remainingHours','burnRate','startDate','dueDate'];
   const table = document.getElementById('list-table-main');
   if (!table) return;
+  // 工数の4列（見積・実績・残り・消化率）は、設定が未保存のときは非表示（v1.4.5〜）。それ以外は表示
+  const defaultHidden = ['estimatedHours','actualHours','remainingHours','burnRate'];
   keys.forEach(k => {
-    // 未設定（undefined）はデフォルト表示、false のときのみ非表示
-    const visible = cols[k] !== false;
+    // 未設定（undefined）のときは既定値に従い、保存済みの値があればそれに従う
+    const visible = cols[k] === undefined ? !defaultHidden.includes(k) : cols[k] !== false;
     table.querySelectorAll(`[data-col="${k}"]`).forEach(el => {
       el.style.display = visible ? '' : 'none';
     });
@@ -8839,6 +8889,8 @@ function renderKanban() {
     const cnt = document.getElementById('cnt-'+s.id);
     const ct = tasks.filter(t=>t.status===s.id);
     cnt.textContent = ct.length;
+    const sumEl = document.getElementById('sum-'+s.id);
+    if (sumEl) sumEl.textContent = _kanbanColumnSum(ct);
     col.innerHTML = '';
     if (!ct.length) { col.innerHTML='<div style="text-align:center;padding:20px;font-size:12px;color:var(--muted)">タスクなし</div>'; return; }
     ct.forEach(t => col.appendChild(createTaskCard(t, msMap)));
@@ -8892,6 +8944,133 @@ function onDrop(e,status){
   }
   autoSave(state.currentProjectId); renderKanban(); renderSidebar();
   if(old!==status) toast(`#${t.number} を「${STATUSES.find(s=>s.id===status)?.label}」に移動`,'success');
+}
+
+// ═══════════════════════════════════════
+// v1.4.5: 工数の表示ヘルパー・カンバン列合計・Wiki最終更新・リスト列設定への導線
+// ═══════════════════════════════════════
+function _h1(n) { return String(Math.round((Number(n) || 0) * 10) / 10); }
+
+function _listRemainCell(t) {
+  const est = Number(t.estimatedHours) || 0, act = Number(t.actualHours) || 0;
+  const base = "text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;";
+  if (!(est > 0)) return `<td data-col="remainingHours" style="${base}color:var(--muted)">—</td>`;
+  const over = act > est;
+  return `<td data-col="remainingHours" style="${base}color:${over ? 'var(--red)' : 'var(--muted)'}">${over ? '-' + _h1(act - est) : _h1(est - act)}</td>`;
+}
+function _listBurnCell(t) {
+  const est = Number(t.estimatedHours) || 0, act = Number(t.actualHours) || 0;
+  const base = "text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;";
+  if (!(est > 0)) return `<td data-col="burnRate" style="${base}color:var(--muted)">—</td>`;
+  const rate = Math.round(act / est * 100);
+  return `<td data-col="burnRate" style="${base}color:${act > est ? 'var(--red)' : 'var(--muted)'}">${rate}%</td>`;
+}
+
+function _kanbanColumnSum(list) {
+  let sp = 0, est = 0, act = 0;
+  list.forEach(t => { sp += Number(t.storyPoints) || 0; est += Number(t.estimatedHours) || 0; act += Number(t.actualHours) || 0; });
+  const parts = [];
+  if (sp > 0) parts.push(`SP ${_h1(sp)}`);
+  if (est > 0 || act > 0) parts.push(`${_h1(act)}/${_h1(est)}h`);
+  return parts.join(' · ');
+}
+
+function _refreshWikiMeta(page) {
+  const titleEl = document.getElementById('wiki-toolbar-title-text');
+  if (!titleEl) return;
+  const old = document.getElementById('wiki-toolbar-meta');
+  if (old) old.remove();
+  if (!page || !page.updatedAt) return;
+  const m = document.createElement('span');
+  m.id = 'wiki-toolbar-meta';
+  m.className = 'wiki-toolbar-meta';
+  m.textContent = `最終更新: ${fmtDatetime(page.updatedAt)}${page.updatedBy ? ' ' + page.updatedBy : ''}`;
+  titleEl.appendChild(m);
+}
+
+function openListColumnSettings() {
+  const pid = state.currentProjectId;
+  if (!pid) return;
+  openProjectSettings(pid);
+  switchPsTab('basic');
+}
+
+// ═══════════════════════════════════════
+// v1.4.5: スマホのリスト — 詳細を開かずに、右端のチェック枠で完了／未完了を切り替える
+//   状態変更の内容（completedAt/By・アクティビティ）はカンバンのドラッグと同じ。差分パッケージにもそのまま乗る
+// ═══════════════════════════════════════
+function _qdCell(t) {
+  if (!IS_MOBILE_MODE) return '';
+  const on = t.status === 'done';
+  return `<td class="qd-cell" onclick="mobileQuickToggleDone(event,'${jsq(t.id)}')"><span class="qd-box${on ? ' on' : ''}" role="checkbox" aria-checked="${on}"></span></td>`;
+}
+
+// 完了にする前のステータスを、直近の「→ 完了」のログから取り出す（見つからなければ未着手）
+function _qdPrevStatus(t) {
+  const doneLabel = (STATUSES.find(x => x.id === 'done') || {}).label || '完了';
+  const acts = t.activity || [];
+  for (let i = acts.length - 1; i >= 0; i--) {
+    const a = acts[i];
+    if (!a || a.type !== 'status') continue;
+    const m = /<b>(.+?)<\/b>\s*→\s*<b>(.+?)<\/b>/.exec(a.text || '');
+    if (m && m[2] === doneLabel) {
+      const st = STATUSES.find(x => x.label === m[1]);
+      if (st && st.id !== 'done') return st.id;
+    }
+  }
+  return 'todo';
+}
+
+// ステータスの変更（onDrop と同じ記録）。追加したアクティビティを返す
+function _qdApply(t, status) {
+  const old = t.status;
+  t.status = status;
+  const by = getMyName() || null;
+  if (status === 'done' && !t.completedAt) { t.completedAt = today(); t.completedAtTime = new Date().toISOString(); t.completedBy = by; }
+  else if (status === 'done' && old !== 'done') { t.completedBy = by; }
+  else if (status !== 'done') { t.completedAt = null; t.completedAtTime = null; t.completedBy = null; }
+  if (old === status) return null;
+  const sOld = STATUSES.find(x => x.id === old)?.label || old;
+  const sNew = STATUSES.find(x => x.id === status)?.label || status;
+  if (!t.activity) t.activity = [];
+  const entry = { type: 'status', icon: '🔄', text: `ステータスを <b>${sOld}</b> → <b>${sNew}</b> に変更`, at: new Date().toISOString(), by: by || undefined };
+  t.activity.push(entry);
+  return entry;
+}
+
+let _undoToastTimer = null;
+function showUndoToast(msg, onUndo) {
+  let el = document.getElementById('undo-toast');
+  if (!el) { el = document.createElement('div'); el.id = 'undo-toast'; document.body.appendChild(el); }
+  el.innerHTML = '';
+  const span = document.createElement('span'); span.textContent = msg;
+  const btn = document.createElement('button'); btn.type = 'button'; btn.textContent = '元に戻す';
+  btn.onclick = () => { clearTimeout(_undoToastTimer); el.classList.remove('show'); onUndo(); };
+  el.appendChild(span); el.appendChild(btn);
+  el.classList.add('show');
+  clearTimeout(_undoToastTimer);
+  _undoToastTimer = setTimeout(() => el.classList.remove('show'), 5000);
+}
+
+function mobileQuickToggleDone(ev, tid) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  const pid = state.currentProjectId;
+  const t = getTask(pid, tid);
+  if (!t) return;
+  const snap = { status: t.status, completedAt: t.completedAt || null, completedAtTime: t.completedAtTime || null, completedBy: t.completedBy || null };
+  const to = t.status === 'done' ? _qdPrevStatus(t) : 'done';
+  const row = ev && ev.currentTarget && ev.currentTarget.closest ? ev.currentTarget.closest('tr') : null;
+  const entry = _qdApply(t, to);
+  autoSave(pid);
+  const label = STATUSES.find(x => x.id === to)?.label || to;
+  const msg = to === 'done' ? `#${t.number} を完了にしました` : `#${t.number} を「${label}」に戻しました`;
+  const undo = () => {
+    Object.assign(t, snap);
+    if (entry && t.activity) { const i = t.activity.indexOf(entry); if (i >= 0) t.activity.splice(i, 1); }
+    autoSave(pid); renderCurrentView(); renderSidebar();
+  };
+  if (row) { row.style.transition = 'opacity .15s'; row.style.opacity = '.35'; }
+  setTimeout(() => { renderCurrentView(); renderSidebar(); showUndoToast(msg, undo); }, row ? 150 : 0);
 }
 
 // ═══════════════════════════════════════
@@ -8958,7 +9137,17 @@ function renderBurndown() {
     } else actualData.push(null);
   }
   const ctx=document.getElementById('burndown-chart').getContext('2d');
-  burndownChart=new Chart(ctx,{type:'line',data:{labels,datasets:[
+  if (typeof Chart === 'undefined') {
+    _warnLibMissing('chart.min.js');
+    const _cv = document.getElementById('burndown-chart');
+    if (_cv && _cv.parentElement && !document.getElementById('burndown-chart-msg')) {
+      const m = document.createElement('div');
+      m.id = 'burndown-chart-msg';
+      m.style.cssText = 'padding:24px;font-size:12px;color:var(--muted);text-align:center';
+      m.textContent = _libMissingText('chart.min.js');
+      _cv.parentElement.insertBefore(m, _cv);
+    }
+  } else burndownChart=new Chart(ctx,{type:'line',data:{labels,datasets:[
     {label:'理想線',data:idealData,borderColor:'rgba(107,127,168,.5)',borderDash:[6,3],borderWidth:2,pointRadius:0,fill:false,tension:0},
     {label:'実績',data:actualData,borderColor:'#4f8eff',backgroundColor:'rgba(79,142,255,.1)',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#4f8eff',fill:true,tension:.3,spanGaps:false}
   ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7fa8',font:{size:12}}},tooltip:{backgroundColor:'#1a2234',borderColor:'#2a3550',borderWidth:1,titleColor:'#e2e8f4',bodyColor:'#6b7fa8',callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y??'—'} pt`}}},scales:{x:{grid:{color:'rgba(42,53,80,.5)'},ticks:{color:'#6b7fa8',font:{size:11},maxTicksLimit:12}},y:{grid:{color:'rgba(42,53,80,.5)'},ticks:{color:'#6b7fa8',font:{size:11}},min:0,title:{display:true,text:'ストーリーポイント',color:'#6b7fa8',font:{size:11}}}}}});
@@ -9875,6 +10064,7 @@ function renderWiki() {
   const page = _currentWikiPage(p);
   const titleEl = document.getElementById('wiki-toolbar-title-text');
   if (titleEl) titleEl.textContent = '📖 ' + (page ? page.title : 'Wiki');
+  _refreshWikiMeta(page);
   const content = page ? (page.content || '') : '';
   // 編集中は textarea を上書きしない（入力中の内容を保護）
   if (_wikiMode === 'edit') return;
@@ -9908,7 +10098,7 @@ function _wikiApplyEdit(page, raw, ta) {
     }
   }
   page.content = result;
-  page.updatedAt = new Date().toISOString();
+  page.updatedAt = new Date().toISOString(); page.updatedBy = getMyName() || undefined; _refreshWikiMeta(page);
   _wikiEditBase = { pageId: page.id, content: result };
   if (ta && ta.value !== result) {
     // カーソル位置を保ったままtextareaを更新（最初に違う位置より後ろにあれば長さの差だけずらす）
@@ -9964,7 +10154,7 @@ function renameWikiPage(pageId) {
   const trimmed = title.trim();
   if (!trimmed) return;
   page.title = trimmed;
-  page.updatedAt = new Date().toISOString();
+  page.updatedAt = new Date().toISOString(); page.updatedBy = getMyName() || undefined; _refreshWikiMeta(page);
   autoSave(state.currentProjectId);
   renderWiki();
   toast('ページ名を変更しました', 'success');
@@ -10934,7 +11124,7 @@ function _psDefaultSettings() {
     tabs: { kanban: true, gantt: true, burndown: true, wiki: true },
     checklistColumns: {
       checklist: true, status: true, assignee: true, storyPoints: true,
-      estimatedHours: true, actualHours: true, startDate: true, dueDate: true
+      estimatedHours: false, actualHours: false, remainingHours: false, burnRate: false, startDate: true, dueDate: true   // v1.4.5: 工数の4列は既定で非表示
     },
     taskTemplates: [],
     labels: [],
@@ -11016,6 +11206,8 @@ function openProjectSettings(pid) {
   document.getElementById('ps-col-storypoints').checked = !!_psProjectSettings.checklistColumns.storyPoints;
   document.getElementById('ps-col-estimated').checked   = !!_psProjectSettings.checklistColumns.estimatedHours;
   document.getElementById('ps-col-actual').checked      = !!_psProjectSettings.checklistColumns.actualHours;
+  document.getElementById('ps-col-remaining').checked   = !!_psProjectSettings.checklistColumns.remainingHours;
+  document.getElementById('ps-col-burnrate').checked    = !!_psProjectSettings.checklistColumns.burnRate;
   document.getElementById('ps-col-startdate').checked   = !!_psProjectSettings.checklistColumns.startDate;
   document.getElementById('ps-col-duedate').checked     = !!_psProjectSettings.checklistColumns.dueDate;
 
@@ -11397,6 +11589,8 @@ function saveProjectSettings() {
     storyPoints:    document.getElementById('ps-col-storypoints').checked,
     estimatedHours: document.getElementById('ps-col-estimated').checked,
     actualHours:    document.getElementById('ps-col-actual').checked,
+    remainingHours: document.getElementById('ps-col-remaining').checked,
+    burnRate:       document.getElementById('ps-col-burnrate').checked,
     startDate:      document.getElementById('ps-col-startdate').checked,
     dueDate:        document.getElementById('ps-col-duedate').checked
   };
@@ -14013,6 +14207,18 @@ function updateHoursDisplay(t) {
       actEl.style.color = t.actualHours > t.estimatedHours ? 'var(--red)' : 'var(--green)';
     } else {
       actEl.style.color = 'var(--text)';
+    }
+  }
+  // v1.4.5: 残り見積と消化率（見積が入っているときだけ）
+  const sumEl = document.getElementById('panel-effort-summary');
+  if (sumEl) {
+    const est = Number(t.estimatedHours) || 0, act = Number(t.actualHours) || 0;
+    if (est > 0) {
+      const rate = Math.round(act / est * 100);
+      sumEl.textContent = act > est ? `見積を ${_h1(act - est)}h 超過・消化率 ${rate}%` : `残り ${_h1(est - act)}h・消化率 ${rate}%`;
+      sumEl.style.color = act > est ? 'var(--red)' : 'var(--muted)';
+    } else {
+      sumEl.textContent = '';
     }
   }
 }

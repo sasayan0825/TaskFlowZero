@@ -113,6 +113,7 @@ TaskFlowZero はデータを「フォルダ」単位で管理します。
       ├── plugin_lang.js       ← 言語切り替えプラグイン
       ├── plugin_search.js     ← 全体検索プラグイン
       ├── plugin_overdue_badge.js ← 期限切れバッジプラグイン
+      ├── plugin_dashboard.js  ← ダッシュボードプラグイン
       └── plugin_csv_export.js ← CSVエクスポートプラグイン
 
 【データフォルダと本体フォルダは別でも構いません】
@@ -811,6 +812,10 @@ TaskFlowZero はプラグインで機能を拡張できます。
                            プロジェクト・マイルストーンで絞り込み可。Ctrl+Shift+F）
   plugin_overdue_badge.js  期限切れバッジ（期限を過ぎた未完了タスクの件数を
                            サイドバーに表示。クリックで一覧）
+  plugin_dashboard.js      ダッシュボード（プロジェクトのビュータブに、進捗率・期限の状況、
+                           マイルストーン別の遅れ判定、メンバー別の負荷を表示。サイドバーの
+                           「ダッシュボード（全体）」から、全プロジェクトを横断したグラフ付きの
+                           画面も開ける。本体 v1.4.4 以降）
   plugin_csv_export.js     CSVエクスポート（タスク一覧をCSVで出力）
 
   プラグインを自作する場合は docs/PLUGIN_DEVELOPER_GUIDE.txt を参照してください。

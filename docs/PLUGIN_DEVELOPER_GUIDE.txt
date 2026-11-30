@@ -2,8 +2,11 @@
   TaskFlowZero プラグイン開発者ガイド
 ================================================================================
 
-  対象バージョン: TaskFlowZero v1.2.3（4-7章のみ v1.4.4）
-  本ガイド最終更新: 2026-11-27
+  対象バージョン: TaskFlowZero v1.2.3（4-7章のみ v1.4.4、5-8章の updatedBy のみ v1.4.5）
+  本ガイド最終更新: 2026-11-30
+    - 5-8章 WikiPage に updatedBy（最終更新者。v1.4.5〜）を追加
+
+  2026-11-27
     - 4-7章「集計・表示ヘルパー」を追加（TaskFlow.calcProgress / TaskFlow.relDue、v1.4.4〜）。
       他の章は、2026-11-05 時点（v1.2.3）の内容のまま
 
@@ -1120,6 +1123,7 @@ TaskFlow.relDue(task)
     content:   string,  // 本文（Markdown）
     order:     number,  // 表示順（0始まり）
     updatedAt: string,  // ISO 8601形式 最終更新日時
+    updatedBy?: string, // 最終更新者の名前（v1.4.5〜。省略可。古いページには無い）
   }
 
   ※ 新規プロジェクトには最低1ページ（title: "Home"）を用意しておくのが

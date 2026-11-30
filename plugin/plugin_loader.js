@@ -1,23 +1,17 @@
 // ================================================================
-//  plugin/plugins.js  - TaskFlowZero プラグインマニフェスト
-//  このファイルはプラグイン管理UIから自動生成されます。
+//  plugin/plugin_loader.js  - TaskFlowZero プラグインローダー
+//  プラグイン名は含みません（一覧は plugin_manifest.js を参照）。
+//  通常このファイルを直接編集する必要はありません。
 // ================================================================
 
 (function () {
   'use strict';
 
-  const PLUGINS = [
-    'plugin_lang.js',
-    'plugin_overdue_badge.js',
-    'plugin_search.js',
-    'plugin_csv_export.js',
-  ];
-
   var base = (function () {
     var scripts = document.querySelectorAll('script[src]');
     for (var i = 0; i < scripts.length; i++) {
       var src = scripts[i].src;
-      if (src.indexOf('plugins.js') !== -1) {
+      if (src.indexOf('plugin_loader.js') !== -1) {
         return src.substring(0, src.lastIndexOf('/') + 1);
       }
     }
@@ -25,12 +19,13 @@
   })();
 
   function loadNext(index) {
-    if (index >= PLUGINS.length) return;
+    var list = window.TFZ_PLUGIN_LIST || [];
+    if (index >= list.length) return;
     var s = document.createElement('script');
-    s.src = base + PLUGINS[index];
+    s.src = base + list[index];
     s.onload  = function () { loadNext(index + 1); };
     s.onerror = function () {
-      console.warn('[plugins.js] not found: ' + PLUGINS[index]);
+      console.warn('[plugin_loader.js] not found: ' + list[index]);
       loadNext(index + 1);
     };
     document.head.appendChild(s);

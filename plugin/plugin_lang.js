@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.24',
+      version:     '1.3.25',
     });
   }
 
@@ -644,6 +644,14 @@
     '実績/見積(h)':                      'Actual / Est. (h)',
     '担当なし':                              'Unassigned',
     '担当: 自分':                          'Assignee: me',
+    // ── v1.4.5：残り・消化率、列設定、取り消し ──
+    '残り(h)':                          'Left (h)',
+    '消化率':                              'Used %',
+    '工数（残り）':                        'Hours (remaining)',
+    '⚙ 列の設定':                        '⚙ Columns',
+    'リストに表示する列を設定します':      'Choose which columns to show in the list',
+    'SP合計／工数（実績/見積）':        'Total SP / hours (actual/est.)',
+    '元に戻す':                            'Undo',
     '担当者を変更':                       'Change assignee',
     '＋ アカウントを追加':                '＋ Add Account',
     'スマホモードでは閲覧のみです。追加・削除・変更はPC版で行ってください': 'View only in mobile mode. Add, delete and edit accounts on the PC version.',
@@ -725,7 +733,7 @@
     'すでに登録されています':             'Already registered',
 
     // ── 共通の休み／休みカレンダー（v1.4.0〜） ──
-    '🗓 共通の休み':                      '🗓 Common Holidays',
+    '📅 共通の休み':                      '📅 Common Holidays',
     '全プロジェクトのガントチャートに反映する休みです。日付をクリックすると休みのON/OFFを切り替えられ、ドラッグで範囲をまとめて切り替えられます（変更はその場で保存されます）。プロジェクトごとの指定が優先されます。':
       'Holidays applied to the Gantt chart of every project. Click a date to turn it on or off, or drag to switch a range at once (changes are saved immediately). Each project\'s own settings take priority.',
     '日付をクリックで切り替え、ドラッグで範囲をまとめて切り替えられます。共通の休みは「設定 → 共通の休み」で登録します。このプロジェクトの指定が優先されます。':
@@ -927,6 +935,14 @@
     s = s.replace(/^完了 (\d+)\/(\d+)件$/, 'Done $1/$2 tasks');
     s = s.replace(/^SP未設定 (\d+)件を平均 ([\d.]+)SP で換算$/, '$1 task(s) without SP counted as the average $2 SP');
     s = s.replace(/^担当: (.+)$/, 'Assignee: $1');   // メンション一覧（v1.4.4）
+    // v1.4.5：詳細パネルの残り・消化率、取り消しトースト、ライブラリ未読込の案内
+    s = s.replace(/^残り ([\d.]+)h・消化率 (\d+)%$/, 'Left $1h · Used $2%');
+    s = s.replace(/^見積を ([\d.]+)h 超過・消化率 (\d+)%$/, 'Over estimate by $1h · Used $2%');
+    s = s.replace(/^#(\d+) を完了にしました$/, '#$1 marked as done');
+    s = s.replace(/^最終更新: (.+)$/, 'Last updated: $1');   // Wikiのツールバー
+    s = s.replace(/^#(\d+) を「(.+)」に戻しました$/, (m, n, lab) => '#' + n + ' moved back to "' + (DICT[lab] || lab) + '"');
+    s = s.replace(/^(\S+) を読み込めませんでした。ネットワークに接続できない環境では、taskflowzero\.html と同じフォルダに (\S+) を置いてください（READMEの「オフライン環境」を参照）$/,
+      'Could not load $1. If there is no network access, put $2 in the same folder as taskflowzero.html (see "Offline" in the README).');
     s = s.replace(/^編集済み (.+)$/, 'Edited $1');
     s = s.replace(/^今日 (\d+:\d+)$/, 'Today $1');
     // フォルダ履歴の「アクセス許可あり · 今日 08:47」などの複合文字列
