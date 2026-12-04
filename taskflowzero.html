@@ -1693,20 +1693,21 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
             <div id="holidays-body"></div>
           </div>
           <div id="settings-pane-plugins" style="display:none">
-            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;gap:12px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-wrap:wrap">
               <div style="font-size:16px;font-weight:600;color:var(--text)">プラグイン管理</div>
-              <div style="display:flex;align-items:center;gap:12px">
-                <div style="font-size:11px;color:var(--muted)">変更後はページをリロードして反映</div>
-                <button class="btn btn-secondary btn-sm" onclick="selectPluginDirManually()"
-                  title="データフォルダ配下の自動作成ではなく、任意のフォルダ（htmlと同じフォルダなど）を明示的に選び直します">
-                  📁 プラグインフォルダを変更
-                </button>
-                <button class="btn btn-secondary btn-sm" onclick="resetPluginDirHandle()"
-                  title="別のプロジェクトと同名フォルダのプラグイン設定が混ざって表示される場合などに使用します">
-                  🔄 フォルダ選択をやり直す
-                </button>
-              </div>
+              <div style="font-size:11px;color:var(--muted)">変更後はページをリロードして反映</div>
             </div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:10px;max-width:760px">実際に読み込まれるのは taskflowzero.html と同じ場所の plugin フォルダです。管理中のフォルダがそれと異なると、有効/無効の切替・保存・設定は次回起動に反映されません。</div>
+            <div class="plugin-folder-bar">
+              <span style="flex-shrink:0">管理中のフォルダ</span>
+              <span class="plugin-folder-name" id="plugin-folder-name">-</span>
+              <button class="btn btn-secondary btn-sm" style="flex-shrink:0" onclick="selectPluginDirManually()"
+                title="taskflowzero.html と同じ場所にある plugin フォルダを選びます（taskflowzero.html のあるフォルダを選んだ場合は、その中の plugin フォルダを使います）">
+                📁 HTMLと同じ場所の plugin を選択
+              </button>
+            </div>
+            <div id="plugin-folder-notice" style="display:none;margin-top:8px;max-width:760px"></div>
+            <div style="height:16px"></div>
 
             <!-- ドロップゾーン -->
             <div style="margin-bottom:20px">
@@ -2950,6 +2951,8 @@ async function removeFolderFromHistory(name) {
 let _pluginDirHandle = null;
 let _pluginList = [];   // 現在編集中のプラグインリスト
 let _pluginDirty = false;
+let _pluginDirTemporary = false;   // 記憶した手動フォルダの権限を確認できず、一時的に自動フォルダを使っている間 true（IDBは書き換えない）
+let _pluginFolderStatus = null;     // 直近に判定した「管理フォルダ＝読み込みフォルダ」の結果
 
 // プラグインフォルダのハンドルは「どのプロジェクトフォルダ（ルート）で選んだか」に
 // 紐付けて保存する。同じブラウザで複数のプロジェクトフォルダを開いた際に、
@@ -2982,18 +2985,16 @@ async function loadPluginDirFromIDB() {
   } catch(e) { return null; }
 }
 
-// 「フォルダ選択をやり直す」用: 記憶されたプラグインフォルダのハンドルをIDBから削除する。
-// file:// ページはオリジンがフォルダ間で共有されるため、別プロジェクトと同名の
-// ルートフォルダを開いた場合などに古い（無関係な）ハンドルを参照し続けてしまうことがある。
-// その場合の復旧手段としてこの関数を使う。
-async function deletePluginDirFromIDB() {
+// plugin_manifest.js に書き込まれた「フォルダID」を読む（無ければ null）。
+// 実行時の window.TFZ_PLUGIN_FOLDER_ID と突き合わせて、管理中のフォルダが
+// 実際に読み込まれているフォルダと同じかどうかを判定するために使う。
+async function _readPluginManifestId(dirHandle) {
   try {
-    const db = await openIDB();
-    const tx = db.transaction(IDB_STORE, 'readwrite');
-    tx.objectStore(IDB_STORE).delete(_pluginDirIdbKey());
-    await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = rej; });
-    db.close();
-  } catch(e) { console.warn('IDB plugin dir delete error:', e); }
+    const fh = await dirHandle.getFileHandle('plugin_manifest.js', { create: false });
+    const text = await (await fh.getFile()).text();
+    const m = text.match(/TFZ_PLUGIN_FOLDER_ID\s*=\s*['"]([^'"]+)['"]/);
+    return m ? m[1] : null;
+  } catch(e) { return null; }
 }
 
 // plugin_manifest.js（新形式: window.TFZ_PLUGIN_LIST）を優先して読み取る。
@@ -3023,6 +3024,9 @@ async function readPluginsFromDir(dirHandle) {
 //    混在しており、セキュリティソフトのヒューリスティック検知（ローダー/ドロッパー型の
 //    挙動パターン）に引っかかりやすかった。データとロジックを分離することでリスクを下げる。
 async function writePluginsToDir(dirHandle, plugins) {
+  // フォルダID: 既存のマニフェストにあれば引き継ぎ、無ければ新規に発行する
+  var folderId = await _readPluginManifestId(dirHandle);
+  if (!folderId) folderId = 'tfz-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
   // --- plugin_manifest.js（データのみ。ロジックを含まない） ---
   var manifestLines = [
     '// ================================================================',
@@ -3035,6 +3039,7 @@ async function writePluginsToDir(dirHandle, plugins) {
   ];
   plugins.forEach(function(p) { manifestLines.push("  '" + p + "',"); });
   manifestLines.push('];');
+  manifestLines.push("window.TFZ_PLUGIN_FOLDER_ID = '" + folderId + "';");
   var manifestContent = manifestLines.join('\n') + '\n';
   var mfh = await dirHandle.getFileHandle('plugin_manifest.js', { create: true });
   var mw = await mfh.createWritable();
@@ -3118,32 +3123,34 @@ async function initPluginPane() {
   if (listEl) listEl.innerHTML =
     '<div style="color:var(--muted);font-size:12px;text-align:center;padding:12px">読み込み中...</div>';
 
-  // IDBから復元
-  if (!_pluginDirHandle) {
-    _pluginDirHandle = await loadPluginDirFromIDB();
-  }
+  // 手動で選んだフォルダ（IDBの記憶）を優先する。一時フォルダ使用中は毎回IDBから引き直して再試行する
+  const stored = (!_pluginDirTemporary && _pluginDirHandle) || await loadPluginDirFromIDB();
+  _pluginDirTemporary = false;
 
-  if (_pluginDirHandle) {
+  if (stored) {
     try {
-      const perm = await _pluginDirHandle.queryPermission({ mode: 'readwrite' });
-      if (perm !== 'granted') {
-        await _pluginDirHandle.requestPermission({ mode: 'readwrite' });
-      }
+      let perm = await stored.queryPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') perm = await stored.requestPermission({ mode: 'readwrite' });
+      if (perm !== 'granted') throw new Error('permission: ' + perm);
+      _pluginDirHandle = stored;
       // このタイミングで plugin-settings.json を読み込む（アプリ起動時に権限未許可で
       // 読めていなかった場合のフォールバック。既存ファイルがあればそれを尊重する）
       await loadPluginSettings();
       const filesOnDisk = await readPluginsFromDir(_pluginDirHandle);
       _pluginList = _buildPluginListFromDiskAndSettings(filesOnDisk);
       renderPluginList();
+      await _updatePluginFolderBar();
       return;
     } catch(e) {
+      // 権限を確認できなかった。記憶したフォルダはIDBに残したまま、今回だけ自動フォルダを使う
       _pluginDirHandle = null;
+      _pluginDirTemporary = true;
     }
   }
 
-  // 未設定 or 権限切れ → フォルダ選択ダイアログは出さず、ルートフォルダ（project_P*.json
-  // が置かれている場所＝基本はHTMLファイルと同じ場所）配下の "plugin" フォルダを自動的に
-  // 作成・使用する。ルートフォルダの読み書き権限は既に許可済みのため、追加の許可ダイアログも出ない。
+  // 未設定 or 権限を確認できない → フォルダ選択ダイアログは出さず、ルートフォルダ（project_P*.json
+  // が置かれている場所）配下の "plugin" フォルダを自動的に作成・使用する。
+  // ルートフォルダの読み書き権限は既に許可済みのため、追加の許可ダイアログも出ない。
   if (!state.rootDirHandle) {
     toast('プロジェクトフォルダが開かれていません', 'error');
     renderPluginList();
@@ -3152,14 +3159,13 @@ async function initPluginPane() {
   try {
     const dir = await state.rootDirHandle.getDirectoryHandle('plugin', { create: true });
     _pluginDirHandle = dir;
-    await savePluginDirToIDB(dir);
-    // 新規に作成した plugin フォルダの plugin-settings.json を読み込む
-    // （既存フォルダの場合は既存の設定を引き継ぎ、旧 settings.json に
-    // 残っていた設定があれば移行する）
+    // 権限エラーによる一時利用のときは記憶（IDB）を上書きしない
+    if (!_pluginDirTemporary) await savePluginDirToIDB(dir);
     await loadPluginSettings();
     const filesOnDisk = await readPluginsFromDir(dir);
     _pluginList = _buildPluginListFromDiskAndSettings(filesOnDisk);
     renderPluginList();
+    await _updatePluginFolderBar();
   } catch(e) {
     toast('プラグインフォルダの作成に失敗しました', 'error');
     renderPluginList();
@@ -3169,18 +3175,27 @@ async function initPluginPane() {
 // 後方互換（他からの呼び出し残骸がある場合の保険）
 async function openPluginModal() { showSettings(); showSettingsPane('plugins'); }
 
-// 「プラグインフォルダを変更」ボタンのハンドラ。
-// データフォルダ配下への自動作成（initPluginPane のフォールバック）とは別に、
-// 任意の場所（例: taskflowzero.html と同じフォルダなど）を明示的に選び直したい
-// 場合のための手動選択フロー。データフォルダの位置を開始位置のヒントとして
-// 渡すことで、多くの場合 1〜2 階層たどるだけで目的のフォルダに到達できる。
+// 「HTMLと同じ場所の plugin を選択」ボタンのハンドラ。
+// 実際に読み込まれるのは taskflowzero.html と同じ場所の plugin フォルダのため、管理画面が
+// 読み書きするフォルダをそれに合わせるための手動選択フロー。
+// taskflowzero.html のあるフォルダ（plugin の親）を選ばれた場合は、その中の plugin を使う。
 async function selectPluginDirManually() {
   try {
     const opts = { mode: 'readwrite' };
     if (state.rootDirHandle) opts.startIn = state.rootDirHandle; // データフォルダ位置から開始
-    const dir = await window.showDirectoryPicker(opts);
+    let dir = await window.showDirectoryPicker(opts);
+
+    // plugin_manifest.js / plugins.js が無く、直下に plugin フォルダがあれば、そちらを使う
+    let hasPluginFiles = false;
+    for (const f of ['plugin_manifest.js', 'plugins.js']) {
+      try { await dir.getFileHandle(f, { create: false }); hasPluginFiles = true; break; } catch(e) {}
+    }
+    if (!hasPluginFiles) {
+      try { dir = await dir.getDirectoryHandle('plugin', { create: false }); } catch(e) { /* そのまま使う */ }
+    }
 
     _pluginDirHandle = dir;
+    _pluginDirTemporary = false;
     _pluginDirty = false;
     await savePluginDirToIDB(dir); // 以後はこの手動選択フォルダが優先的に使われる
 
@@ -3188,6 +3203,7 @@ async function selectPluginDirManually() {
     const filesOnDisk = await readPluginsFromDir(dir);
     _pluginList = _buildPluginListFromDiskAndSettings(filesOnDisk);
     renderPluginList();
+    await _updatePluginFolderBar();
     toast('プラグインフォルダを変更しました', 'success');
   } catch(e) {
     if (e.name === 'AbortError') return; // ユーザーがダイアログをキャンセル
@@ -3195,21 +3211,60 @@ async function selectPluginDirManually() {
   }
 }
 
-// 「フォルダ選択をやり直す」ボタンのハンドラ。
-// IDBに記憶された（別プロジェクトと同名フォルダによる衝突などで誤った可能性のある）
-// プラグインフォルダのハンドルを破棄し、現在開いているプロジェクトフォルダ配下の
-// plugin フォルダを改めて自動的に使い直す（initPluginPane のフォールバック経路と同じ処理）。
-async function resetPluginDirHandle() {
-  const msg = _pluginDirty
-    ? '保存されていない変更は失われます。プラグインフォルダの選択をやり直しますか？'
-    : 'プラグインフォルダの記憶をリセットし、データフォルダ配下の plugin フォルダを自動的に使い直します'
-      + '（手動で選択したフォルダを設定していた場合、その設定も解除されます）。よろしいですか？';
-  if (!confirm(msg)) return;
-  await deletePluginDirFromIDB();
-  _pluginDirHandle = null;
-  _pluginDirty = false;
-  await initPluginPane();
-  toast('プラグインフォルダの選択をリセットしました', 'success');
+// 管理中のフォルダが「実際に読み込まれるフォルダ（HTMLと同じ場所の plugin）」と同じかを判定する。
+//   match    : 一致（フォルダID、またはIDが無い旧形式では有効プラグイン一覧の一致で判断）
+//   mismatch : 不一致
+//   notfound : 実行時にプラグインのマニフェストが読み込まれていない（HTML隣に plugin が無い）
+//   unknown  : 判定できない
+async function _checkPluginFolderMatch(afterSave) {
+  if (!_pluginDirHandle) return 'unknown';
+  const rtList = window.TFZ_PLUGIN_LIST;
+  if (!Array.isArray(rtList)) return afterSave ? 'unknown' : 'notfound';
+  let diskId = null, diskList = [];
+  try {
+    diskId = await _readPluginManifestId(_pluginDirHandle);
+    diskList = await readPluginsFromDir(_pluginDirHandle);
+  } catch(e) { return 'unknown'; }
+  const rtId = window.TFZ_PLUGIN_FOLDER_ID;
+  if (rtId && diskId) return rtId === diskId ? 'match' : 'mismatch';
+  // どちらかにIDが無い（旧形式）→ 一覧で比較。保存直後は一覧が変わるため直前の判定を維持する
+  if (afterSave) return (_pluginFolderStatus === 'match' || _pluginFolderStatus === 'mismatch') ? _pluginFolderStatus : 'unknown';
+  return JSON.stringify(rtList) === JSON.stringify(diskList) ? 'match' : 'mismatch';
+}
+
+// 「管理中のフォルダ」表示と、ずれの警告を更新する
+async function _updatePluginFolderBar(afterSave) {
+  const nameEl = document.getElementById('plugin-folder-name');
+  const noticeEl = document.getElementById('plugin-folder-notice');
+  if (!nameEl || !noticeEl) return;
+
+  let label = '-', tag = '';
+  if (_pluginDirHandle) {
+    label = _pluginDirHandle.name;
+    try {
+      const rel = state.rootDirHandle ? await state.rootDirHandle.resolve(_pluginDirHandle) : null;
+      if (rel) label = [state.rootDirHandle.name, ...rel].join('/');
+      else tag = '（データフォルダの外）';
+    } catch(e) {}
+  }
+  nameEl.innerHTML = esc(label) + (tag ? ' <span style="color:var(--muted)">' + tag + '</span>' : '');
+  nameEl.title = label;
+
+  const status = _pluginDirTemporary ? 'temporary' : await _checkPluginFolderMatch(afterSave);
+  _pluginFolderStatus = status;
+
+  const warn = 'padding:8px 10px;border-radius:var(--radius);font-size:12px;line-height:1.7;background:rgba(245,158,11,.12);border:1px solid rgba(245,158,11,.45);color:var(--text)';
+  const info = 'padding:6px 2px;font-size:11px;color:var(--muted);line-height:1.7';
+  const msgs = {
+    temporary: [warn, '手動で選んだフォルダの権限を確認できなかったため、今回だけデータフォルダ配下の plugin を表示しています（記憶したフォルダは変更していません）。「HTMLと同じ場所の plugin を選択」で選び直してください。'],
+    mismatch:  [warn, '⚠ このフォルダは、実際に読み込まれるプラグインフォルダ（taskflowzero.html と同じ場所の plugin）と別のようです。ここで有効/無効や設定を変更しても、次回起動には反映されません。「HTMLと同じ場所の plugin を選択」で、HTMLと同じ場所の plugin フォルダを選んでください。'],
+    notfound:  [warn, 'taskflowzero.html と同じ場所に plugin フォルダ（plugin_manifest.js）が見つかりません。プラグインを使うには、HTMLと同じ場所に plugin フォルダを置き、「HTMLと同じ場所の plugin を選択」で選んでください。'],
+    match:     [info, '✓ 実際に読み込まれるプラグインフォルダと一致しています'],
+  };
+  const m = msgs[status];
+  if (!m) { noticeEl.style.display = 'none'; noticeEl.textContent = ''; return; }
+  noticeEl.style.cssText = 'margin-top:8px;max-width:760px;' + m[0];
+  noticeEl.textContent = m[1];
 }
 
 function renderPluginList() {
@@ -3231,6 +3286,9 @@ function renderPluginList() {
     const description   = meta ? meta.description : null;
     const version       = meta ? meta.version  : null;
     const hasSettings   = meta && meta.settings && meta.settings.length > 0;
+    // 起動時にHTMLと同じ場所の plugin から実際に読み込まれたか（未読み込みのプラグインは説明・設定が引けない）
+    const _rtList = Array.isArray(window.TFZ_PLUGIN_LIST) ? window.TFZ_PLUGIN_LIST : [];
+    const notLoaded = !meta && isEnabled && !_rtList.includes(name);
 
     const item = document.createElement('div');
     item.className = 'plugin-list-item';
@@ -3251,7 +3309,9 @@ function renderPluginList() {
           <span class="plugin-name" style="font-size:13px;font-weight:500">${esc(displayName)}</span>
         </div>
         <div style="font-size:11px;color:var(--muted);margin-top:2px">
-          ${description ? esc(description) : '<span style="font-style:italic;opacity:.6">説明未登録</span>'}
+          ${description ? esc(description) : (notLoaded
+            ? '<span style="font-style:italic;opacity:.75">まだ読み込まれていません（HTMLと同じ場所の plugin フォルダに置いてリロードすると有効になります）</span>'
+            : '<span style="font-style:italic;opacity:.6">説明未登録</span>')}
         </div>
       </div>
       ${hasSettings ? `<button class="icon-btn" title="${esc(displayName)}の設定" onclick="openPluginConfig('${jsq(name)}')">⚙️</button>` : '<span class="plugin-cfg-slot" aria-hidden="true"></span>'}
@@ -3544,6 +3604,7 @@ async function savePluginsJs() {
     _pluginDirty = false;
     pluginSetSaving(false);
     document.getElementById('plugin-save-btn').style.display = 'none';
+    _updatePluginFolderBar(true);
     toast('プラグイン設定を保存しました。ページをリロードして反映してください。', 'success');
   } catch(e) {
     pluginSetSaving(false);
@@ -3760,6 +3821,7 @@ async function createNewFile() {
     const dir = await window.showDirectoryPicker({ mode: 'readwrite' });
     state.rootDirHandle = dir;
     _pluginDirHandle = null;
+    _pluginDirTemporary = false;
     state.data = { version: 3, format: 'split', projects: [], nextProjectNum: 1 };
     state.avatars = {};
     _baseSnapshots  = {};
@@ -3777,6 +3839,7 @@ async function _loadFromRootDir(rootDir) {
   // 別プロジェクトフォルダへの切替時、前のフォルダで選んだプラグインフォルダの
   // ハンドルをメモリに残さない（settings.json 読込前に必ずIDBから引き直す）
   _pluginDirHandle = null;
+  _pluginDirTemporary = false;
 
   // フォルダ内ファイルを正規ファイルと競合コピーに分類
   // 正規: project_P1.json  競合コピー: project_P1 (xxx conflicted copy).json など
@@ -7352,8 +7415,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.4.7';
-const APP_VERSION_DATE = '2026-11-30';
+const APP_VERSION      = '1.4.8';
+const APP_VERSION_DATE = '2026-12-04';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {

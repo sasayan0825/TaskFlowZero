@@ -4,7 +4,7 @@
 
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue.svg)](./LICENSE)
 [![Chrome / Edge](https://img.shields.io/badge/browser-Chrome%20%2F%20Edge-green.svg)](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)
-[![Version](https://img.shields.io/badge/version-v1.4.7-orange.svg)](./taskflowzero.html)
+[![Version](https://img.shields.io/badge/version-v1.4.8-orange.svg)](./taskflowzero.html)
 
 🔗 **[Try it now →](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)**
 
@@ -174,7 +174,7 @@ Open the "⚙️ Settings" menu in the sidebar, then go to "🔌 Plugins" to man
 - **Reorder:** Drag and drop to change load order
 - **Remove:** Remove from the list (the JS file itself is kept)
 
-The plugin folder (`plugin/`) is normally created and used automatically under your data folder (the one containing `project_P*.json`), so you won't be prompted to choose one. If you'd rather use a specific location — for example, the same folder as `taskflowzero.html` — click "📁 Change Plugin Folder" to pick one explicitly. Use "🔄 Reset Folder Selection" to switch back to the automatic folder.
+The plugins that actually run are always loaded from the `plugin/` folder next to `taskflowzero.html`. By default, the Plugin Manager manages the `plugin/` folder under your data folder (the one containing `project_P*.json`). If the data folder and the HTML are in different places (e.g. the GitHub Pages version, or the HTML stored elsewhere), click "📁 Select the plugin folder next to the HTML" to point the manager at the `plugin/` folder next to the HTML (picking the folder that contains the HTML also works). The managed folder is shown at the top of the screen, and a warning appears when it differs from the folder that is actually loaded.
 
 See [PLUGIN_DEVELOPER_GUIDE.txt](plugin/PLUGIN_DEVELOPER_GUIDE.txt) to build your own plugins.
 

@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.27',
+      version:     '1.3.28',
     });
   }
 
@@ -803,12 +803,23 @@
     'テーマ切替':                         'Toggle theme',
     'フォルダ変更':                       'Change Folder',
     '開発を支援する (GitHub Sponsors)':   'Support Development (GitHub Sponsors)',
-    '📁 プラグインフォルダを変更':        '📁 Change Plugin Folder',
-    '🔄 フォルダ選択をやり直す':          '🔄 Re-select Folder',
-    'データフォルダ配下の自動作成ではなく、任意のフォルダ（htmlと同じフォルダなど）を明示的に選び直します':
-      'Explicitly re-select any folder (e.g. the same folder as the HTML) instead of auto-creating one under the data folder',
-    '別のプロジェクトと同名フォルダのプラグイン設定が混ざって表示される場合などに使用します':
-      'Use this when plugin settings from another project with a same-named folder appear mixed in',
+    '📁 HTMLと同じ場所の plugin を選択':  '📁 Select the plugin folder next to the HTML',
+    'taskflowzero.html と同じ場所にある plugin フォルダを選びます（taskflowzero.html のあるフォルダを選んだ場合は、その中の plugin フォルダを使います）':
+      'Select the plugin folder located next to taskflowzero.html (if you pick the folder that contains taskflowzero.html, its plugin folder is used)',
+    '管理中のフォルダ':                   'Managed folder',
+    '（データフォルダの外）':             '(outside the data folder)',
+    '実際に読み込まれるのは taskflowzero.html と同じ場所の plugin フォルダです。管理中のフォルダがそれと異なると、有効/無効の切替・保存・設定は次回起動に反映されません。':
+      'Plugins that actually run are loaded from the plugin folder next to taskflowzero.html. If the managed folder is different, enabling/disabling, saving and settings will not take effect at the next launch.',
+    '✓ 実際に読み込まれるプラグインフォルダと一致しています':
+      '✓ This matches the plugin folder that is actually loaded',
+    '⚠ このフォルダは、実際に読み込まれるプラグインフォルダ（taskflowzero.html と同じ場所の plugin）と別のようです。ここで有効/無効や設定を変更しても、次回起動には反映されません。「HTMLと同じ場所の plugin を選択」で、HTMLと同じ場所の plugin フォルダを選んでください。':
+      '⚠ This folder seems to differ from the plugin folder that is actually loaded (the plugin folder next to taskflowzero.html). Changes to enabling/disabling or settings here will not take effect at the next launch. Use "Select the plugin folder next to the HTML" to choose the plugin folder next to the HTML.',
+    'taskflowzero.html と同じ場所に plugin フォルダ（plugin_manifest.js）が見つかりません。プラグインを使うには、HTMLと同じ場所に plugin フォルダを置き、「HTMLと同じ場所の plugin を選択」で選んでください。':
+      'No plugin folder (plugin_manifest.js) was found next to taskflowzero.html. To use plugins, place a plugin folder next to the HTML and select it with "Select the plugin folder next to the HTML".',
+    '手動で選んだフォルダの権限を確認できなかったため、今回だけデータフォルダ配下の plugin を表示しています（記憶したフォルダは変更していません）。「HTMLと同じ場所の plugin を選択」で選び直してください。':
+      'Permission for the manually selected folder could not be confirmed, so the plugin folder under the data folder is shown for now (the remembered folder has not been changed). Re-select it with "Select the plugin folder next to the HTML".',
+    'まだ読み込まれていません（HTMLと同じ場所の plugin フォルダに置いてリロードすると有効になります）':
+      'Not loaded yet (place it in the plugin folder next to the HTML and reload to enable it)',
     'プラグインフォルダを変更しました':   'Plugin folder changed',
     // Wiki
     'ページ':                             'Pages',

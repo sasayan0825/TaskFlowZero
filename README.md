@@ -4,7 +4,7 @@
 
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue.svg)](./LICENSE)
 [![Chrome / Edge](https://img.shields.io/badge/browser-Chrome%20%2F%20Edge-green.svg)](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)
-[![Version](https://img.shields.io/badge/version-v1.4.7-orange.svg)](./taskflowzero.html)
+[![Version](https://img.shields.io/badge/version-v1.4.8-orange.svg)](./taskflowzero.html)
 
 🔗 **[Try it now →](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)**
 
@@ -171,7 +171,7 @@ URLは `#[FolderName-]P1-42-C3` 形式に対応。特定のコメントへ直接
 - **順序変更:** ドラッグ&ドロップで読み込み順を変更
 - **削除:** リストから除外（JSファイルは残ります）
 
-プラグインフォルダ（`plugin/`）は、通常はデータフォルダ（`project_P*.json`があるフォルダ）配下に自動的に作成・使用され、フォルダ選択を求められることはありません。`taskflowzero.html`と同じフォルダなど任意の場所を明示的に使いたい場合は、「📁 プラグインフォルダを変更」ボタンから選び直せます。「🔄 フォルダ選択をやり直す」で自動作成方式に戻せます。
+実際に読み込まれるプラグインは、`taskflowzero.html` と同じ場所の `plugin/` フォルダ固定です。プラグイン管理画面は、既定ではデータフォルダ（`project_P*.json`があるフォルダ）配下の `plugin/` を管理します。データフォルダとHTMLの場所が違う場合（GitHub Pages版や別置きなど）は、「📁 HTMLと同じ場所の plugin を選択」ボタンで管理するフォルダをHTML隣の `plugin/` に合わせてください（HTMLのあるフォルダを選んでもかまいません）。管理中のフォルダは画面上部に表示され、実際に読み込まれるフォルダと違う場合は警告が出ます。
 
 プラグインの作り方は [PLUGIN_DEVELOPER_GUIDE.txt](plugin/PLUGIN_DEVELOPER_GUIDE.txt) を参照してください。
 
