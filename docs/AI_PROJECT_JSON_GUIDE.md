@@ -160,6 +160,7 @@
 | `status` | string | ○ | `'todo'` \| `'inprogress'` \| `'review'` \| `'done'` の4値のみ |
 | `priority` | string\|null | ○ | `'high'` \| `'low'` \| `null` の3値のみ（`'medium'`は無い） |
 | `milestoneId` | string\|null | ○ | 対応するMilestoneの`id`。無ければ`null` |
+| `parentId` | string | 任意 | 親タスクの`id`（v1.5.0〜）。親を持たないタスク（ルート）は**省略する**（`null`でも可）。**同じプロジェクト内のタスク**の`id`で、自分自身・自分の子孫は指定できない。親子は1段まで（子を持つタスクを子にしない、子を親にしない）。子の`milestoneId`は親と同じにする。親が見つからない・循環している指定は、読み込み時にルートとして扱われる。子を持つ親タスクの`storyPoints`・工数は、進捗率や合計の集計に含まれず、子の合計で数えられる |
 | `completedAt` | string\|null | ○ | 未完了なら`null`。完了済みなら`'YYYY-MM-DD'` |
 | `completedAtTime` | string\|null | 任意 | 完了日時（ISO 8601）。未完了なら`null` |
 | `completedBy` | string\|null | 任意 | 完了にした人の名前（v1.1.29〜）。未完了、または不明なら`null`。省略・`null`の完了済みタスクは、マイタスクの実績集計では担当者が完了したものとして扱われる |
@@ -309,6 +310,7 @@ JSONを生成したら、渡す前に以下を確認してください。
 - [ ] `priority` が `high` / `low` / `null` の3値のみ
 - [ ] `wiki`（単一文字列）ではなく `wikiPages`（配列）を使っている
 - [ ] 全タスクの `milestoneId` が、実在する `milestones[].id` または `null` になっている
+- [ ] `parentId` を使うときは、同じプロジェクトに実在するタスクの `id` で、親子が1段までになっており、子の `milestoneId` が親と同じになっている
 - [ ] `nextTaskNum` が、既存タスクの最大 `number` より大きい
 - [ ] 各タスクの `nextCommentNo` が、そのタスク内コメントの最大 `no` より大きい
 - [ ] ファイル名が `project_P{number}.json`（ゼロ埋めなし）になっている

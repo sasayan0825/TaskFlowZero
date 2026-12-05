@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.28',
+      version:     '1.3.29',
     });
   }
 
@@ -25,6 +25,42 @@
 
   // ── 翻訳辞書（完全一致） ──────────────────────────────────
   const DICT = {
+    // ── 親子タスク（v1.5.0） ─────────────────────────────────
+    '親子タスク':                         'Parent / Child Tasks',
+    '親子タスクの構成':                   'Task family',
+    '既存メンバーから選ぶ（クリックで追加／解除）': 'Pick from existing members (click to add / remove)',
+    '担当・期限・SPが要る粒度は子タスク／それ以外はチェックリスト': 'Use child tasks when you need an owner, due date or SP; otherwise use the checklist',
+    '親タスク':                           'Parent task',
+    '子タスク':                           'Child tasks',
+    '解除':                               'Remove',
+    '＋ 親タスクを設定':                  '+ Set parent task',
+    '＋ 子タスクを追加':                  '+ Add child task',
+    '既存のタスクを子にする':             'Make an existing task a child',
+    '子タスクのタイトル... (Enterで追加)': 'Child task title... (Enter to add)',
+    '番号またはタイトルで検索...':        'Search by number or title...',
+    '候補がありません':                   'No candidates',
+    '親を完了にする':                     'Complete parent',
+    '子はすべて完了しています。親も完了にしますか？': 'All child tasks are done. Mark the parent as done too?',
+    '見つかりません（親なしとして扱っています）': 'Not found (treated as having no parent)',
+    '親タスク自身のSP・見積・実績は、進捗率・SP合計・工数合計などの集計に含まれません（子タスクの合計で数えます）。': "The parent task's own SP, estimate and actual hours are not included in progress, SP totals or hours totals (child tasks are counted instead).",
+    '親（表示条件外）':                   'Parent (outside filter)',
+    '子タスクだけが表示条件に合うため、親を参考として表示しています': 'Shown for reference: only its child tasks match the current filter',
+    '子タスクを開閉':                     'Collapse / expand child tasks',
+    '完了／未完了を切り替え':             'Toggle done / not done',
+    '親タスクのSP・工数は集計に含まれません（子タスクの合計で数えます）': "A parent task's SP and hours are not included in totals (child tasks are counted instead)",
+    '子タスクのマイルストーンは、親タスクと同じに固定されています（親のマイルストーンを変えると追随します）': "A child task's milestone is fixed to its parent's (it follows when the parent's milestone changes)",
+    '親子関係を設定しました':             'Parent/child relation set',
+    '親タスクを解除しました':             'Parent task removed',
+    '子タスクのタイトルを入力してください': 'Enter a title for the child task',
+    '子タスクには子を追加できません（親子は1段までです）': 'A child task cannot have children (only one level is supported)',
+    '自分自身は親にできません':           'A task cannot be its own parent',
+    '自分の子孫は親にできません（循環になります）': "A task's descendant cannot be its parent (it would create a loop)",
+    '子タスクを持つタスクは、他のタスクの子にできません（親子は1段までです）': 'A task that has child tasks cannot become a child (only one level is supported)',
+    '子タスクは親にできません（親子は1段までです）': 'A child task cannot become a parent (only one level is supported)',
+    '対象のタスクが見つかりません':       'Task not found',
+    '変更が保存されていません。別のタスクを開きますか？': 'Unsaved changes. Open another task?',
+    '子タスクを持つ親タスクは、集計に含めず子タスクで数えます（二重に数えないため）。': 'Parent tasks that have child tasks are not counted in totals; their child tasks are counted instead (to avoid double counting).',
+    '親タスクが削除されたため、親なしになりました': 'The parent task was deleted; this task now has no parent',
     // ── ヘッダー / 起動画面 ─────────────────────────────────
     'プロジェクト管理システム':           'Project Management',
     '☀️ ライト':                          '☀️ Light',
@@ -860,6 +896,18 @@
     s = s.replace(/^競合コピー (\d+) 件に手動解決が必要です$/, '$1 conflicts need manual resolution');
     s = s.replace(/^更新しました（(\d+)件のプロジェクトに変更あり）$/, 'Updated ($1 projects changed)');
     s = s.replace(/^タスク #(\d+) を追加しました$/, 'Task #$1 added');
+    // 親子タスク（v1.5.0）
+    s = s.replace(/^子タスク #(\d+) を追加しました$/, 'Child task #$1 added');
+    s = s.replace(/^子 (\d+)\/(\d+) 完了$/, 'Children $1/$2 done');
+    s = s.replace(/^子 (\d+)\/(\d+)$/, 'Children $1/$2');
+    s = s.replace(/^↳ 親 #(\d+)$/, '↳ Parent #$1');
+    s = s.replace(/^進捗 (\d+)%$/, 'Progress $1%');
+    s = s.replace(/^ほか (\d+) 件（検索で絞り込めます）$/, '$1 more (narrow down with search)');
+    s = s.replace(/^子タスクの完了数（進捗 (\d+)%）$/, 'Child tasks done (progress $1%)');
+    s = s.replace(/^親タスク: (.+)$/, 'Parent task: $1');
+    s = s.replace(/^未完了の子タスクが (\d+) 件あります。それでも「完了」にしますか？\n（親の進捗・SP・工数の集計は、子タスクの合計で数えます）$/, '$1 child task(s) are not done. Mark as done anyway?\n(The parent\'s progress, SP and hours are counted from its child tasks)');
+    s = s.replace(/^子タスクのマイルストーンは、親に合わせます。\n「(.+)」→「(.+)」\n親子にしますか？$/, 'A child task follows its parent\'s milestone.\n"$1" → "$2"\nSet as parent/child?');
+    s = s.replace(/^このタスクを削除しますか？\n子タスク (\d+) 件は、親なしのタスクとして残ります。$/, 'Delete this task?\n$1 child task(s) will remain as tasks without a parent.');
     s = s.replace(/^#(\d+) を「(.+)」に移動$/, '#$1 moved to "$2"');
     s = s.replace(/^「(.+)」を完了にしました$/, '"$1" archived');
     s = s.replace(/^「(.+)」を完了にしますか？\n（完了にすると一覧の下部に移動します。あとから未完了に戻せます）$/, 'Archive "$1"?\n(It will move to the bottom of the list. You can unarchive it later.)');
@@ -1039,6 +1087,13 @@
   // タスク詳細やマイタスクなど、後続のHTML要素（実行者のタグやタスク名のサフィックス）が
   // 付与されている場合でも正しく先頭部分だけを置換できるよう、.replace(re, replacer) を使用します
   const ACTIVITY_PATTERNS = [
+    [/^親タスクを (<b>.+?<\/b>) に設定/, 'Set parent task to $1'],
+    [/^子タスクに (<b>.+?<\/b>) を追加/, 'Added child task $1'],
+    [/^子タスク (<b>.+?<\/b>) を追加/, 'Added child task $1'],
+    [/^親タスク (<b>.+?<\/b>) を解除/, 'Removed parent task $1'],
+    [/^親タスクを解除/, 'Removed parent task'],
+    [/^子タスク (<b>.+?<\/b>) を外した/, 'Removed child task $1'],
+    [/^親タスクが削除されたため、親なしになりました/, 'The parent task was deleted; this task now has no parent'],
     [/^ステータスを (<b>.+?<\/b>) → (<b>.+?<\/b>) に変更/, 'Changed status from $1 to $2'],
     [/^担当者を (<b>.+?<\/b>) に変更（元: (<b>.+?<\/b>)）/, 'Changed assignee to $1 (was $2)'],
     [/^担当者を (<b>.+?<\/b>) に変更/, 'Changed assignee to $1'],

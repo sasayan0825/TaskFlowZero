@@ -18,7 +18,7 @@
       name:        'CSVエクスポート',
       description: 'タスク一覧をCSVファイルとして出力します。' +
                    '現在のプロジェクトのみ、または全プロジェクトをまとめて1ファイルに出力できます。',
-      version:     '1.0.0',
+      version:     '1.1.0',
     });
   }
 
@@ -31,7 +31,7 @@
       btnAll:        '全プロジェクト（1ファイルにまとめる）',
       colsLine1:     '出力列: プロジェクト / # / タイトル / ステータス / 担当者 / 作成者',
       colsLine2:     'マイルストーン / 開始日 / 期限 / 完了日 / SP',
-      colsLine3:     '見積工数(h) / 実績工数(h) / ラベル / チェックリスト進捗 / 作成日',
+      colsLine3:     '見積工数(h) / 実績工数(h) / ラベル / チェックリスト進捗 / 作成日 / 親タスク',
       btnClose:      '閉じる',
       errNoProject:  'プロジェクトを選択してください',
       errNoProjects: 'プロジェクトがありません',
@@ -41,7 +41,7 @@
       csvHeader:     [
         'プロジェクト','#','タイトル','ステータス','担当者','作成者',
         'マイルストーン','開始日','期限','完了日','SP',
-        '見積工数(h)','実績工数(h)','ラベル','チェックリスト進捗','作成日',
+        '見積工数(h)','実績工数(h)','ラベル','チェックリスト進捗','作成日','親タスク',
       ],
     },
     en: {
@@ -51,7 +51,7 @@
       btnAll:        'All projects (combined into one file)',
       colsLine1:     'Columns: Project / # / Title / Status / Assignee / Creator',
       colsLine2:     'Milestone / Start / Due / Completed / SP',
-      colsLine3:     'Est.(h) / Actual(h) / Labels / Checklist / Created',
+      colsLine3:     'Est.(h) / Actual(h) / Labels / Checklist / Created / Parent',
       btnClose:      'Close',
       errNoProject:  'Please select a project',
       errNoProjects: 'No projects found',
@@ -61,7 +61,7 @@
       csvHeader:     [
         'Project','#','Title','Status','Assignee','Creator',
         'Milestone','Start','Due','Completed','SP',
-        'Est.(h)','Actual(h)','Labels','Checklist','Created',
+        'Est.(h)','Actual(h)','Labels','Checklist','Created','Parent',
       ],
     },
   };
@@ -80,6 +80,13 @@
     (project.milestones || []).forEach(function(m) { milestoneMap[m.id] = m.name; });
 
     var statusLabels = t().statusLabels;
+
+    // 親タスク（本体 v1.5.0 以降）。親が見つからない・循環している指定はルート扱い（空欄）。
+    // 値は外部で扱いやすいよう、id ではなくタスク番号（'#' + 番号）にする
+    var parentOf = function(task) {
+      if (typeof TaskFlow.getParent !== 'function') return null;
+      return TaskFlow.getParent(project.id, task.id);
+    };
 
     var rows = project.tasks.map(function(task) {
       var cl      = task.checklist || [];
@@ -105,6 +112,7 @@
         (task.labels || []).join(', '),
         clStr,
         task.createdAt || '',
+        (function() { var par = parentOf(task); return par ? '#' + par.number : ''; })(),   // 親タスク（末尾に追加。既存の列の位置は変えない）
       ];
     });
 
@@ -191,5 +199,5 @@
     TaskFlow.addSidebarItem({ id: PLUGIN_ID, label: t().sidebarLabel, onclick: buildModal });
   });
 
-  console.log('[plugin_csv_export] loaded v1.0.0');
+  console.log('[plugin_csv_export] loaded v1.1.0');
 })();

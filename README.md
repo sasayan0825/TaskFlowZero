@@ -4,7 +4,7 @@
 
 [![License: MIT + Commons Clause](https://img.shields.io/badge/license-MIT%20%2B%20Commons%20Clause-blue.svg)](./LICENSE)
 [![Chrome / Edge](https://img.shields.io/badge/browser-Chrome%20%2F%20Edge-green.svg)](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)
-[![Version](https://img.shields.io/badge/version-v1.4.8-orange.svg)](./taskflowzero.html)
+[![Version](https://img.shields.io/badge/version-v1.5.0-orange.svg)](./taskflowzero.html)
 
 🔗 **[Try it now →](https://sasayan0825.github.io/TaskFlowZero/taskflowzero.html)**
 
@@ -38,7 +38,7 @@ HTMLファイル1つ。それだけです。
 ### 📊 充実したビュー
 | ビュー | 特徴 |
 |---|---|
-| リスト | マイルストーンでグループ化、ドラッグで並び替え、チェックリスト進捗列 |
+| リスト | マイルストーンでグループ化、ドラッグで並び替え、チェックリスト進捗列、親子タスクのインデント表示・開閉・子の進捗 |
 | カンバン | ステータス別カード管理 |
 | ガント | バーのドラッグで日程調整、イナズマ線対応 |
 | バーンダウン | スプリントの進捗を可視化 |

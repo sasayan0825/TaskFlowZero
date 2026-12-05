@@ -2,8 +2,12 @@
   TaskFlowZero プラグイン開発者ガイド
 ================================================================================
 
-  対象バージョン: TaskFlowZero v1.2.3（4-7章のみ v1.4.4、5-8章の updatedBy のみ v1.4.5）
-  本ガイド最終更新: 2026-11-30
+  対象バージョン: TaskFlowZero v1.2.3（4-7章のみ v1.4.4、5-8章の updatedBy のみ v1.4.5、親子タスク関連は v1.5.0）
+  本ガイド最終更新: 2026-12-04
+    - 4-3章 createTask / updateTask に parentId（親子タスク。v1.5.0〜）の扱いを追記
+    - 4-7章 calcProgress の第2引数（プロジェクトID）と、aggregateTasks / getChildren / getParent を追加（v1.5.0〜）
+    - 5-3章 Task に parentId を追加、5-5章 Activity の type に 'hier' を追加
+
     - 5-8章 WikiPage に updatedBy（最終更新者。v1.4.5〜）を追加
 
   2026-11-27
@@ -431,6 +435,9 @@ TaskFlow.createTask(projectId, fields)
         fields (object) - Task フィールドの一部（5-3章参照）
   戻り値: Task | null
   説明: タスクを作成してプロジェクトに追加します。
+        fields に parentId を指定すると、そのタスクの子として作成されます（v1.5.0〜）。
+        親は同じプロジェクトのタスクで、自分が子になっていないものだけが有効です（無効なときは
+        警告をコンソールに出して parentId を無視します）。子の milestoneId は親に合わせられます。
         id / number / createdAt は自動設定されます。
         status が 'done' のときは completedAt / completedAtTime が自動設定され、
         completedBy には自分の名前（未設定なら null）が入ります（v1.1.29〜。
@@ -454,6 +461,10 @@ TaskFlow.updateTask(projectId, taskId, changes)
         changes (object) - 変更するフィールドのみ指定
   戻り値: Task | null
   説明: タスクのフィールドを更新します。
+        changes.parentId で親子関係を変更できます（v1.5.0〜）。null / '' を指定すると親を解除します。
+        自分自身・自分の子孫・子を持つタスクの子化・子タスクを親にする指定は無効で、
+        警告をコンソールに出して無視します。子タスクの milestoneId は変更できず（親に固定）、
+        親タスクの milestoneId を変えると、子も同じ値になります。
         status='done' を指定すると completedAt / completedAtTime が自動セットされ、
         completedBy に自分の名前（未設定なら null）が入ります（v1.1.29〜。
         changes で completedBy を指定した場合はその値を優先）。
@@ -821,8 +832,11 @@ TaskFlow.getPluginConfig(pluginId)
 プロジェクト一覧・バーンダウンの進捗率や、リスト・カンバンの期限の相対表示と
 同じ結果が返るので、集計系のプラグインで本体と数字が食い違うのを防げます。
 
-TaskFlow.calcProgress(tasks)
+TaskFlow.calcProgress(tasks[, projectId])
   引数: tasks (Task[]) - 集計対象のタスク配列（絞り込み済みのものでも可）
+        projectId (string) - 省略可（v1.5.0〜）。省略すると、tasks の先頭のタスクからプロジェクトを特定します
+  【親子タスク（v1.5.0〜）】子タスクを持つ親タスクは、集計から外して子タスクで数えます
+        （二重計上を避けるため）。total / done / spTotal などは、親タスクを除いた値です。
   戻り値: object
     rate        進捗率（0〜1）。完了タスクだけで計算（公式の進捗）。
                 プロジェクト一覧・バーンダウンの「進捗率」と同じ値です。
@@ -848,6 +862,17 @@ TaskFlow.calcProgress(tasks)
     console.log(Math.round(c.rate * 100) + '%',
                 c.done + '/' + c.total + '件',
                 c.spDone + '/' + c.spTotal + 'SP');
+
+TaskFlow.aggregateTasks(projectId, tasks)   （v1.5.0〜）
+  引数: projectId (string), tasks (Task[]) - 絞り込み済みのものでも可
+  戻り値: Task[] - 集計の対象になるタスク（子タスクを持つ親タスクを除いたもの）
+  説明: SP・工数・件数などを自前で合計するプラグインは、先にこの関数を通すと、
+        本体の画面（進捗率・SP合計・工数合計）と数字がそろいます。親子データが無いときは tasks をそのまま返します。
+
+TaskFlow.getChildren(projectId, taskId) / TaskFlow.getParent(projectId, taskId)   （v1.5.0〜）
+  戻り値: Task[]（子を番号順）／ Task | null（親）
+  説明: 親子の取得です。親が見つからない・自分自身・循環している parentId は無視され、
+        そのタスクはルート（親なし）として扱われます。
 
 TaskFlow.relDue(task)
   引数: task (Task)
@@ -958,6 +983,7 @@ TaskFlow.relDue(task)
     milestoneId:       string|null,     // マイルストーンID | null
     labels:            string[],        // ラベル名の配列
     priority:          string|null,     // 優先度 'high' | 'low' | null（v1.1.7〜）
+    parentId:          string|undefined, // 親タスクの id（v1.5.0〜）。ルートは省略（下記参照）
     createdAt:         string,          // 作成日 'YYYY-MM-DD'
     checklist:         ChecklistItem[], // チェックリスト（5-6章参照）
     comments:          Comment[],       // コメント一覧（5-4章参照）
@@ -990,6 +1016,14 @@ TaskFlow.relDue(task)
     activity: [], likes: [], bookmarks: [], _deletedCommentIds: [],
     nextCommentNo: 1, estimatedHours: 0, actualHours: 0, baseEstimatedHours: 0,
     creator: '', createdAtTime: null
+
+  【parentId について（v1.5.0〜）】
+    子タスクが、親タスクの id を持ちます（親→子は持たず、表示のたびに引きます）。
+    親を持たないタスクは省略します。同じプロジェクト内のタスクだけを指定でき、画面からは
+    親子は1段までです。親が見つからない・自分自身・循環している指定は、ルートとして扱われます
+    （データは書き換えません）。子のマイルストーンは親と同じに揃えます。
+    子タスクを持つ親タスクは、進捗率・SP合計・工数合計などの集計に含まれません（子で数えます）。
+    差分パッケージ（スマホ）にも parentId は含まれます。
 
   【completedBy について（v1.1.29〜）】
     ステータスを「完了」にした人の名前です。タスク詳細パネルの保存・
@@ -1060,7 +1094,7 @@ TaskFlow.relDue(task)
   新規タスクを作る場合は空配列 [] のままで問題ありません。
 
   {
-    type: string,  // 'status' | 'assignee' | 'due' | 'desc' | 'priority' | 'checklist' | 'create'
+    type: string,  // 'status' | 'assignee' | 'due' | 'desc' | 'priority' | 'checklist' | 'create' | 'hier'（親子の設定・解除。v1.5.0〜）
     icon: string,  // 表示用絵文字 例: '🔄'
     text: string,  // 説明文（HTMLタグを含む場合あり）
     at:   string,  // ISO 8601形式 タイムスタンプ
@@ -1074,6 +1108,7 @@ TaskFlow.relDue(task)
     'desc'      詳細内容の更新                icon例: 📝
     'priority'  優先度変更                    icon例: 🚩
     'checklist' チェックリストの追加/完了/削除 icon例: ☑ / 🗑
+    'hier'      親子タスクの設定・解除・子の追加（v1.5.0〜）  icon例: 🔗
     'create'    タスク作成（マイタスク画面の集計等で使用）  icon例: ➕
 
   ※ コメントとアクティビティは task.comments と task.activity の別配列です。

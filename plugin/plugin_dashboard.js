@@ -14,6 +14,8 @@
 //
 //  進捗率と期限の判定は、本体の画面と同じ計算を使います
 //  （TaskFlow.calcProgress / TaskFlow.relDue。本体 v1.4.4 以降が必要）
+//  子タスクを持つ親タスクは、件数・SP・工数・進捗率の集計に含めず、子タスクで数えます
+//  （TaskFlow.aggregateTasks。本体 v1.5.0 以降。無い場合は全タスクを数えます）
 // ================================================================
 
 (function () {
@@ -33,7 +35,7 @@
       description: 'プロジェクトの状況（進捗率・期限の状況・マイルストーン別の遅れ・メンバー別の負荷）を' +
                    '1画面で確認できるビュータブと、全プロジェクトを横断して見られるサイドバーの画面を追加します。' +
                    '本体 v1.4.4 以降が必要です。',
-      version:     '1.1.0',
+      version:     '1.1.1',
       settings: [
         {
           key:         'lateGapPt',
@@ -279,6 +281,11 @@
   }
   function fmtDate(s) { return s ? String(s).replace(/-/g, '/') : '—'; }
   function num(v) { var n = Number(v); return isFinite(n) && n > 0 ? n : 0; }
+  // 集計の対象にするタスク。子タスクを持つ親タスクは除く（子で数えて二重計上を避ける。本体 v1.5.0 以降）
+  function aggTasksOf(p) {
+    var ts = p.tasks || [];
+    return (typeof TaskFlow.aggregateTasks === 'function') ? TaskFlow.aggregateTasks(p.id, ts) : ts;
+  }
   function fmtH(n) { return String(Math.round(n * 10) / 10); }
   function pct(r) { return Math.round(r * 100); }
   var DAY = 86400000;
@@ -372,7 +379,7 @@
     }
     if (!project) return '<div class="tfz-dash dim">' + esc(L.noProject) + '</div>';
 
-    var tasks = project.tasks || [];
+    var tasks = aggTasksOf(project);
     var today = localToday();
     var cfg = getCfg();
     var head = '<h2>' + esc(L.title) + (_lang === 'en' ? ': ' : '：') + esc(project.name) + '</h2>' +
@@ -538,7 +545,7 @@
 
     // プロジェクトごとの集計
     var rows = projects.map(function (p) {
-      var tasks = p.tasks || [];
+      var tasks = aggTasksOf(p);
       var open = tasks.filter(function (tk) { return tk.status !== 'done'; });
       var prog = TaskFlow.calcProgress(tasks);
       var due = dueCounts(open);

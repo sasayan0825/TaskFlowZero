@@ -468,6 +468,67 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .list-table tr:hover .list-drag-handle{opacity:1}
 .list-table tr.list-row-dragging{opacity:.4}
 .list-table tr.list-row-drag-over > td{box-shadow:inset 0 2px 0 0 var(--accent) !important}
+/* v1.5.0: プロジェクト追加・編集のメンバー選択 */
+.pm-cands{margin-top:6px}
+.pm-cands-lbl{font-size:11px;color:var(--muted);margin-bottom:4px}
+.pm-cands-row{display:flex;flex-wrap:wrap;gap:6px}
+.pm-cand{font-size:11px;padding:2px 10px;border-radius:12px;border:1px solid var(--border2);color:var(--muted);cursor:pointer;user-select:none;transition:all .12s}
+.pm-cand:hover{border-color:var(--accent);color:var(--text)}
+.pm-cand.on{background:rgba(79,142,255,.15);border-color:var(--accent);color:var(--accent)}
+/* v1.5.0: 親子タスク */
+.gantt-summary{position:absolute;top:50%;transform:translateY(-50%);height:8px;background:var(--c,#4f8eff);opacity:.85;z-index:1;cursor:pointer}
+.gantt-summary::before,.gantt-summary::after{content:'';position:absolute;top:100%;width:0;height:0}
+.gantt-summary::before{left:0;border-left:6px solid var(--c,#4f8eff);border-bottom:6px solid transparent}
+.gantt-summary::after{right:0;border-right:6px solid var(--c,#4f8eff);border-bottom:6px solid transparent}
+.gantt-summary i{position:absolute;left:0;top:0;bottom:0;background:#fff;opacity:.55}
+.gantt-summary-own{position:absolute;top:50%;transform:translateY(-50%);height:18px;border:1px dashed var(--c,#4f8eff);border-radius:3px;opacity:.75;z-index:0}
+.gantt-summary-label{position:absolute;top:50%;transform:translateY(-50%);font-size:10px;color:var(--muted);white-space:nowrap;pointer-events:none;z-index:1}
+#panel-family{position:fixed;top:16px;max-height:calc(100vh - 32px);overflow-y:auto;z-index:500;display:none;background:var(--surface);border:1px solid var(--border);border-radius:10px;box-shadow:0 8px 32px rgba(0,0,0,.45);padding:12px 12px 14px;box-sizing:border-box}
+.pf-title{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;margin-bottom:10px}
+.pf-node{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface2);cursor:pointer;transition:border-color .15s,background .15s}
+.pf-node:hover{border-color:var(--accent)}
+.pf-node.pf-current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:rgba(79,142,255,.10);cursor:default}
+.pf-node.pf-done .pf-name{color:var(--muted);text-decoration:line-through}
+.pf-top{display:flex;align-items:center;gap:6px;font-size:10px}
+.pf-num{font-family:'JetBrains Mono',monospace;color:var(--muted)}
+.pf-st{padding:0 6px;border-radius:8px;font-size:10px}
+.pf-name{font-size:12px;font-weight:500;margin:3px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.pf-meta{font-size:10px;color:var(--muted);display:flex;gap:8px;flex-wrap:wrap}
+.pf-bar{height:5px;background:var(--surface);border:1px solid var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.pf-bar i{display:block;height:100%;background:var(--accent)}
+.pf-prog{font-size:10px;color:var(--muted);margin-top:3px;display:flex;gap:8px}
+.pf-children{margin:0 0 0 14px;padding-left:16px}
+.pf-child{position:relative;margin-top:8px}
+.pf-child::before{content:'';position:absolute;left:-16px;top:18px;width:14px;border-top:2px solid var(--border2)}
+.pf-child::after{content:'';position:absolute;left:-16px;top:-8px;height:26px;border-left:2px solid var(--border2)}
+.pf-child:not(:last-child)::after{height:auto;bottom:-8px}
+.tp-indent{display:inline-block;flex-shrink:0}
+.tp-toggle{cursor:pointer;color:var(--muted);font-size:10px;width:14px;display:inline-block;text-align:center;user-select:none;flex-shrink:0}
+.tp-toggle:hover{color:var(--accent)}
+.tp-child-mark{color:var(--muted);font-size:11px;flex-shrink:0}
+.tp-chip{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent);background:rgba(79,142,255,.12);border:1px solid rgba(79,142,255,.3);border-radius:4px;padding:0 6px;white-space:nowrap;flex-shrink:0}
+.tp-chip.done{color:var(--green);background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
+.tp-minibar{display:inline-block;width:44px;height:5px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden;vertical-align:middle;flex-shrink:0}
+.tp-minibar i{display:block;height:100%;background:var(--accent)}
+.list-table tr.tp-ctx-row td{opacity:.5}
+.tp-ctx-tag{font-size:10px;color:var(--muted);border:1px dashed var(--border2);border-radius:3px;padding:0 4px;white-space:nowrap}
+.sp-cell.tp-agg-off{opacity:.45}
+.hier-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:5px 0;font-size:12px}
+.hier-lbl{color:var(--muted);font-size:11px;min-width:56px}
+.hier-link{color:var(--accent);cursor:pointer;text-decoration:none}
+.hier-link:hover{text-decoration:underline}
+.hier-child{display:flex;align-items:center;gap:8px;padding:5px 6px;border-bottom:1px solid var(--border);font-size:12px}
+.hier-child:hover{background:var(--surface2)}
+.hier-child .hc-title{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}
+.hier-child.is-done .hc-title{color:var(--muted);text-decoration:line-through}
+.hier-note{font-size:11px;color:var(--muted);margin:6px 0}
+.hier-suggest{font-size:12px;margin:8px 0;padding:6px 10px;border:1px solid rgba(34,197,94,.35);background:rgba(34,197,94,.08);border-radius:6px}
+.hier-picker{border:1px solid var(--border);border-radius:6px;padding:8px;margin:6px 0;background:var(--surface2)}
+.hier-picker-list{max-height:180px;overflow-y:auto;margin-top:6px}
+.hier-picker-item{padding:5px 6px;cursor:pointer;font-size:12px;border-radius:4px}
+.hier-picker-item:hover{background:var(--surface)}
+.hier-add-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.hier-add-row .checklist-add-input{flex:1;min-width:160px}
 .list-ms-group-row.list-ms-drag-over td{background:rgba(79,142,255,.18) !important;outline:2px solid rgba(79,142,255,.35);outline-offset:-1px}
 
 /* ── KANBAN ── */
@@ -2033,6 +2094,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
 
 <!-- TASK PANEL -->
 <div id="panel-backdrop" onclick="closeTaskPanel()"></div>
+<div id="panel-family"></div>
 <div id="task-panel">
   <div id="panel-resize-handle" title="ドラッグで幅を変更"></div>
   <div class="panel-header">
@@ -2183,6 +2245,9 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
       <div id="panel-backlinks-list"></div>
     </div>
 
+    <!-- 親子タスク（v1.5.0） -->
+    <div id="panel-hier" style="margin-bottom:20px;display:none"></div>
+
     <!-- チェックリスト -->
     <div style="margin-bottom:20px">
       <div class="section-title">チェックリスト <span id="checklist-count-label" style="color:var(--muted);font-size:10px;font-weight:400;text-transform:none;letter-spacing:0"></span><div class="section-title-line"></div><button class="btn btn-secondary btn-xs checklist-copy-btn" id="checklist-copy-btn" onclick="copyChecklistToClipboard()" title="チェックリストをMarkdown形式でコピー">📋 コピー</button></div>
@@ -2272,7 +2337,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
       <div class="form-group"><label class="form-label">開始日</label><input class="form-input" type="date" id="pm-start"></div>
       <div class="form-group"><label class="form-label">終了日</label><input class="form-input" type="date" id="pm-end"></div>
     </div>
-    <div class="form-group"><label class="form-label">メンバー（カンマ区切り）</label><input class="form-input" id="pm-members" placeholder="例: 田中, 鈴木, 佐藤"></div>
+    <div class="form-group"><label class="form-label">メンバー（カンマ区切り）</label><input class="form-input" id="pm-members" placeholder="例: 田中, 鈴木, 佐藤" oninput="_pmRenderCands()"><div class="pm-cands" id="pm-member-cands" style="display:none"></div></div>
     <div class="form-group"><label class="form-label">プロジェクトカラー</label><div class="color-picker-row" id="pm-colors"></div></div>
     <div class="modal-footer">
       <button class="btn btn-secondary" onclick="closeProjectModal()">キャンセル</button>
@@ -5489,7 +5554,7 @@ function returnToTop() {
   saveTimer = null;
   // パネルを閉じる
   document.getElementById('task-panel').classList.remove('open');
-  document.getElementById('panel-backdrop').classList.remove('show');
+  document.getElementById('panel-backdrop').classList.remove('show'); _tpHideFamily();
   _panelTaskId = null; _panelProjectId = null; panelDirty = false;
   // アプリ画面を隠してTOPを表示
   document.getElementById('header').style.display = 'none';
@@ -5724,8 +5789,11 @@ function getTaskProgress(t) {
 //   rate       = 完了タスクの重み合計 ÷ 全タスクの重み合計（公式の進捗。チェックリストは含まない）
 //   rateCl     = 各タスクの getTaskProgress（チェックリスト込み）を重みで平均（ガントのMSバー用）
 // ─────────────────────────────────────────
-function calcProgress(tasks) {
+function calcProgress(tasks, p) {
   tasks = tasks || [];
+  // v1.5.0: 子を持つ親タスクは集計から外す（子で数える）。p を渡さない呼び出し（プラグイン等）は、タスクからプロジェクトを特定する
+  if (p === undefined) p = _tpProjectOfTasks(tasks);
+  if (p) tasks = aggTasks(p, tasks);
   const spOf = t => { const n = Number(t && t.storyPoints); return n > 0 ? n : 0; };
   const setSp = tasks.filter(t => spOf(t) > 0);
   const avg = setSp.length ? setSp.reduce((a, t) => a + spOf(t), 0) / setSp.length : 1;
@@ -5745,6 +5813,489 @@ function calcProgress(tasks) {
     rate:   wAll > 0 ? wDone / wAll : 0,
     rateCl: wAll > 0 ? wCl   / wAll : 0,
   };
+}
+
+// ═══════════════════════════════════════
+// v1.5.0: タスクの親子関係
+//   データ     : 子タスクの parentId（親タスクの id）だけを持つ。親→子は表示のたびに引く
+//   不正な参照 : 親が見つからない・自分自身・循環している parentId は、無視してルート扱い（データは書き換えない）
+//   深さ       : 画面からは1段まで（子は親になれず、親は子になれない）。描画・集計は何段でも壊れない
+//   集計       : 子を持つタスク（親）は、進捗・SP・工数の集計から外し、子の合計で代表させる（二重計上の回避）
+//   マイルストーン: 子は親と同じマイルストーンに揃える（親を動かすと子も追随）
+// ═══════════════════════════════════════
+const _tpCollapsed = new Set();   // リストで折りたたんだ親タスクの id（画面上のみ・保存しない）
+let _tpKInfo = null;              // カンバン描画中だけ使う親子マップ
+let _tpPickerMode = null;         // タスク詳細の選択UI: 'parent'（親を選ぶ）／'child'（子にする既存タスクを選ぶ）
+
+function tpInfo(p) {
+  const tasks = (p && p.tasks) || [];
+  const byId = new Map();
+  tasks.forEach(t => { if (t && t.id) byId.set(t.id, t); });
+  const raw = t => (t && t.parentId && t.parentId !== t.id && byId.has(t.parentId)) ? t.parentId : null;
+  const parentOf = new Map();   // 子の id → 親の id（有効な参照だけ）
+  tasks.forEach(t => {
+    let cur = raw(t);
+    if (!cur) return;
+    const seen = new Set([t.id]);
+    let cyc = false;
+    while (cur) {
+      if (cur === t.id) { cyc = true; break; }   // 自分に戻ってくる＝循環に含まれる
+      if (seen.has(cur)) break;                   // 自分を含まない循環に行き着いた（循環側のタスクが無効になる）
+      seen.add(cur);
+      cur = raw(byId.get(cur));
+    }
+    if (!cyc) parentOf.set(t.id, raw(t));
+  });
+  const childrenOf = new Map();  // 親の id → 子タスクの配列（番号順）
+  tasks.forEach(t => {
+    const pid = parentOf.get(t.id);
+    if (!pid) return;
+    if (!childrenOf.has(pid)) childrenOf.set(pid, []);
+    childrenOf.get(pid).push(t);
+  });
+  childrenOf.forEach(arr => arr.sort((a, b) => (a.number || 0) - (b.number || 0)));
+  return { byId, parentOf, childrenOf };
+}
+
+function tpDescendants(info, id) {
+  const out = [], seen = new Set([id]);
+  const walk = pid => (info.childrenOf.get(pid) || []).forEach(c => {
+    if (seen.has(c.id)) return;
+    seen.add(c.id); out.push(c); walk(c.id);
+  });
+  walk(id);
+  return out;
+}
+
+function tpHasParentData(p) { return !!(p && (p.tasks || []).some(t => t && t.parentId)); }
+
+// 集計の対象になるタスク（子を持つ親タスクを除く）。親子データが無いプロジェクトでは、渡された配列をそのまま返す
+function aggTasks(p, tasks) {
+  const src = tasks || (p && p.tasks) || [];
+  if (!tpHasParentData(p)) return src;
+  const info = tpInfo(p);
+  return src.filter(t => !info.childrenOf.has(t.id));
+}
+
+// プロジェクトを渡さずに calcProgress が呼ばれたとき（プラグイン等）に、タスクからプロジェクトを特定する
+function _tpProjectOfTasks(tasks) {
+  const t0 = tasks && tasks[0];
+  if (!t0 || !t0.id) return null;
+  const cur = getProject(state.currentProjectId);
+  if (cur && (cur.tasks || []).some(x => x && x.id === t0.id)) return cur;
+  const ps = (state && state.data && state.data.projects) || [];
+  return ps.find(pr => (pr.tasks || []).some(x => x && x.id === t0.id)) || null;
+}
+
+// 親タスクの子の進捗（子孫のうち、さらに子を持たないタスクで数える）
+function tpChildStats(p, t, info) {
+  info = info || tpInfo(p);
+  const leaves = tpDescendants(info, t.id).filter(d => !info.childrenOf.has(d.id));
+  const c = calcProgress(leaves, null);
+  return { total: leaves.length, done: c.done, rate: c.rate, direct: (info.childrenOf.get(t.id) || []).length };
+}
+
+function _tpCheck(info, childId, parentId) {
+  const c = info.byId.get(childId), par = info.byId.get(parentId);
+  if (!c || !par) return '対象のタスクが見つかりません';
+  if (childId === parentId) return '自分自身は親にできません';
+  if (tpDescendants(info, childId).some(d => d.id === parentId)) return '自分の子孫は親にできません（循環になります）';
+  if (info.childrenOf.has(childId)) return '子タスクを持つタスクは、他のタスクの子にできません（親子は1段までです）';
+  if (info.parentOf.has(parentId)) return '子タスクは親にできません（親子は1段までです）';
+  return '';
+}
+// 親子にできるか。できないときは理由を返す（できるときは空文字）。同じプロジェクト内のタスクだけが対象
+function tpCheckParent(p, childId, parentId) { return _tpCheck(tpInfo(p), childId, parentId); }
+
+// 親を「完了」にする前の確認（未完了の子があるとき）。続行してよければ true
+function tpConfirmParentDone(p, t) {
+  if (!p || !t || !tpHasParentData(p)) return true;
+  const info = tpInfo(p);
+  if (!info.childrenOf.has(t.id)) return true;
+  const n = tpDescendants(info, t.id).filter(d => d.status !== 'done').length;
+  if (!n) return true;
+  return confirm(`未完了の子タスクが ${n} 件あります。それでも「完了」にしますか？\n（親の進捗・SP・工数の集計は、子タスクの合計で数えます）`);
+}
+
+function tpDetachChildren(p, taskId) {
+  const kids = (p.tasks || []).filter(t => t.parentId === taskId);
+  kids.forEach(k => { delete k.parentId; _tpLog(k, '🔗', '親タスクが削除されたため、親なしになりました'); });
+  return kids.length;
+}
+
+// 親のマイルストーンを、子孫にも反映する
+function tpCascadeMilestone(p, t) {
+  if (!p || !tpHasParentData(p)) return;
+  const info = tpInfo(p);
+  tpDescendants(info, t.id).forEach(d => { d.milestoneId = t.milestoneId || null; });
+}
+
+function _tpRef(p, t) { return '#P' + (p.number != null ? p.number : '?') + '-' + (t.number || '?'); }
+function _tpLog(t, icon, text) {
+  if (!t.activity) t.activity = [];
+  t.activity.push({ type: 'hier', icon, text, at: new Date().toISOString(), by: getMyName() || undefined });
+}
+
+// ── 操作（タスク詳細パネルから。チェックリストと同じく、操作した時点で保存する） ──
+function _tpAfterChange(pid) {
+  autoSave(pid);
+  const t = _panelTaskId ? getTask(pid, _panelTaskId) : null;
+  if (t) {
+    const sel = document.getElementById('panel-milestone');
+    if (sel && sel.value !== (t.milestoneId || '')) {
+      sel.value = t.milestoneId || '';
+      if (_panelFormOrig) _panelFormOrig.milestone = t.milestoneId || null;
+    }
+    renderTimeline(t);
+  }
+  _tpRenderPanelHier();
+  _tpApplyMilestoneLock();
+  renderCurrentView(); renderSidebar();
+}
+
+function tpSetParent(childId, parentId) {
+  const pid = state.currentProjectId, p = getProject(pid);
+  if (!p) return false;
+  const err = tpCheckParent(p, childId, parentId);
+  if (err) { toast(err, 'error'); return false; }
+  const c = getTask(pid, childId), par = getTask(pid, parentId);
+  if ((c.milestoneId || null) !== (par.milestoneId || null)) {
+    const nm = id => { const m = id ? getMilestone(p, id) : null; return m ? m.name : '未割り当て'; };
+    if (!confirm(`子タスクのマイルストーンは、親に合わせます。\n「${nm(c.milestoneId)}」→「${nm(par.milestoneId)}」\n親子にしますか？`)) return false;
+    c.milestoneId = par.milestoneId || null;
+  }
+  c.parentId = parentId;
+  _tpLog(c, '🔗', `親タスクを <b>${esc(_tpRef(p, par))} ${esc(par.title)}</b> に設定`);
+  _tpLog(par, '🔗', `子タスクに <b>${esc(_tpRef(p, c))} ${esc(c.title)}</b> を追加`);
+  _tpPickerMode = null;
+  _tpAfterChange(pid);
+  toast('親子関係を設定しました', 'success');
+  return true;
+}
+
+function tpClearParent(childId) {
+  const pid = state.currentProjectId, p = getProject(pid);
+  childId = childId || _panelTaskId;
+  const c = p ? getTask(pid, childId) : null;
+  if (!c || !c.parentId) return;
+  const par = getTask(pid, c.parentId);
+  delete c.parentId;
+  _tpLog(c, '🔗', par ? `親タスク <b>${esc(_tpRef(p, par))} ${esc(par.title)}</b> を解除` : '親タスクを解除');
+  if (par) _tpLog(par, '🔗', `子タスク <b>${esc(_tpRef(p, c))} ${esc(c.title)}</b> を外した`);
+  _tpAfterChange(pid);
+  toast('親タスクを解除しました', 'success');
+}
+
+function tpAddChild() {
+  const inp = document.getElementById('hier-new-child');
+  const title = ((inp && inp.value) || '').trim();
+  if (!title) { toast('子タスクのタイトルを入力してください', 'error'); return; }
+  const pid = state.currentProjectId, p = getProject(pid);
+  const par = (p && _panelTaskId) ? getTask(pid, _panelTaskId) : null;
+  if (!par) return;
+  if (tpInfo(p).parentOf.has(par.id)) { toast('子タスクには子を追加できません（親子は1段までです）', 'error'); return; }
+  if (!p.nextTaskNum) p.nextTaskNum = Math.max(0, ...p.tasks.map(t => t.number || 0)) + 1;
+  const now = new Date().toISOString();
+  const task = {
+    id: uid(), number: p.nextTaskNum++, title, description: '', status: 'todo', assignee: '',
+    startDate: '', dueDate: '', storyPoints: 0, estimatedHours: 0, baseEstimatedHours: 0, actualHours: 0,
+    milestoneId: par.milestoneId || null, labels: [], priority: null,
+    createdAt: today(), createdAtTime: now, creator: getMyName() || '',
+    completedAt: null, completedAtTime: null, completedBy: null,
+    comments: [], checklist: [], activity: [], likes: [], bookmarks: [],
+    parentId: par.id,
+  };
+  p.tasks.push(task);
+  _tpLog(par, '🔗', `子タスク <b>${esc(_tpRef(p, task))} ${esc(task.title)}</b> を追加`);
+  if (inp) inp.value = '';
+  _tpAfterChange(pid);
+  toast(`子タスク #${task.number} を追加しました`, 'success');
+  window.TaskFlow.emit('task-create', { task, project: p });
+}
+
+function tpToggleChildDone(childId) {
+  const pid = state.currentProjectId, p = getProject(pid);
+  const c = p ? getTask(pid, childId) : null;
+  if (!c) return;
+  const to = c.status === 'done' ? _qdPrevStatus(c) : 'done';
+  if (to === 'done' && !tpConfirmParentDone(p, c)) { _tpRenderPanelHier(); return; }
+  _qdApply(c, to);
+  _tpAfterChange(pid);
+}
+
+function tpCompleteParent() {
+  const pid = state.currentProjectId;
+  const t = _panelTaskId ? getTask(pid, _panelTaskId) : null;
+  if (!t || t.status === 'done') return;
+  _qdApply(t, 'done');
+  const f = id => document.getElementById(id);
+  if (f('panel-status')) f('panel-status').value = 'done';
+  if (f('panel-completed')) f('panel-completed').value = t.completedAt || '';
+  if (_panelFormOrig) { _panelFormOrig.status = 'done'; _panelFormOrig.completed = t.completedAt || ''; }
+  toggleCompletedField('done'); renderStatusBadge('done');
+  _tpAfterChange(pid);
+}
+
+function tpOpenTask(id) {
+  if (panelDirty && !confirm('変更が保存されていません。別のタスクを開きますか？')) return;
+  panelDirty = false;
+  _tpPickerMode = null;
+  openTaskPanel(id);
+}
+
+function tpOpenPicker(mode) {
+  _tpPickerMode = (_tpPickerMode === mode) ? null : mode;
+  _tpRenderPanelHier();
+  if (_tpPickerMode) setTimeout(() => { const i = document.getElementById('hier-picker-q'); if (i) i.focus(); }, 0);
+}
+
+function _tpPickerListHtml(q) {
+  const pid = state.currentProjectId, p = getProject(pid);
+  const me = _panelTaskId ? getTask(pid, _panelTaskId) : null;
+  if (!p || !me) return '';
+  const info = tpInfo(p);
+  const key = String(q || '').trim().toLowerCase().replace(/^#/, '');
+  const items = (p.tasks || []).filter(x => {
+    if (x.id === me.id) return false;
+    const err = _tpPickerMode === 'parent' ? _tpCheck(info, me.id, x.id) : _tpCheck(info, x.id, me.id);
+    if (err) return false;
+    if (!key) return true;
+    return String(x.number || '').indexOf(key) === 0 || String(x.title || '').toLowerCase().indexOf(key) >= 0;
+  });
+  if (!items.length) return '<div class="hier-note">候補がありません</div>';
+  const more = items.length > 40 ? `<div class="hier-note">ほか ${items.length - 40} 件（検索で絞り込めます）</div>` : '';
+  return items.slice(0, 40).map(x => {
+    const s = STATUSES.find(y => y.id === x.status) || STATUSES[0];
+    return `<div class="hier-picker-item" onclick="tpPick('${jsq(x.id)}')"><span style="font-family:'JetBrains Mono',monospace;color:var(--muted)">#${x.number || '?'}</span> ${esc(x.title)} <span style="font-size:10px;color:${s.color}">${s.label}</span></div>`;
+  }).join('') + more;
+}
+function tpPickerSearch(v) { const el = document.getElementById('hier-picker-list'); if (el) el.innerHTML = _tpPickerListHtml(v); }
+function tpPick(id) {
+  if (!_panelTaskId) return;
+  if (_tpPickerMode === 'parent') tpSetParent(_panelTaskId, id);
+  else if (_tpPickerMode === 'child') tpSetParent(id, _panelTaskId);
+}
+
+// 子タスクのマイルストーンは親に固定（親を持つタスクでは、詳細パネルのマイルストーン欄を無効にする）
+function _tpApplyMilestoneLock() {
+  const sel = document.getElementById('panel-milestone');
+  if (!sel) return;
+  const p = getProject(state.currentProjectId);
+  const t = (p && _panelTaskId) ? getTask(state.currentProjectId, _panelTaskId) : null;
+  const locked = !!(p && t && tpInfo(p).parentOf.has(t.id));
+  sel.disabled = locked;
+  sel.title = locked ? '子タスクのマイルストーンは、親タスクと同じに固定されています（親のマイルストーンを変えると追随します）' : '';
+}
+
+// ── 親子の図（パネルの左側の空き領域に出す。見る・移動する専用） ──
+let _tpFamilyRO = null;
+function _tpFamilyNode(p, t, cur, st) {
+  const s = STATUSES.find(y => y.id === t.status) || STATUSES[0];
+  const click = cur ? '' : ` onclick="tpOpenTask('${jsq(t.id)}')"`;
+  let h = `<div class="pf-node${cur ? ' pf-current' : ''}${t.status === 'done' ? ' pf-done' : ''}"${click}>`
+    + `<div class="pf-top"><span class="pf-num">${esc(_tpRef(p, t))}</span><span class="pf-st" style="background:${s.color}22;color:${s.color};border:1px solid ${s.color}44">${s.label}</span></div>`
+    + `<div class="pf-name">${esc(t.title)}</div>`
+    + `<div class="pf-meta"><span>👤 ${t.assignee ? esc(t.assignee) : '—'}</span><span style="${dueColorStyle(t)}">📅 ${t.dueDate ? fmt(t.dueDate) : '—'}</span>${t.storyPoints > 0 ? `<span>${t.storyPoints}pt</span>` : ''}</div>`;
+  if (st && st.total > 0) {
+    const pc = Math.round(st.rate * 100);
+    h += `<div class="pf-bar"><i style="width:${pc}%"></i></div><div class="pf-prog"><span>子 ${st.done}/${st.total} 完了</span><span>進捗 ${pc}%</span></div>`;
+  }
+  return h + '</div>';
+}
+function _tpHideFamily() {
+  const box = document.getElementById('panel-family');
+  if (box) { box.style.display = 'none'; box.innerHTML = ''; }
+}
+function _tpPlaceFamily() {
+  const box = document.getElementById('panel-family'), panel = document.getElementById('task-panel');
+  if (!box || !panel || !box.innerHTML) return;
+  const avail = window.innerWidth - panel.offsetWidth - 32;
+  if (avail < 240) { box.style.display = 'none'; return; }   // 画面が狭いときは出さない
+  box.style.width = Math.min(320, avail) + 'px';
+  box.style.right = (panel.offsetWidth + 16) + 'px';
+  box.style.display = 'block';
+}
+function _tpRenderFamily() {
+  const box = document.getElementById('panel-family');
+  if (!box) return;
+  const pid = state.currentProjectId, p = getProject(pid);
+  const t = (p && _panelTaskId) ? getTask(pid, _panelTaskId) : null;
+  if (window.IS_MOBILE_MODE || !p || !t) { _tpHideFamily(); return; }
+  const info = tpInfo(p);
+  const rootId = info.parentOf.has(t.id) ? info.parentOf.get(t.id) : (info.childrenOf.has(t.id) ? t.id : null);
+  const root = rootId ? info.byId.get(rootId) : null;
+  if (!root) { _tpHideFamily(); return; }   // 親子のないタスクでは何も出さない
+  const kids = info.childrenOf.get(root.id) || [];
+  box.innerHTML = '<div class="pf-title">親子タスクの構成</div>'
+    + _tpFamilyNode(p, root, root.id === t.id, tpChildStats(null, root, info))
+    + `<div class="pf-children">${kids.map(c => `<div class="pf-child">${_tpFamilyNode(p, c, c.id === t.id, null)}</div>`).join('')}</div>`;
+  if (!_tpFamilyRO) {
+    window.addEventListener('resize', _tpPlaceFamily);
+    if (typeof ResizeObserver === 'function') { _tpFamilyRO = new ResizeObserver(_tpPlaceFamily); _tpFamilyRO.observe(document.getElementById('task-panel')); }
+    else _tpFamilyRO = true;
+  }
+  _tpPlaceFamily();
+}
+
+function _tpRenderPanelHier() {
+  _tpRenderFamily();
+  const wrap = document.getElementById('panel-hier');
+  if (!wrap) return;
+  const pid = state.currentProjectId, p = getProject(pid);
+  const t = (p && _panelTaskId) ? getTask(pid, _panelTaskId) : null;
+  if (!t) { wrap.style.display = 'none'; return; }
+  const info = tpInfo(p);
+  const par = info.parentOf.has(t.id) ? info.byId.get(info.parentOf.get(t.id)) : null;
+  const kids = info.childrenOf.get(t.id) || [];
+  const mobile = !!window.IS_MOBILE_MODE;   // スマホは表示のみ（設定はPCで）
+  const dangling = !par && !!t.parentId;
+  if (mobile && !par && !kids.length) { wrap.style.display = 'none'; return; }
+  wrap.style.display = '';
+  const badge = x => { const s = STATUSES.find(y => y.id === x.status) || STATUSES[0]; return `<span class="status-badge" style="background:${s.color}22;color:${s.color};border:1px solid ${s.color}44">${s.label}</span>`; };
+  const pickerHtml = mode => (_tpPickerMode === mode && !mobile)
+    ? `<div class="hier-picker"><input class="checklist-add-input" id="hier-picker-q" placeholder="番号またはタイトルで検索..." oninput="tpPickerSearch(this.value)"><div class="hier-picker-list" id="hier-picker-list">${_tpPickerListHtml('')}</div></div>` : '';
+  let h = '';
+  // 親タスク
+  if (par) {
+    h += `<div class="hier-row"><span class="hier-lbl">親タスク</span><a class="hier-link" onclick="tpOpenTask('${jsq(par.id)}')">${esc(_tpRef(p, par))} ${esc(par.title)}</a>${badge(par)}${mobile ? '' : '<button class="btn btn-secondary btn-xs" onclick="tpClearParent()">解除</button>'}</div>`;
+  } else if (dangling) {
+    h += `<div class="hier-row"><span class="hier-lbl">親タスク</span><span class="hier-note" style="margin:0">見つかりません（親なしとして扱っています）</span>${mobile ? '' : '<button class="btn btn-secondary btn-xs" onclick="tpClearParent()">解除</button>'}</div>`;
+  } else if (!kids.length && !mobile) {
+    h += `<div class="hier-row"><span class="hier-lbl">親タスク</span><button class="btn btn-secondary btn-xs" onclick="tpOpenPicker('parent')">＋ 親タスクを設定</button></div>${pickerHtml('parent')}`;
+  }
+  // 子タスク
+  if (kids.length) {
+    const st = tpChildStats(p, t, info);
+    const pct = Math.round(st.rate * 100);
+    h += `<div class="hier-row" style="margin-top:4px"><span class="hier-lbl">子タスク</span><span class="tp-chip${st.done >= st.total ? ' done' : ''}">子 ${st.done}/${st.total} 完了</span><span class="tp-minibar" style="width:120px"><i style="width:${pct}%"></i></span><span style="color:var(--muted);font-size:11px">進捗 ${pct}%</span></div>`;
+    kids.forEach(c => {
+      const done = c.status === 'done';
+      h += `<div class="hier-child${done ? ' is-done' : ''}">${mobile ? '' : `<input type="checkbox" ${done ? 'checked' : ''} onchange="tpToggleChildDone('${jsq(c.id)}')" title="完了／未完了を切り替え">`}<span style="font-family:'JetBrains Mono',monospace;color:var(--muted)">#${c.number || '?'}</span><span class="hc-title" onclick="tpOpenTask('${jsq(c.id)}')">${esc(c.title)}</span>${badge(c)}<span style="font-size:11px;color:var(--muted)">${c.assignee ? esc(c.assignee) : '—'}</span><span style="font-size:11px;color:var(--muted)">${c.dueDate ? fmt(c.dueDate) : '—'}</span><span class="sp-cell" style="color:var(--muted)">${c.storyPoints > 0 ? c.storyPoints + 'pt' : '—'}</span></div>`;
+    });
+    if (!mobile && t.status !== 'done' && st.total > 0 && st.done >= st.total) {
+      h += `<div class="hier-suggest"><span>子はすべて完了しています。親も完了にしますか？</span> <button class="btn btn-primary btn-xs" onclick="tpCompleteParent()">親を完了にする</button></div>`;
+    }
+    h += `<div class="hier-note">親タスク自身のSP・見積・実績は、進捗率・SP合計・工数合計などの集計に含まれません（子タスクの合計で数えます）。</div>`;
+  }
+  // 子タスクの追加（子になっているタスクには出さない）
+  if (!par && !mobile) {
+    h += `<div class="hier-add-row"><input class="checklist-add-input" id="hier-new-child" placeholder="子タスクのタイトル... (Enterで追加)" onkeydown="if(event.key==='Enter'){event.preventDefault();tpAddChild()}"><button class="btn btn-secondary btn-xs" onclick="tpAddChild()">＋ 子タスクを追加</button><button class="btn btn-secondary btn-xs" onclick="tpOpenPicker('child')">既存のタスクを子にする</button></div>${pickerHtml('child')}`;
+  }
+  wrap.innerHTML = `<div class="section-title">親子タスク <span style="color:var(--muted);font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">担当・期限・SPが要る粒度は子タスク／それ以外はチェックリスト</span><div class="section-title-line"></div></div>${h}`;
+}
+
+// ── リスト表示 ──────────────────────────────────────
+// 1つのマイルストーン内のタスクを、親の直下に子を並べた順にして行のHTMLにする。
+// 子だけが表示対象のとき（タブ・絞り込み）は、親を「文脈行」として薄く出す
+function _tpOrderRows(info, groupTasks) {
+  const inGroup = new Set(groupTasks.map(t => t.id));
+  const roots = [], seenKey = new Set();
+  groupTasks.forEach(t => {
+    const pid = info.parentOf.get(t.id);
+    if (pid && inGroup.has(pid)) return;   // 親の配下で出す
+    const key = pid || t.id;
+    if (seenKey.has(key)) return;
+    seenKey.add(key);
+    roots.push({ t: pid ? info.byId.get(pid) : t, ctx: !!pid });
+  });
+  const out = [], emitted = new Set();
+  const visit = (t, depth, anc, ctx) => {
+    if (emitted.has(t.id)) return;
+    emitted.add(t.id);
+    const kids = info.childrenOf.get(t.id) || [];
+    out.push({ t, depth, anc, ctx, kids: kids.length });
+    kids.filter(k => inGroup.has(k.id)).forEach(k => visit(k, depth + 1, anc.concat(t.id), false));
+  };
+  roots.forEach(r => visit(r.t, 0, [], r.ctx));
+  return out;
+}
+function _tpRowsHtml(p, info, groupTasks) {
+  return _tpOrderRows(info, groupTasks)
+    .map(r => buildListRow(r.t, { depth: r.depth, anc: r.anc, ctx: r.ctx, kids: r.kids, stats: r.kids ? tpChildStats(null, r.t, info) : null }))
+    .join('');
+}
+
+// ── ガント表示 ──────────────────────────────────────
+// 左ペイン: 子は親の下にインデント、親には開閉トグルと「子 3/5」チップ（開閉の状態はリストと共通）
+// 右ペイン: 親の行は、子の最早開始〜最遅期限を包む「サマリーバー」。親自身の期間が子の範囲とずれているときは、破線の枠も重ねる
+function _tpGanttLead(ro) {
+  let h = '';
+  if (ro.depth > 0) h += '<span class="tp-child-mark">↳</span>';
+  if (ro.kids > 0) h += `<span class="tp-toggle" data-id="${ro.t.id}" onclick="tpGanttToggle(event,'${jsq(ro.t.id)}')" title="子タスクを開閉">${_tpCollapsed.has(ro.t.id) ? '▶' : '▼'}</span>`;
+  return h;
+}
+function _tpGanttChip(ro, info) {
+  if (!(ro.kids > 0)) return '';
+  const st = tpChildStats(null, ro.t, info);
+  return `<span class="tp-chip${st.done >= st.total ? ' done' : ''}" style="margin-left:4px" title="子タスクの完了数">子 ${st.done}/${st.total}</span>`;
+}
+function tpGanttToggle(ev, id) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  if (_tpCollapsed.has(id)) _tpCollapsed.delete(id); else _tpCollapsed.add(id);
+  renderGantt();
+}
+// 親タスクのサマリーバー（子に日付がない・表示範囲の外のときは null を返し、通常のバー表示にもどる）
+function _tpSummaryEls(info, t, s, gStartMs, totalW) {
+  const leaves = tpDescendants(info, t.id).filter(d => !info.childrenOf.has(d.id));
+  let a = null, b = null;
+  leaves.forEach(c => {
+    const cs = c.startDate || (c.dueDate ? addDays(c.dueDate, -3) : null), ce = c.dueDate || null;
+    if (!cs || !ce || _taskDatesInvalid(c)) return;
+    if (a === null || cs < a) a = cs;
+    if (b === null || ce > b) b = ce;
+  });
+  if (a === null) return null;
+  const st = tpChildStats(null, t, info), pct = Math.round(st.rate * 100);
+  const px = (d, end) => (dateToNum(d) - gStartMs) / 86400000 * DAY_W + (end ? DAY_W : 0);
+  const x1 = Math.max(0, px(a, false)), x2 = Math.min(totalW, px(b, true));
+  if (x2 - x1 <= 0) return null;
+  const w = Math.max(DAY_W, x2 - x1);
+  const els = [];
+  const os = t.startDate || (t.dueDate ? addDays(t.dueDate, -3) : null), oe = t.dueDate || null;
+  if (os && oe && !_taskDatesInvalid(t) && (os !== a || oe !== b)) {
+    const ox1 = Math.max(0, px(os, false)), ox2 = Math.min(totalW, px(oe, true));
+    if (ox2 - ox1 > 0) {
+      const own = document.createElement('div');
+      own.className = 'gantt-summary-own';
+      own.style.cssText = `left:${ox1}px;width:${Math.max(DAY_W, ox2 - ox1)}px;--c:${s.color}`;
+      own.title = `親タスク自身の期間: ${fmtFull(os)} ~ ${fmtFull(oe)}（子の範囲とずれています）`;
+      els.push(own);
+    }
+  }
+  const bar = document.createElement('div');
+  bar.className = 'gantt-summary';
+  bar.style.cssText = `left:${x1}px;width:${w}px;--c:${s.color}`;
+  bar.innerHTML = `<i style="width:${pct}%"></i>`;
+  bar.title = `#${t.number || '?'} ${t.title} [${s.label}]\n子タスクの範囲: ${fmtFull(a)} ~ ${fmtFull(b)}\n子 ${st.done}/${st.total} 完了（進捗 ${pct}%）`;
+  els.push(bar);
+  const lab = document.createElement('span');
+  lab.className = 'gantt-summary-label';
+  lab.style.left = (x1 + w + 6) + 'px';
+  lab.textContent = `${t.title} ${pct}%`;
+  els.push(lab);
+  return els;
+}
+
+function tpToggleCollapse(ev, id) {
+  if (ev) { ev.stopPropagation(); ev.preventDefault(); }
+  if (_tpCollapsed.has(id)) _tpCollapsed.delete(id); else _tpCollapsed.add(id);
+  _tpApplyListCollapse();
+}
+function _tpApplyListCollapse() {
+  const table = document.getElementById('list-table-main');
+  if (!table) return;
+  table.querySelectorAll('tr[data-anc]').forEach(tr => {
+    const anc = (tr.getAttribute('data-anc') || '').split(' ').filter(Boolean);
+    tr.style.display = anc.some(a => _tpCollapsed.has(a)) ? 'none' : '';
+  });
+  table.querySelectorAll('.tp-toggle').forEach(el => { el.textContent = _tpCollapsed.has(el.dataset.id) ? '▶' : '▼'; });
+}
+
+// 並び替え用: 親タスクとその子孫の id
+function _tpBlockIds(p, rootId) {
+  const ids = new Set([rootId]);
+  tpDescendants(tpInfo(p), rootId).forEach(d => ids.add(d.id));
+  return ids;
 }
 
 // ─────────────────────────────────────────
@@ -5804,7 +6355,8 @@ function _progressHelpHtml(kind, pid) {
   let tasks;
   if (kind === 'burndown') tasks = getFilteredTasks();
   else { const p = getProject(pid); tasks = p ? (p.tasks || []) : []; }
-  const c = calcProgress(tasks);
+  const _hp = (kind === 'burndown') ? getProject(state.currentProjectId) : getProject(pid);
+  const c = calcProgress(tasks, _hp || null);
   let h = line('help-pop-title', '進捗率の計算方法')
     + line('', '進捗率 ＝ 完了タスクの重み合計 ÷ 全タスクの重み合計')
     + line('', '重みはタスクのSPです。SP未設定のタスクは、設定済みタスクの平均SPで換算します。');
@@ -5813,6 +6365,7 @@ function _progressHelpHtml(kind, pid) {
   else if (c.unsetCount > 0) h += line('help-pop-now', `SP未設定 ${c.unsetCount}件を平均 ${Math.round(c.avgSp * 10) / 10}SP で換算`);
   h += line('help-pop-note', 'チェックリストの進捗は含みません。ガントチャートのバーの％は、チェックリストを含む進捗です。');
   if (kind === 'burndown') h += line('help-pop-note', '表示中（絞り込み後）のタスクが対象です。グラフの総SP・残SPは、SPが設定されたタスクだけの合計です。');
+  if (tpHasParentData(_hp)) h += line('help-pop-note', '子タスクを持つ親タスクは、集計に含めず子タスクで数えます（二重に数えないため）。');
   return h;
 }
 function showProgressHelp(ev, btn, kind, pid) {
@@ -7415,7 +7968,7 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.4.8';
+const APP_VERSION      = '1.5.0';
 const APP_VERSION_DATE = '2026-12-04';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
@@ -8314,7 +8867,7 @@ function _projectSortComparator(a, b) {
   if (sortKey === 'name')      return (a.name||'').localeCompare(b.name||'', 'ja');
   if (sortKey === 'startDate') return (a.startDate||'') < (b.startDate||'') ? -1 : (a.startDate||'') > (b.startDate||'') ? 1 : 0;
   if (sortKey === 'progress') {
-    const pct = p => calcProgress(p.tasks||[]).rate;   // v1.4.3: 一覧の％と同じ計算
+    const pct = p => calcProgress(p.tasks||[], p).rate;   // v1.4.3: 一覧の％と同じ計算
     return pct(b) - pct(a);
   }
   return 0;
@@ -8363,8 +8916,8 @@ function renderProjectsList() {
   }
 
   const renderCard = (p, isArchived) => {
-    const tasks=p.tasks||[]; const done=tasks.filter(t=>t.status==='done').length;
-    const pct=Math.round(calcProgress(tasks).rate*100);
+    const tasks=aggTasks(p, p.tasks||[]); const done=tasks.filter(t=>t.status==='done').length;   // v1.5.0: 親タスクは数えない
+    const pct=Math.round(calcProgress(tasks, null).rate*100);
     const totalPts=tasks.reduce((s,t)=>s+(t.storyPoints||0),0);
     const ms=(p.milestones||[]).length;
     const _mbrs=p.members||[]; const _shown=_mbrs.slice(0,4); const _rest=_mbrs.length-_shown.length;
@@ -8647,6 +9200,7 @@ function renderList() {
   if (!p) return;
 
   let tasks = getFilteredTasks();
+  const _tpi = tpInfo(p);   // v1.5.0: 親子マップ
   const open   = tasks.filter(t=>t.status!=='done');
   const closed = tasks.filter(t=>t.status==='done');
 
@@ -8680,7 +9234,7 @@ function renderList() {
     const msTasks = grouped[ms.id]||[];
     if (!msTasks.length) return;
     // v1.2.11: 完了数・全体数はタブ（未完了/完了/すべて）に関係なく、フィルタ後のタスクで数える
-    const msAll = tasks.filter(t => t.milestoneId === ms.id);
+    const msAll = aggTasks(p, tasks.filter(t => t.milestoneId === ms.id));   // v1.5.0: 親タスクは数えない
     const doneCount = msAll.filter(t=>t.status==='done').length;
     rows += `<tr class="list-ms-group-row" onclick="toggleMsGroup('mg-${jsq(ms.id)}',this)"${ms.description?` data-ms-desc="${esc(ms.description)}"`:''}  ondragover="listMsDragOver(event,'${jsq(ms.id)}')" ondragleave="listMsDragLeave(event)" ondrop="listMsDrop(event,'${jsq(ms.id)}')">
       <td colspan="${gcs}">
@@ -8691,13 +9245,13 @@ function renderList() {
         <span style="margin-left:12px;color:var(--green)">${doneCount}/${msAll.length}完了</span>
       </td>
     </tr>
-    <tbody id="mg-${ms.id}">${msTasks.map(t=>buildListRow(t)).join('')}</tbody>`;
+    <tbody id="mg-${ms.id}">${_tpRowsHtml(p, _tpi, msTasks)}</tbody>`;
   });
   if (noMs.length) {
     rows += `<tr class="list-ms-group-row" onclick="toggleMsGroup('mg-none',this)" ondragover="listMsDragOver(event,'__none__')" ondragleave="listMsDragLeave(event)" ondrop="listMsDrop(event,'__none__')">
-      <td colspan="${gcs}"><span id="mg-arrow-none" style="margin-right:6px;font-size:10px">▼</span>未割り当て <span style="margin-left:8px">${noMs.length}件</span></td>
+      <td colspan="${gcs}"><span id="mg-arrow-none" style="margin-right:6px;font-size:10px">▼</span>未割り当て <span style="margin-left:8px">${aggTasks(p, noMs).length}件</span></td>
     </tr>
-    <tbody id="mg-none">${noMs.map(t=>buildListRow(t)).join('')}</tbody>`;
+    <tbody id="mg-none">${_tpRowsHtml(p, _tpi, noMs)}</tbody>`;
   }
 
   body.innerHTML = `
@@ -8728,6 +9282,7 @@ function renderList() {
       ${rows}
     </table>`;
   _applyListColumnVisibility(p);
+  _tpApplyListCollapse();
 }
 
 function toggleMsGroup(id, trEl) {
@@ -8781,21 +9336,28 @@ function listRowDrop(e, targetTaskId) {
   const p = getProject(state.currentProjectId);
   if (!p) return;
 
-  const fromIdx = p.tasks.findIndex(t => t.id === _listDragTaskId);
-  const toIdx   = p.tasks.findIndex(t => t.id === targetTaskId);
-  if (fromIdx < 0 || toIdx < 0) return;
+  // v1.5.0: 親子は「親タスク＋子孫」のブロックとして動かす。子の行はドラッグできない。
+  // 子の行の上にドロップしたときは、その親ブロックの前に入れる
+  const info = tpInfo(p);
+  const task = info.byId.get(_listDragTaskId);
+  let targetTask = info.byId.get(targetTaskId);
+  if (!task || !targetTask) return;
+  if (info.parentOf.has(task.id)) return;
+  while (info.parentOf.has(targetTask.id)) targetTask = info.byId.get(info.parentOf.get(targetTask.id));
+  if (targetTask.id === task.id) return;   // 自分のブロックの中へのドロップは何もしない
 
-  const task       = p.tasks[fromIdx];
-  const targetTask = p.tasks[toIdx];
-  const oldMsId    = task.milestoneId;
+  const oldMsId = task.milestoneId;
+  const blockIds = _tpBlockIds(p, task.id);
+  const block = p.tasks.filter(t => blockIds.has(t.id));
+  const rest = p.tasks.filter(t => !blockIds.has(t.id));
 
-  // マイルストーン境界をまたぐ場合は milestoneId を更新
-  task.milestoneId = targetTask.milestoneId;
+  // マイルストーン境界をまたぐ場合は、親も子も milestoneId を揃えて更新
+  block.forEach(t => { t.milestoneId = targetTask.milestoneId; });
 
-  // 配列内の順序を変更（fromIdx 除去 → toIdx 位置に挿入）
-  p.tasks.splice(fromIdx, 1);
-  const newToIdx = p.tasks.findIndex(t => t.id === targetTaskId);
-  p.tasks.splice(newToIdx, 0, task);
+  // 配列内の順序を変更（ブロックを取り出し → 対象ブロックの前に挿入。親が先頭、子は元の順）
+  const at = rest.findIndex(t => t.id === targetTask.id);
+  rest.splice(at < 0 ? rest.length : at, 0, task, ...block.filter(t => t.id !== task.id));
+  p.tasks.splice(0, p.tasks.length, ...rest);
 
   autoSave(state.currentProjectId);
   renderList();
@@ -8829,26 +9391,28 @@ function listMsDrop(e, msId) {
   const p = getProject(state.currentProjectId);
   if (!p) return;
 
-  const fromIdx = p.tasks.findIndex(t => t.id === _listDragTaskId);
-  if (fromIdx < 0) return;
-
-  const task       = p.tasks[fromIdx];
+  const info = tpInfo(p);
+  const task = info.byId.get(_listDragTaskId);
+  if (!task || info.parentOf.has(task.id)) return;   // v1.5.0: 子の行はドラッグ不可
   const oldMsId    = task.milestoneId;
   const targetMsId = msId === '__none__' ? null : msId;
 
-  // milestoneId を更新
-  task.milestoneId = targetMsId;
+  // milestoneId を更新（親子は同じマイルストーンに揃える）
+  const blockIds = _tpBlockIds(p, task.id);
+  const block = p.tasks.filter(t => blockIds.has(t.id));
+  block.forEach(t => { t.milestoneId = targetMsId; });
 
-  // 対象マイルストーングループの末尾に移動
-  p.tasks.splice(fromIdx, 1);
-  let insertIdx = p.tasks.length;
-  for (let i = p.tasks.length - 1; i >= 0; i--) {
-    if ((p.tasks[i].milestoneId || null) === targetMsId) {
+  // 対象マイルストーングループの末尾に移動（親が先頭、子は元の順）
+  const rest = p.tasks.filter(t => !blockIds.has(t.id));
+  let insertIdx = rest.length;
+  for (let i = rest.length - 1; i >= 0; i--) {
+    if ((rest[i].milestoneId || null) === targetMsId) {
       insertIdx = i + 1;
       break;
     }
   }
-  p.tasks.splice(insertIdx, 0, task);
+  rest.splice(insertIdx, 0, task, ...block.filter(t => t.id !== task.id));
+  p.tasks.splice(0, p.tasks.length, ...rest);
 
   autoSave(state.currentProjectId);
   renderList();
@@ -8909,7 +9473,7 @@ function listMsDrop(e, msId) {
   }
 })();
 
-function buildListRow(t) {
+function buildListRow(t, ro) {
   const s = STATUSES.find(x=>x.id===t.status)||STATUSES[0];
   const diff = daysDiff(t.dueDate);
   const dueCls = dueClsOf(t);   // v1.4.3: 完了タスクには付けない
@@ -8938,17 +9502,31 @@ function buildListRow(t) {
     </td>`;
   }
 
-  return `<tr draggable="true" data-task-id="${t.id}" onclick="openTaskPanel('${jsq(t.id)}')"
+  // v1.5.0: 親子表示（子は親の直下にインデント。親には開閉トグルと子の進捗チップ。子の行はドラッグ不可）
+  ro = ro || {};
+  const _depth = ro.depth || 0, _ctx = !!ro.ctx, _kids = ro.kids || 0;
+  const _drag = _depth === 0 && !_ctx;
+  let _tpLead = '', _tpTail = '';
+  if (_depth > 0) _tpLead += `<span class="tp-indent" style="width:${Math.min(_depth, 4) * 18}px"></span><span class="tp-child-mark">↳</span>`;
+  if (_kids > 0) _tpLead += `<span class="tp-toggle" data-id="${t.id}" onclick="tpToggleCollapse(event,'${jsq(t.id)}')" title="子タスクを開閉">▼</span>`;
+  if (ro.stats && ro.stats.total > 0) {
+    const _pc = Math.round(ro.stats.rate * 100);
+    _tpTail += `<span class="tp-chip${ro.stats.done >= ro.stats.total ? ' done' : ''}" title="子タスクの完了数（進捗 ${_pc}%）">子 ${ro.stats.done}/${ro.stats.total} 完了</span><span class="tp-minibar"><i style="width:${_pc}%"></i></span>`;
+  }
+  if (_ctx) _tpTail += `<span class="tp-ctx-tag" title="子タスクだけが表示条件に合うため、親を参考として表示しています">親（表示条件外）</span>`;
+  const _trAttr = (_ctx ? ' class="tp-ctx-row"' : '') + (_drag ? ' draggable="true"' : '')
+    + (ro.anc && ro.anc.length ? ` data-anc="${ro.anc.join(' ')}"` : '');
+  return `<tr${_trAttr} data-task-id="${t.id}" onclick="openTaskPanel('${jsq(t.id)}')"
     ondragstart="listRowDragStart(event,'${jsq(t.id)}')"
     ondragend="listRowDragEnd(event)"
     ondragover="listRowDragOver(event,'${jsq(t.id)}')"
     ondrop="listRowDrop(event,'${jsq(t.id)}')"
     ondragleave="listRowDragLeave(event)">
-    <td class="task-num-cell"><span class="list-drag-handle">⠿</span>#${t.number||'?'}</td>
+    <td class="task-num-cell"><span class="list-drag-handle"${_drag ? '' : ' style="visibility:hidden"'}>⠿</span>#${t.number||'?'}</td>
     <td>
       <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
-        ${priorityFlag}
-        <span style="font-weight:500">${esc(t.title)}</span>
+        ${_tpLead}${priorityFlag}
+        <span style="font-weight:500">${esc(t.title)}</span>${_tpTail}
         ${labels}
         ${(t.comments||[]).length>0?`<span style="font-size:10px;color:var(--muted)">💬 ${t.comments.length}</span>`:''}
       </div>
@@ -8958,7 +9536,7 @@ function buildListRow(t) {
     <td data-col="assignee">
       ${t.assignee?`<div style="display:flex;align-items:center;gap:6px">${avatarHtml(t.assignee,'assignee-avatar')}<span style="font-size:12px">${esc(t.assignee)}</span></div>`:'<span style="color:var(--muted);font-size:12px">—</span>'}
     </td>
-    <td class="sp-cell" data-col="storyPoints">${t.storyPoints>0?`<span style="background:rgba(79,142,255,.15);color:var(--accent);padding:1px 7px;border-radius:4px">${t.storyPoints}</span>`:'—'}</td>
+    <td class="sp-cell${_kids>0?' tp-agg-off':''}"${_kids>0?' title="親タスクのSP・工数は集計に含まれません（子タスクの合計で数えます）"':''} data-col="storyPoints">${t.storyPoints>0?`<span style="background:rgba(79,142,255,.15);color:var(--accent);padding:1px 7px;border-radius:4px">${t.storyPoints}</span>`:'—'}</td>
     <td data-col="estimatedHours" style="text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">${t.estimatedHours>0?t.estimatedHours:'—'}</td>
     <td data-col="actualHours" style="text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;${t.actualHours>0&&t.estimatedHours>0?(t.actualHours>t.estimatedHours?'color:var(--red)':'color:var(--green)'):'color:var(--muted)'}">${t.actualHours>0?t.actualHours:'—'}</td>
     ${_listRemainCell(t)}
@@ -8995,6 +9573,7 @@ function renderKanban() {
   const msMap = {};
   (p.milestones||[]).forEach(m => msMap[m.id]=m);
   let tasks = getFilteredTasks();
+  _tpKInfo = tpInfo(p);   // v1.5.0: カードの親子チップ用
   STATUSES.forEach(s => {
     const col = document.getElementById('cards-'+s.id);
     const cnt = document.getElementById('cnt-'+s.id);
@@ -9016,6 +9595,16 @@ function createTaskCard(t, msMap) {
   const dueCls = dueClsOf(t);   // v1.4.3: 完了タスクには付けない
   const labels = (t.labels||[]).map(l=>`<span class="label-chip" style="background:${getLabelColor(l)}22;color:${getLabelColor(l)};border:1px solid ${getLabelColor(l)}44">${esc(l)}</span>`).join('');
   const ms = t.milestoneId&&msMap?msMap[t.milestoneId]:null;
+  // v1.5.0: 親子チップ（子カードは「↳ 親 #n」、親カードは「子 3/5」＋進捗バー）
+  const _ti = _tpKInfo || tpInfo(getProject(state.currentProjectId));
+  let _tpChip = '';
+  if (_ti.parentOf.has(t.id)) {
+    const _pa = _ti.byId.get(_ti.parentOf.get(t.id));
+    _tpChip = `<span class="tp-chip" title="親タスク: ${esc(_pa.title)}">↳ 親 #${_pa.number||'?'}</span>`;
+  } else if (_ti.childrenOf.has(t.id)) {
+    const _st = tpChildStats(null, t, _ti), _pc = Math.round(_st.rate * 100);
+    _tpChip = `<span class="tp-chip${_st.done >= _st.total ? ' done' : ''}" title="子タスクの完了数（進捗 ${_pc}%）">子 ${_st.done}/${_st.total}</span><span class="tp-minibar"><i style="width:${_pc}%"></i></span>`;
+  }
   card.innerHTML = `
     <div class="task-card-top">
       <span class="task-number">#${t.number||'?'}</span>
@@ -9023,7 +9612,7 @@ function createTaskCard(t, msMap) {
       ${t.assignee?`<div class="task-assignee" title="${esc(t.assignee)}">${initials(t.assignee)}</div>`:''}
     </div>
     <div class="task-card-meta">
-      ${t.storyPoints>0?`<span class="task-points">${t.storyPoints}pt</span>`:''}
+      ${_tpChip}${t.storyPoints>0?`<span class="task-points">${t.storyPoints}pt</span>`:''}
       ${t.dueDate?`<span class="task-due ${dueCls}${_taskDatesInvalid(t)?' date-invalid-chip':''}"${_taskDatesInvalid(t)?' title="期限が開始日より前です"':''}>📅 ${fmt(t.dueDate)}${relDueHtml(t)}</span>`:''}
       ${ms?`<span class="task-ms-tag" style="background:${ms.color||'#4f8eff'}22;color:${ms.color||'#4f8eff'};border:1px solid ${ms.color||'#4f8eff'}44">🏁 ${esc(ms.name)}</span>`:''}
       ${labels}
@@ -9042,6 +9631,7 @@ function onDrop(e,status){
   const tid = e.dataTransfer.getData('taskId');
   const p = getProject(state.currentProjectId); if(!p)return;
   const t = p.tasks.find(x=>x.id===tid); if(!t)return;
+  if (status==='done' && t.status!=='done' && !tpConfirmParentDone(p, t)) return;   // v1.5.0: 未完了の子がある親は確認
   const old = t.status; t.status=status;
   const _by = getMyName() || null;   // ステータスを実際に変えた人
   if(status==='done'&&!t.completedAt){ t.completedAt=today(); t.completedAtTime=new Date().toISOString(); t.completedBy=_by; }
@@ -9078,6 +9668,7 @@ function _listBurnCell(t) {
 }
 
 function _kanbanColumnSum(list) {
+  list = aggTasks(getProject(state.currentProjectId), list);   // v1.5.0: 親タスクは数えない
   let sp = 0, est = 0, act = 0;
   list.forEach(t => { sp += Number(t.storyPoints) || 0; est += Number(t.estimatedHours) || 0; act += Number(t.actualHours) || 0; });
   const parts = [];
@@ -9168,6 +9759,7 @@ function mobileQuickToggleDone(ev, tid) {
   const pid = state.currentProjectId;
   const t = getTask(pid, tid);
   if (!t) return;
+  if (t.status !== 'done' && !tpConfirmParentDone(getProject(pid), t)) return;   // v1.5.0: 未完了の子がある親は確認
   const snap = { status: t.status, completedAt: t.completedAt || null, completedAtTime: t.completedAtTime || null, completedBy: t.completedBy || null };
   const to = t.status === 'done' ? _qdPrevStatus(t) : 'done';
   const row = ev && ev.currentTarget && ev.currentTarget.closest ? ev.currentTarget.closest('tr') : null;
@@ -9197,14 +9789,15 @@ function mobileQuickToggleDone(ev, tid) {
 function renderBurndown() {
   const p = getProject(state.currentProjectId); if(!p)return;
   const tasks=getFilteredTasks();
-  const totalPts=tasks.reduce((s,t)=>s+(t.storyPoints||0),0);
-  const donePts=tasks.filter(t=>t.status==='done').reduce((s,t)=>s+(t.storyPoints||0),0);
+  const aggT=aggTasks(p, tasks);   // v1.5.0: 集計は子タスクのみ（親タスクは数えない）。下の一覧には全タスクを出す
+  const totalPts=aggT.reduce((s,t)=>s+(t.storyPoints||0),0);
+  const donePts=aggT.filter(t=>t.status==='done').reduce((s,t)=>s+(t.storyPoints||0),0);
   document.getElementById('burndown-stats').innerHTML=`
     <div class="burndown-stat"><div class="burndown-stat-val">${totalPts}</div><div class="burndown-stat-label">総SP</div></div>
     <div class="burndown-stat"><div class="burndown-stat-val" style="color:var(--green)">${donePts}</div><div class="burndown-stat-label">完了SP</div></div>
     <div class="burndown-stat"><div class="burndown-stat-val" style="color:var(--accent)">${totalPts-donePts}</div><div class="burndown-stat-label">残SP</div></div>
-    <div class="burndown-stat"><div class="burndown-stat-val">${Math.round(calcProgress(tasks).rate*100)}%</div><div class="burndown-stat-label">進捗率${helpQ('burndown')}</div></div>
-    <div class="burndown-stat"><div class="burndown-stat-val">${tasks.filter(t=>t.status==='done').length}/${tasks.length}</div><div class="burndown-stat-label">タスク</div></div>`;
+    <div class="burndown-stat"><div class="burndown-stat-val">${Math.round(calcProgress(aggT, null).rate*100)}%</div><div class="burndown-stat-label">進捗率${helpQ('burndown')}</div></div>
+    <div class="burndown-stat"><div class="burndown-stat-val">${aggT.filter(t=>t.status==='done').length}/${aggT.length}</div><div class="burndown-stat-label">タスク</div></div>`;
 
   if(burndownChart){burndownChart.destroy();burndownChart=null;}
   // 期間算出: マイルストーン選択時はそのMS期間を優先
@@ -9250,7 +9843,7 @@ function renderBurndown() {
     labels.push(fmt(ds));
     idealData.push(Math.max(0,Math.round((totalPts-(totalPts/(days-1||1))*i)*10)/10));
     if(d<=nowD){
-      const cp=tasks.filter(t=>t.completedAt&&t.completedAt<=ds).reduce((s,t)=>s+(t.storyPoints||0),0);
+      const cp=aggT.filter(t=>t.completedAt&&t.completedAt<=ds).reduce((s,t)=>s+(t.storyPoints||0),0);
       actualData.push(totalPts-cp);
     } else actualData.push(null);
   }
@@ -9367,6 +9960,7 @@ function getProjectDateRange(p, withEvents) {
 function renderGantt() {
   const p = getProject(state.currentProjectId); if(!p) return;
   const ms = p.milestones||[];
+  const _tpi = tpInfo(p);   // v1.5.0: 親子マップ
   const filteredTasks = getFilteredTasks();
   if (!_ganttBadgeRestored) {
     _ganttBadgeRestored = true;
@@ -9453,7 +10047,7 @@ function renderGantt() {
       <span class="gantt-expand-btn" id="gexp-${m.id}" onclick="toggleGanttMs('${jsq(m.id)}')">▼</span>
       <div style="width:10px;height:10px;border-radius:50%;background:${m.color||'#4f8eff'};flex-shrink:0"></div>
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(m.name)}">${esc(m.name)}</span>
-      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0">${mTasks.length}件</span>
+      <span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0">${aggTasks(p, mTasks).length}件</span>
     </div>`;
     leftRows.appendChild(leftEl);
 
@@ -9507,15 +10101,17 @@ function renderGantt() {
 
       const isCollapsed = _ganttCollapsed.has(m.id);
       if (!isCollapsed) {
-        mTasks.filter(_ganttTaskRowFilter).forEach(t => {
+        _tpOrderRows(_tpi, mTasks.filter(_ganttTaskRowFilter)).forEach(ro => {
+        const t = ro.t;
+        if (ro.anc.some(a => _tpCollapsed.has(a))) return;   // v1.5.0: 閉じた親の子は出さない
         // Left
         const s = STATUSES.find(x=>x.id===t.status)||STATUSES[0];
         const tLeft = document.createElement('div');
         tLeft.className='gantt-row task-row';
         tLeft.style.height=GANTT_ROW_H+'px';
-        tLeft.innerHTML=`<div class="gantt-left-cell task" style="padding-left:32px">
-          <span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span>
-          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(_ganttTaskTooltip(t))}">#${t.number||'?'} ${esc(t.title)}</span>
+        tLeft.innerHTML=`<div class="gantt-left-cell task" style="padding-left:${32 + Math.min(ro.depth, 3) * 16}px${ro.ctx ? ';opacity:.5' : ''}">
+          ${_tpGanttLead(ro)}<span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span>
+          <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(_ganttTaskTooltip(t))}">#${t.number||'?'} ${esc(t.title)}</span>${_tpGanttChip(ro, _tpi)}
           ${_ganttTaskBadgeHtml(t, _badgeMode)}
         </div>`;
         tLeft.onclick = () => openTaskPanel(t.id);
@@ -9528,10 +10124,13 @@ function renderGantt() {
 
         const taskStart = t.startDate || (t.dueDate ? addDays(t.dueDate,-3) : null);
         const taskEnd = t.dueDate||null;
-        if (!taskStart && !taskEnd) {
+        const _sumEls = ro.kids > 0 ? _tpSummaryEls(_tpi, t, s, gStartMs, totalW) : null;   // v1.5.0: 親はサマリーバー
+        if (!taskStart && !taskEnd && !_sumEls) {
           _attachGanttCreateDrag(tRight, t);
         }
-        if (_taskDatesInvalid(t)) {
+        if (_sumEls) {
+          _sumEls.forEach(el => tRight.appendChild(el));
+        } else if (_taskDatesInvalid(t)) {
           const _ib = _ganttInvalidTaskBar(t, s, gStartMs, totalW);
           if (_ib) tRight.appendChild(_ib);
         } else if (taskStart && taskEnd) {
@@ -9554,7 +10153,7 @@ function renderGantt() {
             tRight.appendChild(tBar);
 
             // タスクイナズマ線ポイント収集
-            if (showInazuma === 'task') {
+            if (showInazuma === 'task' && !(ro.kids > 0)) {
               const todayMs = new Date().setHours(0,0,0,0);
               let progressDate;
               if (taskPct >= 1 && bE < todayMs) {
@@ -9595,7 +10194,7 @@ function renderGantt() {
     const hLeft = document.createElement('div');
     hLeft.className='gantt-row milestone-row';
     hLeft.style.height=GANTT_ROW_H+'px';
-    hLeft.innerHTML=`<div class="gantt-left-cell ms"><span style="width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0"></span><span style="color:var(--muted)">未割り当て</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto">${unassigned.length}件</span></div>`;
+    hLeft.innerHTML=`<div class="gantt-left-cell ms"><span style="width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0"></span><span style="color:var(--muted)">未割り当て</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto">${aggTasks(p, unassigned).length}件</span></div>`;
     leftRows.appendChild(hLeft);
     const hRight = document.createElement('div');
     hRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.4);background:var(--surface2)`;
@@ -9603,21 +10202,26 @@ function renderGantt() {
     rowIndex++;
 
     if (showTasks) {
-      unassigned.filter(_ganttTaskRowFilter).forEach(t => {
+      _tpOrderRows(_tpi, unassigned.filter(_ganttTaskRowFilter)).forEach(ro => {
+        const t = ro.t;
+        if (ro.anc.some(a => _tpCollapsed.has(a))) return;   // v1.5.0: 閉じた親の子は出さない
         const s=STATUSES.find(x=>x.id===t.status)||STATUSES[0];
         const tLeft=document.createElement('div');
         tLeft.className='gantt-row task-row';
         tLeft.style.height=GANTT_ROW_H+'px';
-        tLeft.innerHTML=`<div class="gantt-left-cell task" style="padding-left:32px"><span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(_ganttTaskTooltip(t))}">#${t.number||'?'} ${esc(t.title)}</span>${_ganttTaskBadgeHtml(t, _badgeMode)}</div>`;
+        tLeft.innerHTML=`<div class="gantt-left-cell task" style="padding-left:${32 + Math.min(ro.depth, 3) * 16}px${ro.ctx ? ';opacity:.5' : ''}">${_tpGanttLead(ro)}<span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(_ganttTaskTooltip(t))}">#${t.number||'?'} ${esc(t.title)}</span>${_tpGanttChip(ro, _tpi)}${_ganttTaskBadgeHtml(t, _badgeMode)}</div>`;
         tLeft.onclick=()=>openTaskPanel(t.id);
         leftRows.appendChild(tLeft);
         const tRight=document.createElement('div');
         tRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.3);cursor:pointer`;
         tRight.onclick = () => openTaskPanel(t.id);
-        if (!t.startDate && !t.dueDate) {
+        const _sumEls = ro.kids > 0 ? _tpSummaryEls(_tpi, t, s, gStartMs, totalW) : null;   // v1.5.0: 親はサマリーバー
+        if (!t.startDate && !t.dueDate && !_sumEls) {
           _attachGanttCreateDrag(tRight, t);
         }
-        if (_taskDatesInvalid(t)) {
+        if (_sumEls) {
+          _sumEls.forEach(el => tRight.appendChild(el));
+        } else if (_taskDatesInvalid(t)) {
           const _ib = _ganttInvalidTaskBar(t, s, gStartMs, totalW);
           if (_ib) tRight.appendChild(_ib);
         } else if(t.dueDate){
@@ -9633,7 +10237,7 @@ function renderGantt() {
             tRight.appendChild(b);
 
             // タスクイナズマ線ポイント収集（未割り当て）
-            if (showInazuma === 'task') {
+            if (showInazuma === 'task' && !(ro.kids > 0)) {
               const todayMs = new Date().setHours(0,0,0,0);
               let progressDate;
               if (uPct >= 1 && bE < todayMs) {
@@ -11045,10 +11649,39 @@ function openProjectModal(id=null) {
     _selectedColor=PROJECT_COLORS[Math.floor(Math.random()*PROJECT_COLORS.length)];
   }
   selectColor(_selectedColor,'pm-colors');
+  _pmRenderCands();
   openModal('project-modal');
   setTimeout(()=>document.getElementById('pm-name').focus(),150);
 }
 function closeProjectModal(){ closeModal('project-modal'); }
+
+// v1.5.0: メンバーは「入力」に加えて、既存のメンバー（他のプロジェクトのメンバー・担当者・登録済みアカウント）から選べる。
+// 既存の名前が1人もいない最初のプロジェクトでは、候補欄は出さず、入力だけ
+function _pmNames() { return document.getElementById('pm-members').value.split(/[,、]/).map(m => m.trim()).filter(Boolean); }
+function _pmCandidates() {
+  const projs = (state.data && state.data.projects) || [];
+  const cnt = new Map();
+  projs.forEach(p => (p.members || []).forEach(n => cnt.set(n, (cnt.get(n) || 0) + 1)));
+  return [..._accAllNames()].filter(n => n && !isAccountDeleted(n))
+    .sort((a, b) => (cnt.get(b) || 0) - (cnt.get(a) || 0) || a.localeCompare(b, 'ja'));
+}
+function _pmRenderCands() {
+  const box = document.getElementById('pm-member-cands');
+  if (!box) return;
+  const cands = _pmCandidates();
+  if (!cands.length) { box.style.display = 'none'; box.innerHTML = ''; return; }
+  const cur = new Set(_pmNames());
+  box.style.display = '';
+  box.innerHTML = '<div class="pm-cands-lbl">既存メンバーから選ぶ（クリックで追加／解除）</div><div class="pm-cands-row">'
+    + cands.map(n => `<span class="pm-cand${cur.has(n) ? ' on' : ''}" onclick="pmToggleMember('${jsq(n)}')">${esc(n)}</span>`).join('') + '</div>';
+}
+function pmToggleMember(name) {
+  const names = _pmNames();
+  const i = names.indexOf(name);
+  if (i >= 0) names.splice(i, 1); else names.push(name);
+  document.getElementById('pm-members').value = names.join(', ');
+  _pmRenderCands();
+}
 
 function selectColor(c,rowId){
   _selectedColor=c;
@@ -12213,6 +12846,9 @@ function _openTaskPanelInner(taskId){
   document.getElementById('panel-save-status').textContent='';
   renderPanelLabels(t.labels||[]);
   renderStatusBadge(t.status);
+  _tpPickerMode = null;
+  _tpRenderPanelHier();
+  _tpApplyMilestoneLock();
   renderChecklist(t);
   renderTimeline(t);
   setMdMode('preview');
@@ -12465,6 +13101,8 @@ function savePanelTask(){
   const form=_readPanelForm();
   const orig=_panelFormOrig;
   const ch=k=>!orig || form[k]!==orig[k];   // 開いた時点から変更された項目か
+  // v1.5.0: 未完了の子がある親を完了にするときは確認（やめたら何も保存しない）
+  if(ch('status') && form.status==='done' && t.status!=='done' && !tpConfirmParentDone(getProject(state.currentProjectId), t)) return;
 
   const oldStatus=t.status;
   const oldAssignee=t.assignee||'';
@@ -12480,7 +13118,7 @@ function savePanelTask(){
   if(ch('start')) t.startDate=form.start;
   if(ch('due')) t.dueDate=form.due;
   if(ch('points')) t.storyPoints=form.points;
-  if(ch('milestone')) t.milestoneId=form.milestone;
+  if(ch('milestone')){ t.milestoneId=form.milestone; tpCascadeMilestone(getProject(state.currentProjectId), t); }   // v1.5.0: 子は親と同じマイルストーン
   if(ch('desc')){
     // 編集中に他の人が同じ詳細を更新していた場合は、行単位でマージする（重なる場合は自分の内容を採用し、競合として保留）
     let nd=form.desc;
@@ -12556,7 +13194,7 @@ function closeTaskPanel(){
   if(_cmtText){ _cmtText.value = ''; _cmtText.style.height = '70px'; }
   _editingCommentIdx = -1;
   document.getElementById('task-panel').classList.remove('open');
-  document.getElementById('panel-backdrop').classList.remove('show');
+  document.getElementById('panel-backdrop').classList.remove('show'); _tpHideFamily();
   _panelTaskId=null; _panelProjectId=null; panelDirty=false;
   // マイタスク画面に留まったままパネルを開いていた場合、裏で保持していた
   // state.currentProjectId をリセットする（openTaskPanelFromMyTasks参照）。
@@ -12572,9 +13210,11 @@ function closeTaskPanel(){
 }
 
 function deleteCurrentTask(){
-  if(!confirm('このタスクを削除しますか？'))return;
   const p=getProject(state.currentProjectId); if(!p)return;
+  const _nKids=p.tasks.filter(x=>x.parentId===_panelTaskId).length;
+  if(!confirm('このタスクを削除しますか？'+(_nKids?`\n子タスク ${_nKids} 件は、親なしのタスクとして残ります。`:'')))return;
   const _dt=p.tasks.find(t=>t.id===_panelTaskId);
+  tpDetachChildren(p, _panelTaskId);   // v1.5.0: 子はルートに昇格
   p.tasks=p.tasks.filter(t=>t.id!==_panelTaskId);
   // immediate=true: 削除はデバウンスせず即時書き込み（ゾンビタスク防止）
   panelDirty=false; closeTaskPanel(); autoSave(state.currentProjectId, true); renderCurrentView(); renderSidebar();
@@ -15513,7 +16153,14 @@ window.TaskFlow = {
   // 本体の画面と同じ計算・同じ表現を、プラグインからも使えるようにするための関数
   //   calcProgress(tasks) … 進捗率（0〜1）など。rate=完了のみ / rateCl=チェックリスト込み
   //   relDue(task)        … 期限の相対表示。{ text, level, days } または null
-  calcProgress:      (tasks) => calcProgress(tasks),
+  // v1.5.0（親子タスク）:
+  //   calcProgress(tasks[, pid]) … 子を持つ親タスクは集計から外して数える（pid省略時はタスクからプロジェクトを特定）
+  //   aggregateTasks(pid, tasks) … 集計対象のタスク（子を持つ親タスクを除く）。SP・工数などを自前で合計するときに使う
+  //   getChildren(pid, tid) / getParent(pid, tid) … 親子の取得（親が見つからない・循環する参照は無視してルート扱い）
+  calcProgress:      (tasks, pid) => calcProgress(tasks, pid ? (getProject(pid) || null) : undefined),
+  aggregateTasks:    (pid, tasks) => aggTasks(getProject(pid), tasks),
+  getChildren:       (pid, tid) => { const p = getProject(pid); return p ? (tpInfo(p).childrenOf.get(tid) || []).slice() : []; },
+  getParent:         (pid, tid) => { const p = getProject(pid); if (!p) return null; const i = tpInfo(p); return i.parentOf.has(tid) ? (i.byId.get(i.parentOf.get(tid)) || null) : null; },
   relDue:            (task) => { const r = relDueInfo(task); return r ? { text: r.text, level: r.cls, days: r.days } : null; },
 
   // ── UI操作 ──
@@ -15560,6 +16207,12 @@ window.TaskFlow = {
       task.baseEstimatedHours = fields.estimatedHours;
     }
     if (task.status === 'done' && !task.completedAt) { task.completedAt = today(); task.completedAtTime = new Date().toISOString(); if (task.completedBy === undefined) task.completedBy = getMyName() || null; }
+    // v1.5.0: parentId は、同じプロジェクトの親（1段まで）だけ有効。子のマイルストーンは親に合わせる
+    if (task.parentId) {
+      const par = p.tasks.find(x => x.id === task.parentId);
+      if (!par || tpInfo(p).parentOf.has(par.id)) { console.warn('[TaskFlow] createTask: parentId を無視しました（親が見つからない、または親が子タスクです）'); delete task.parentId; }
+      else task.milestoneId = par.milestoneId || null;
+    } else delete task.parentId;
     p.tasks.push(task);
     return task;
   },
@@ -15569,7 +16222,21 @@ window.TaskFlow = {
     const task = p.tasks.find(t => t.id === taskId);
     if (!task) return null;
     const wasDone = task.status === 'done';
+    // v1.5.0: parentId の変更は検証する（無効なら無視）。親子の間ではマイルストーンを揃える
+    changes = Object.assign({}, changes);
+    let _clearParent = false;
+    if ('parentId' in changes) {
+      if (!changes.parentId) { _clearParent = true; delete changes.parentId; }
+      else {
+        const err = tpCheckParent(p, taskId, changes.parentId);
+        if (err) { console.warn('[TaskFlow] updateTask: parentId を無視しました — ' + err); delete changes.parentId; }
+        else { const par = p.tasks.find(x => x.id === changes.parentId); changes.milestoneId = par.milestoneId || null; }
+      }
+    }
+    if (!('parentId' in changes) && !_clearParent && 'milestoneId' in changes && tpInfo(p).parentOf.has(task.id)) delete changes.milestoneId;   // 子のマイルストーンは親に固定
     Object.assign(task, changes);
+    if (_clearParent) delete task.parentId;
+    if ('milestoneId' in changes) tpCascadeMilestone(p, task);
     // estimatedHoursのみ変更されbaseEstimatedHoursが指定されていない場合、
     // ベース値も同期しておく（次回コメント集計時に消えないようにするため）
     if (changes && changes.estimatedHours !== undefined && changes.baseEstimatedHours === undefined) {
@@ -15960,7 +16627,7 @@ class MobDirHandle {
 
 // ── 同期パッケージ共通 ──────────────────────────────
 const PKG_VERSION = 1;
-const _PKG_TASK_FIELDS = ['title','status','assignee','startDate','dueDate','storyPoints','baseEstimatedHours','description','milestoneId','labels','priority','completedAt','completedAtTime','completedBy'];
+const _PKG_TASK_FIELDS = ['title','status','assignee','startDate','dueDate','storyPoints','baseEstimatedHours','description','milestoneId','labels','priority','completedAt','completedAtTime','completedBy','parentId'];
 const _PKG_EVENT_FIELDS = ['title','date','color'];
 const _pkgNull = v => (v === undefined ? null : v);
 const _pkgSame = (a, b) => JSON.stringify(_pkgNull(a)) === JSON.stringify(_pkgNull(b));
