@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.29',
+      version:     '1.3.30',
     });
   }
 
@@ -27,6 +27,8 @@
   const DICT = {
     // ── 親子タスク（v1.5.0） ─────────────────────────────────
     '親子タスク':                         'Parent / Child Tasks',
+    '🔗 親子タスク':                      '🔗 Parent / Child Tasks',
+    'クリックで親子タスクの開閉':         'Click to expand/collapse parent / child tasks',
     '親子タスクの構成':                   'Task family',
     '既存メンバーから選ぶ（クリックで追加／解除）': 'Pick from existing members (click to add / remove)',
     '担当・期限・SPが要る粒度は子タスク／それ以外はチェックリスト': 'Use child tasks when you need an owner, due date or SP; otherwise use the checklist',

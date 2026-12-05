@@ -257,9 +257,15 @@ html.mobile-mode #sidebar-tooltip{display:none!important}
 #account-btn:hover{background:var(--surface3)}
 #account-btn .account-name{max-width:140px;overflow:hidden;text-overflow:ellipsis}
 #account-btn .account-caret{font-size:9px;color:var(--muted)}
-#account-dropdown{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:220px;max-width:300px;max-height:60vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:var(--radius);box-shadow:0 8px 24px rgba(0,0,0,.35);padding:6px;z-index:300}
+#account-dropdown{display:none;position:absolute;right:0;top:calc(100% + 8px);min-width:220px;max-width:300px;max-height:60vh;overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:12px;box-shadow:0 14px 36px rgba(0,0,0,.30),0 2px 8px rgba(0,0,0,.14);padding:6px;z-index:300;transform-origin:top right}
+/* v1.5.1: 開くときはふわっと現れ（フェード＋少し下がって拡大）、閉じるときはふわっと消える */
+#account-dropdown.acc-open{animation:accDropIn .22s cubic-bezier(.2,.8,.25,1) both}
+#account-dropdown.acc-closing{animation:accDropOut .14s ease-in both;pointer-events:none}
+@keyframes accDropIn{from{opacity:0;transform:translateY(-8px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes accDropOut{from{opacity:1;transform:none}to{opacity:0;transform:translateY(-4px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){#account-dropdown.acc-open,#account-dropdown.acc-closing{animation:none}}
 .account-label{font-size:10px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.7px;padding:4px 8px}
-.account-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:6px;font-size:13px;cursor:pointer}
+.account-item{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:13px;cursor:pointer;transition:background .15s ease}
 .account-item:hover{background:var(--surface2)}
 .account-item.active{color:var(--accent2);font-weight:600}
 .account-item .account-check{margin-left:auto;font-size:12px}
@@ -2472,7 +2478,6 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
     <div class="form-group">
       <label class="form-label" style="display:flex;align-items:center;justify-content:space-between">
         <span>チェックリスト</span>
-        <button type="button" onclick="tmAddChecklistItem()" style="background:none;border:none;color:var(--accent);font-size:12px;cursor:pointer;padding:0">＋ 項目追加</button>
       </label>
       <div id="tm-checklist" style="display:flex;flex-direction:column;gap:6px;margin-top:4px"></div>
       <div id="tm-checklist-input-row" style="display:flex;gap:6px;margin-top:6px">
@@ -5825,6 +5830,9 @@ function calcProgress(tasks, p) {
 // ═══════════════════════════════════════
 const _tpCollapsed = new Set();   // リストで折りたたんだ親タスクの id（画面上のみ・保存しない）
 let _tpKInfo = null;              // カンバン描画中だけ使う親子マップ
+let _tpHierOpen = false;          // v1.5.1: タスク詳細の「親子タスク」欄を開いているか（親子があれば開く・なければ閉じる。画面上のみ）
+let _tpHierTaskId = null;         // 上の状態がどのタスク用か（タスクが変わったら初期状態に戻す）
+let _tpHierHadRel = false;        // 直前の描画で親子があったか（親子を設定した直後に開くため）
 let _tpPickerMode = null;         // タスク詳細の選択UI: 'parent'（親を選ぶ）／'child'（子にする既存タスクを選ぶ）
 
 function tpInfo(p) {
@@ -6151,6 +6159,12 @@ function _tpRenderPanelHier() {
   const dangling = !par && !!t.parentId;
   if (mobile && !par && !kids.length) { wrap.style.display = 'none'; return; }
   wrap.style.display = '';
+  // v1.5.1: 初期表示は閉じる。親子があるタスク・親子を設定した直後・選択UIを開いているときは開く
+  const hasRel = !!(par || kids.length || dangling);
+  if (_tpHierTaskId !== t.id) { _tpHierTaskId = t.id; _tpHierOpen = hasRel; }
+  else if (hasRel && !_tpHierHadRel) _tpHierOpen = true;
+  _tpHierHadRel = hasRel;
+  if (_tpPickerMode) _tpHierOpen = true;
   const badge = x => { const s = STATUSES.find(y => y.id === x.status) || STATUSES[0]; return `<span class="status-badge" style="background:${s.color}22;color:${s.color};border:1px solid ${s.color}44">${s.label}</span>`; };
   const pickerHtml = mode => (_tpPickerMode === mode && !mobile)
     ? `<div class="hier-picker"><input class="checklist-add-input" id="hier-picker-q" placeholder="番号またはタイトルで検索..." oninput="tpPickerSearch(this.value)"><div class="hier-picker-list" id="hier-picker-list">${_tpPickerListHtml('')}</div></div>` : '';
@@ -6181,7 +6195,16 @@ function _tpRenderPanelHier() {
   if (!par && !mobile) {
     h += `<div class="hier-add-row"><input class="checklist-add-input" id="hier-new-child" placeholder="子タスクのタイトル... (Enterで追加)" onkeydown="if(event.key==='Enter'){event.preventDefault();tpAddChild()}"><button class="btn btn-secondary btn-xs" onclick="tpAddChild()">＋ 子タスクを追加</button><button class="btn btn-secondary btn-xs" onclick="tpOpenPicker('child')">既存のタスクを子にする</button></div>${pickerHtml('child')}`;
   }
-  wrap.innerHTML = `<div class="section-title">親子タスク <span style="color:var(--muted);font-size:10px;font-weight:400;text-transform:none;letter-spacing:0">担当・期限・SPが要る粒度は子タスク／それ以外はチェックリスト</span><div class="section-title-line"></div></div>${h}`;
+  wrap.innerHTML = `<div class="panel-meta-toggle${_tpHierOpen ? '' : ' collapsed'}" id="panel-hier-toggle" onclick="tpToggleHier()" title="クリックで親子タスクの開閉"><span>🔗 親子タスク</span><span class="panel-meta-toggle-icon">▾</span></div>`
+    + `<div class="panel-meta-wrap${_tpHierOpen ? '' : ' collapsed'}" id="panel-hier-wrap" style="margin-bottom:0"><div class="panel-meta-inner"><div class="hier-note" style="margin:0 0 6px">担当・期限・SPが要る粒度は子タスク／それ以外はチェックリスト</div>${h}</div></div>`;
+}
+
+// v1.5.1: 親子タスク欄の開閉（再描画せずクラスだけ切り替えて、詳細情報と同じ開閉アニメーションにする）
+function tpToggleHier() {
+  _tpHierOpen = !_tpHierOpen;
+  const tg = document.getElementById('panel-hier-toggle'), wr = document.getElementById('panel-hier-wrap');
+  if (tg) tg.classList.toggle('collapsed', !_tpHierOpen);
+  if (wr) wr.classList.toggle('collapsed', !_tpHierOpen);
 }
 
 // ── リスト表示 ──────────────────────────────────────
@@ -7968,8 +7991,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.5.0';
-const APP_VERSION_DATE = '2026-12-04';
+const APP_VERSION      = '1.5.1';
+const APP_VERSION_DATE = '2026-12-05';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -8429,14 +8452,21 @@ function toggleAccountMenu(e) {
   if (e) e.stopPropagation();
   const dd = document.getElementById('account-dropdown');
   if (!dd) return;
-  if (dd.style.display === 'block') { closeAccountMenu(); return; }
+  if (dd.style.display === 'block' && !dd.classList.contains('acc-closing')) { closeAccountMenu(); return; }
+  clearTimeout(_accCloseTimer);
+  dd.classList.remove('acc-closing');
   _renderAccountDropdown();
   dd.style.display = 'block';
+  dd.classList.remove('acc-open'); void dd.offsetWidth; dd.classList.add('acc-open');   // 開くたびにアニメーションを最初から
 }
 
+let _accCloseTimer = null;
 function closeAccountMenu() {
   const dd = document.getElementById('account-dropdown');
-  if (dd) dd.style.display = 'none';
+  if (!dd || dd.style.display !== 'block' || dd.classList.contains('acc-closing')) return;
+  dd.classList.remove('acc-open');
+  dd.classList.add('acc-closing');
+  _accCloseTimer = setTimeout(() => { dd.style.display = 'none'; dd.classList.remove('acc-closing'); }, 140);
 }
 
 function selectAccount(name) {
@@ -12847,6 +12877,7 @@ function _openTaskPanelInner(taskId){
   renderPanelLabels(t.labels||[]);
   renderStatusBadge(t.status);
   _tpPickerMode = null;
+  _tpHierTaskId = null;   // v1.5.1: 親子欄の開閉は、タスクを開くたびに初期状態（親子があれば開く）に戻す
   _tpRenderPanelHier();
   _tpApplyMilestoneLock();
   renderChecklist(t);
