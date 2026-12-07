@@ -934,6 +934,9 @@ TaskFlow.relDue(task)
     archived:        boolean,      // アーカイブ済みか
     deleted:         boolean,      // 削除済みか（ゴミ箱扱い）
     nextTaskNum:     number,       // 次のタスク番号（自動インクリメント）
+    _deletedTaskIds:      string[], // 削除済みタスクIDの記録（v1.5.2〜。3-wayマージ用・任意。保存時に自動記録されるので、プラグインは直接編集しない）
+    _deletedMilestoneIds: string[], // 削除済みマイルストーンIDの記録（同上）
+    _deletedWikiIds:      string[], // 削除済みWikiページIDの記録（同上）
     tasks:           Task[],       // タスク配列
     milestones:      Milestone[],  // マイルストーン配列
     wikiPages:       WikiPage[],   // Wikiページ配列（v1.1.6〜。5-8章参照）
@@ -1002,6 +1005,7 @@ TaskFlow.relDue(task)
     bookmarks:         LikeEntry[],     // タスクの「ブックマーク」一覧
     nextCommentNo:     number,          // 次に採番されるコメント番号（5-4章参照）
     _deletedCommentIds: string[],       // 削除済みコメントIDの記録（3-wayマージ用）
+    _deletedChecklistIds: string[],     // 削除済みチェックリスト項目IDの記録（v1.5.2〜・任意。保存時に自動記録されるので、直接編集しない）
   }
 
   【status の値と表示名】

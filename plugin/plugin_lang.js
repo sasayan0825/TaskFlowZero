@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.30',
+      version:     '1.3.31',
     });
   }
 
@@ -896,6 +896,8 @@
     s = s.replace(/^競合 (\d+) 件は保留にしました。画面下のバナーからいつでも解決できます$/, '$1 conflict(s) set aside. You can resolve them anytime from the banner at the bottom');
     s = s.replace(/^⚠️ 他の人の変更と重なった項目が (\d+) 件あります$/, '⚠️ $1 item(s) overlap with changes made by others');
     s = s.replace(/^競合コピー (\d+) 件に手動解決が必要です$/, '$1 conflicts need manual resolution');
+    // 同時保存で上書きされた変更の復元（v1.5.2）
+    s = s.replace(/^他の人の保存で上書きされていた自分の変更を (\d+) 件復元しました$/, 'Restored $1 of your change(s) that had been overwritten by another person\'s save');
     s = s.replace(/^更新しました（(\d+)件のプロジェクトに変更あり）$/, 'Updated ($1 projects changed)');
     s = s.replace(/^タスク #(\d+) を追加しました$/, 'Task #$1 added');
     // 親子タスク（v1.5.0）

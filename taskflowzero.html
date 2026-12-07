@@ -4180,13 +4180,25 @@ async function writeProjectFile(pid, snapshot) {
   if (!project) return;
   const fh = await state.rootDirHandle.getFileHandle(_projectFileName(pid), { create: true });
   const w  = await fh.createWritable();
-  await w.write(JSON.stringify(project, null, 2));
+  const text = JSON.stringify(project, null, 2);
+  await w.write(text);
   await w.close();
   // 書き込み後に lastModified をキャッシュ（manualRefresh の差分判定に使用）
   try {
     const readFh = await state.rootDirHandle.getFileHandle(_projectFileName(pid));
     _fileLastModified[pid] = (await readFh.getFile()).lastModified;
   } catch(e) { /* キャッシュ失敗は無視 */ }
+  return text;   // v1.5.2: 書き込んだ内容（読み戻し確認用）
+}
+
+// v1.5.2: 書込み直後にファイルを読み戻し、自分の書いた内容がそのまま残っているか確認する。
+// 共有フォルダでは「更新時刻の確認」と「書込み」が不可分でないため、ほぼ同時に保存した相手に上書きされることがある。
+// 読めない場合は確認できないものとして成功扱いにする（保存を止めない）。
+async function _verifyWritten(pid, text) {
+  try {
+    const fh = await state.rootDirHandle.getFileHandle(_projectFileName(pid));
+    return (await (await fh.getFile()).text()) === text;
+  } catch(e) { return true; }
 }
 
 // ── プロジェクトファイル削除 ──────────────────────────
@@ -4309,27 +4321,52 @@ async function _autoSaveExec() {
 //  ・書込み中に画面で行われた編集は autoSave で dirty が再度立つ（旧実装は書込み後に dirty を消していたため取りこぼした）
 //  ・base は「実際に書いた内容」から作る（旧実装は書込み後の画面の状態から作っていたため、
 //    書込み中の編集が base に混ざり、次回マージで「相手の変更」と誤判定されて巻き戻っていた）
+//  ・書込み直後に読み戻して確認し（v1.5.2）、他の人に上書きされていたら base を進めず dirty に戻して少し待って再マージする。
+//    上書きされたのに base を進めると、次回マージで「自分の書いた内容が相手のファイルに無い＝相手が削除した」と誤判定される。
+// 戻り値: true=書込み成功・確認済み / false=直後に上書きされたため再マージを予約した
 async function _commitProject(pid, project) {
   const snap = deepCopy(project);
   _dirtyProjects.delete(pid);
+  let text;
   try {
-    await writeProjectFile(pid, snap);
+    text = await writeProjectFile(pid, snap);
   } catch(e) {
     _dirtyProjects.add(pid);
     throw e;
   }
+  if (typeof text === 'string' && !(await _verifyWritten(pid, text))) {
+    console.warn('_commitProject: overwritten right after write, re-merge scheduled', pid);
+    _dirtyProjects.add(pid);
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(_autoSaveExec, 600 + Math.random() * 1500);   // 相手と同じ間隔で再衝突しないようにばらつかせる
+    return false;
+  }
   _baseSnapshots[pid] = snap;
   _lastFetchAt = Date.now();
+  return true;
+}
+
+// v1.5.2: 同じプロジェクトのマージ・保存を端末内で直列化する（タブ切替の自動マージと自動保存が重なって、
+// 片方のマージ結果でもう片方の編集が捨てられるのを防ぐ）
+const _projMergeLocks = {};
+function _withProjectLock(pid, fn) {
+  const prev = _projMergeLocks[pid] || Promise.resolve();
+  const run = prev.then(fn, fn);
+  _projMergeLocks[pid] = run.then(() => {}, () => {});
+  return run;
 }
 
 // 単一プロジェクトの fetchAndMerge
 // Returns: 'clean' | 'automerged' | 'conflict' | 'error'
 async function _fetchAndMergeProject(pid, mode) {
+  return _withProjectLock(pid, () => _fetchAndMergeProjectInner(pid, mode));
+}
+
+async function _fetchAndMergeProjectInner(pid, mode) {
   try {
     for (let attempt = 0; attempt < 3; attempt++) {
+      if (!state.data.projects.find(p => p.id === pid)) { _dirtyProjects.delete(pid); return 'clean'; }
       const rd = await readProjectFromDiskEx(pid);
-      const mine = state.data.projects.find(p => p.id === pid);
-      if (!mine) { _dirtyProjects.delete(pid); return 'clean'; }
 
       // 読込失敗: 書込まず dirty のまま保留（他の人の変更を自分の内容で上書きしない）
       if (rd.status === 'error') {
@@ -4337,6 +4374,17 @@ async function _fetchAndMergeProject(pid, mode) {
         return 'error';
       }
 
+      // 読込後にファイルが更新されていないか再確認する（更新されていたら読み直す）。
+      // v1.5.2: この確認（await）は mine の取得・マージ計算より前に行う。旧実装は「マージ計算 → 更新時刻の確認(await) → 状態の差し替え」
+      // の順だったため、await の間に行った編集（チェックリストの追加など）が、差し替えで捨てられ dirty も消えていた。
+      // これ以降、マージ計算から状態の差し替え・書込み用スナップショット取得までは await を挟まない。
+      if (rd.status === 'ok' && rd.stamp && attempt < 2) {
+        const st = await _diskStamp(pid);
+        if (st !== null && st !== rd.stamp) continue;
+      }
+
+      const mine = state.data.projects.find(p => p.id === pid);
+      if (!mine) { _dirtyProjects.delete(pid); return 'clean'; }
       const base = _baseSnapshots[pid];
       const disk = rd.project;
       if (!base || rd.status === 'missing') {
@@ -4355,16 +4403,10 @@ async function _fetchAndMergeProject(pid, mode) {
       const mergedProject = result.merged.projects[0];
       if (!mergedProject) { _dirtyProjects.delete(pid); return 'clean'; }
 
-      // 書込み直前にファイルが更新されていないか再確認（読込〜書込みの間に他の人が保存した場合は読み直す）。
-      // 旧実装は確認なしに書き込んでいたため、同時保存で先に書いた人の変更が消えていた
-      if (rd.stamp && attempt < 2) {
-        const st = await _diskStamp(pid);
-        if (st !== null && st !== rd.stamp) continue;
-      }
-
-      // state.data に反映
+      // state.data に反映（マージ計算からここまで await なし）
       const idx = state.data.projects.findIndex(p => p.id === pid);
       if (idx !== -1) state.data.projects[idx] = mergedProject;
+      if (result.restored > 0) toast(`他の人の保存で上書きされていた自分の変更を ${result.restored} 件復元しました`, 'success', 4500);
 
       if (result.conflicts.length === 0) {
         await _commitProject(pid, mergedProject);
@@ -4647,16 +4689,50 @@ function _tryTextMergeFields(res, b, m, d, target) {
   });
   return n;
 }
-const _PROJ_HANDLED = new Set(['id','number','deleted','tasks','milestones','events','wikiPages','weeklyNotes','nextTaskNum','wiki','name','description','startDate','endDate','members','color','archived','projectSettings']);
-const _TASK_HANDLED = new Set(['id','comments','checklist','activity','likes','bookmarks','_deletedCommentIds','nextCommentNo','estimatedHours','actualHours','creator','createdAtTime','title','status','assignee','startDate','dueDate','storyPoints','baseEstimatedHours','description','milestoneId','labels','priority','completedAt','completedAtTime','completedBy']);
+const _PROJ_HANDLED = new Set(['id','number','deleted','tasks','milestones','events','wikiPages','weeklyNotes','nextTaskNum','wiki','_deletedTaskIds','_deletedMilestoneIds','_deletedWikiIds','name','description','startDate','endDate','members','color','archived','projectSettings']);
+const _TASK_HANDLED = new Set(['id','comments','checklist','activity','likes','bookmarks','_deletedCommentIds','_deletedChecklistIds','nextCommentNo','estimatedHours','actualHours','creator','createdAtTime','title','status','assignee','startDate','dueDate','storyPoints','baseEstimatedHours','description','milestoneId','labels','priority','completedAt','completedAtTime','completedBy']);
 const _MS_HANDLED = new Set(['id','name','description','startDate','endDate','color']);
 const _WP_HANDLED = new Set(['id','title','content','order','updatedAt','updatedBy']);   // v1.4.5: updatedBy（最終更新者）を追加
+
+// ─────────────────────────────────────────
+// 削除の墓標（v1.5.2）
+// ─────────────────────────────────────────
+// 「baseにあって相手のファイルに無い」を無条件に“相手が削除した”と見なすと、同時保存で自分の書込みが
+// 上書きされて失われたとき、その喪失が“削除”として確定し、自分の画面からも消えてしまう。
+// そこで削除したときは墓標（削除済みIDの記録）を残し、墓標が無いのに消えている項目は
+// 「上書きで失われた」とみなして自分の内容を復元する。墓標は保存時のマージで自動的に記録する（削除箇所ごとの対応は不要）。
+const _TOMB_CAP = 2000;
+function _tombCtx(arrMine, arrDisk) {
+  const set = a => new Set((Array.isArray(a) ? a : []).map(String));
+  return { m: set(arrMine), d: set(arrDisk), n: new Set(), am: Array.isArray(arrMine) ? arrMine.map(String) : [], ad: Array.isArray(arrDisk) ? arrDisk.map(String) : [] };
+}
+// 3者（base/mine/disk）の存在状況から項目の扱いを決める。
+//  'drop'    … 削除する（自分が削除した／墓標つきで相手が削除した／自分が墓標を持つ）
+//  'restore' … 相手のファイルから墓標なしで消えている＝上書きで失われた → 自分の内容を復元
+//  'mine' / 'disk' / 'both' / 'merge' … 従来どおり（mine追加／disk追加／両方追加／両方に存在）
+function _presence(id, hb, hm, hd, tomb) {
+  const k = String(id);
+  if (hb && !hm) { tomb.n.add(k); return 'drop'; }
+  if (!hb && !hm) return hd ? (tomb.m.has(k) ? 'drop' : 'disk') : 'drop';
+  if (hb && hm && !hd) return tomb.d.has(k) ? 'drop' : 'restore';
+  if (!hb && hm && !hd) return 'mine';
+  if (!hb && hm && hd) return 'both';
+  return 'merge';
+}
+// マージ後に残す墓標（現存する項目のIDは除く。古いものから切り捨てて上限を守る）
+function _tombFinal(tomb, presentIds) {
+  const present = new Set([...presentIds].map(String));
+  const all = [...new Set([...tomb.ad, ...tomb.am, ...tomb.n])].filter(k => !present.has(k));
+  return all.length > _TOMB_CAP ? all.slice(all.length - _TOMB_CAP) : all;
+}
+function _setTombField(obj, key, list) { if (list.length) obj[key] = list; else delete obj[key]; }
 
 function threeWayMerge(base, mine, disk) {
   // Work on deep copies
   const merged = deepCopy(disk); // start from disk as base
   const conflicts = [];
   let autoMerged = 0;
+  let restored = 0;   // v1.5.2: 他の人の保存で上書きされて失われていた自分の変更を復元した件数
 
   // ── Build lookup maps ──
   const baseProjects  = indexBy(base.projects  || [], 'id');
@@ -4741,6 +4817,7 @@ function threeWayMerge(base, mine, disk) {
       const bMsIdx = indexBy(b.milestones||[], 'id');
       const mMsIdx = indexBy(m.milestones||[], 'id');
       const dMsIdx = indexBy(d.milestones||[], 'id');
+      const tbMs = _tombCtx(m?._deletedMilestoneIds, d?._deletedMilestoneIds);
 
       // 順序: mineが変更かつdiskが変更していなければmineの順序を採用
       const bOrder = (b.milestones||[]).map(x=>x.id).join(',');
@@ -4760,8 +4837,9 @@ function threeWayMerge(base, mine, disk) {
       orderBase.forEach(ms => {
         const msId = ms.id;
         const mb = bMsIdx[msId], mm = mMsIdx[msId], md = dMsIdx[msId];
-        if (!mm && mb) return; // mineが削除（baseにあってmineにない）
-        if (!md && mb) return; // diskが削除（baseにあってdiskにない）
+        const pr = _presence(msId, !!mb, !!mm, !!md, tbMs);
+        if (pr === 'drop') return; // mineが削除／墓標つきでdiskが削除
+        if (pr === 'restore') { mergedMs.push(deepCopy(mm)); autoMerged++; restored++; return; } // 墓標なしでdiskから消えている＝上書きで失われた
         // 新規追加（baseにない）: mine追加 or disk追加 or 両方追加
         if (!mb) {
           if (mm && !md) { mergedMs.push(deepCopy(mm)); autoMerged++; return; }
@@ -4795,10 +4873,13 @@ function threeWayMerge(base, mine, disk) {
       allMsIds.forEach(msId => {
         if (orderBase.find(x => x.id === msId)) return;
         const mb = bMsIdx[msId], mm = mMsIdx[msId], md = dMsIdx[msId];
-        if (!mb && mm && !md) { mergedMs.push(deepCopy(mm)); autoMerged++; }
-        else if (!mb && !mm && md) { mergedMs.push(deepCopy(md)); }
+        const pr = _presence(msId, !!mb, !!mm, !!md, tbMs);
+        if (pr === 'mine') { mergedMs.push(deepCopy(mm)); autoMerged++; }
+        else if (pr === 'restore') { mergedMs.push(deepCopy(mm)); autoMerged++; restored++; }
+        else if (pr === 'disk') { mergedMs.push(deepCopy(md)); }
       });
       mergedP.milestones = mergedMs;
+      _setTombField(mergedP, '_deletedMilestoneIds', _tombFinal(tbMs, mergedMs.map(x => x.id)));
     }
 
     // Merge events (v1.2.4): ID単位。同じ項目を両者が別々に変更した場合は updatedAt の新しい方を採用（同時刻は mine）
@@ -4809,6 +4890,7 @@ function threeWayMerge(base, mine, disk) {
       const bWpIdx = indexBy(b.wikiPages||[], 'id');
       const mWpIdx = indexBy(m.wikiPages||[], 'id');
       const dWpIdx = indexBy(d.wikiPages||[], 'id');
+      const tbWp = _tombCtx(m?._deletedWikiIds, d?._deletedWikiIds);
 
       const bWpOrder = (b.wikiPages||[]).map(x=>x.id).join(',');
       const mWpOrder = (m.wikiPages||[]).map(x=>x.id).join(',');
@@ -4826,8 +4908,9 @@ function threeWayMerge(base, mine, disk) {
       wpOrderBase.forEach(wp => {
         const wpId = wp.id;
         const wb = bWpIdx[wpId], wm = mWpIdx[wpId], wd = dWpIdx[wpId];
-        if (!wm && wb) return; // mineが削除
-        if (!wd && wb) return; // diskが削除
+        const pr = _presence(wpId, !!wb, !!wm, !!wd, tbWp);
+        if (pr === 'drop') return; // mineが削除／墓標つきでdiskが削除
+        if (pr === 'restore') { mergedWp.push(deepCopy(wm)); autoMerged++; restored++; return; } // 墓標なしでdiskから消えている＝上書きで失われた
         if (!wb) {
           if (wm && !wd) { mergedWp.push(deepCopy(wm)); autoMerged++; return; }
           if (!wm && wd) { mergedWp.push(deepCopy(wd)); return; }
@@ -4863,9 +4946,12 @@ function threeWayMerge(base, mine, disk) {
       allWpIds.forEach(wpId => {
         if (wpOrderBase.find(x => x.id === wpId)) return;
         const wb = bWpIdx[wpId], wm = mWpIdx[wpId], wd = dWpIdx[wpId];
-        if (!wb && wm && !wd) { mergedWp.push(deepCopy(wm)); autoMerged++; }
-        else if (!wb && !wm && wd) { mergedWp.push(deepCopy(wd)); }
+        const pr = _presence(wpId, !!wb, !!wm, !!wd, tbWp);
+        if (pr === 'mine') { mergedWp.push(deepCopy(wm)); autoMerged++; }
+        else if (pr === 'restore') { mergedWp.push(deepCopy(wm)); autoMerged++; restored++; }
+        else if (pr === 'disk') { mergedWp.push(deepCopy(wd)); }
       });
+      _setTombField(mergedP, '_deletedWikiIds', _tombFinal(tbWp, mergedWp.map(x => x.id)));
       // 全ページが消えてしまった場合はHomeページを補完（Wikiが空にならないように）
       if (!mergedWp.length) {
         mergedWp.push({ id: uid(), title: 'Home', content: '', order: 0, updatedAt: new Date().toISOString() });
@@ -4895,18 +4981,21 @@ function threeWayMerge(base, mine, disk) {
     const taskOrderBase = (mTaskOrder !== bTaskOrder && dTaskOrder === bTaskOrder)
       ? (m?.tasks||[]) : (d?.tasks||[]);
 
+    // タスクの墓標（v1.5.2）
+    const tbTk = _tombCtx(m?._deletedTaskIds, d?._deletedTaskIds);
+
     // タスクマージ本体（taskOrderBase の順序でフィールドマージ）
     function mergeOneTask(tid) {
       const tb = baseTasks[tid];
       const tm = mineTasks[tid];
       const td = diskTasks[tid];
 
-      if (tb && !tm && td) return null;  // mine deleted
-      if (tb && tm && !td) return null;  // disk deleted
-      if (!tb && tm && !td) { autoMerged++; return deepCopy(tm); } // mine added
-      if (!tb && !tm && td) { return deepCopy(td); }               // disk added
-      if (!tb && tm && td)  { return deepCopy(tm); }               // both added
-      if (!tm && !td) return null;
+      const pr = _presence(tid, !!tb, !!tm, !!td, tbTk);
+      if (pr === 'drop') return null;                                          // mine deleted／墓標つきでdiskが削除
+      if (pr === 'restore') { autoMerged++; restored++; return deepCopy(tm); } // 墓標なしでdiskから消えている＝上書きで失われた → 復元
+      if (pr === 'mine') { autoMerged++; return deepCopy(tm); }                // mine added
+      if (pr === 'disk') { return deepCopy(td); }                              // disk added
+      if (pr === 'both') { return deepCopy(tm); }                              // both added
 
       const mergedT = deepCopy(td);
       const taskFields = mergeEntityFields(
@@ -4925,9 +5014,13 @@ function threeWayMerge(base, mine, disk) {
       mergedT.createdAtTime = td.createdAtTime  || tm?.createdAtTime || tb?.createdAtTime || null;
 
       // Checklist: merge by item id
-      const mergedChecklist = mergeArrayById(tb?.checklist||[], tm?.checklist||[], td?.checklist||[]);
+      // v1.5.2: 削除の墓標（_deletedChecklistIds）つき。墓標なしでdiskから消えた項目は上書きで失われたとみなして復元する
+      const tbCl = _tombCtx(tm?._deletedChecklistIds, td?._deletedChecklistIds);
+      const mergedChecklist = mergeArrayById(tb?.checklist||[], tm?.checklist||[], td?.checklist||[], tbCl);
       mergedT.checklist = mergedChecklist.result;
       autoMerged += mergedChecklist.changed;
+      restored += mergedChecklist.restored || 0;
+      _setTombField(mergedT, '_deletedChecklistIds', _tombFinal(tbCl, mergedChecklist.result.map(x => x.id)));
       // チェックリスト文言を両者が別々に編集した場合は競合として扱う（結果は相手側の文言を仮採用）
       mergedChecklist.conflicts.forEach(cc => {
         conflicts.push({
@@ -4976,6 +5069,7 @@ function threeWayMerge(base, mine, disk) {
         ...Object.keys(diskComMap),
       ]);
 
+      const newComTomb = new Set();
       const mergedComments = [];
       allComIds.forEach(id => {
         // B または A が明示的に削除済み（墓標あり）→ 常にスキップ
@@ -4985,8 +5079,15 @@ function threeWayMerge(base, mine, disk) {
         const inMem  = id in memComMap;
         const inDisk = id in diskComMap;
 
-        // A がディスクから削除した（baseにあったがdiskにない）→ 削除を尊重
-        if (inBase && !inDisk) return;
+        // B が削除した（baseにあるがmineにない）→ 削除。墓標へ自動で記録する（削除箇所ごとの記録漏れ対策）
+        if (inBase && !inMem) { newComTomb.add(id); return; }
+
+        // baseにあったがdiskにない: 墓標があれば上で処理済み。墓標が無い＝同時保存の上書きで失われた → 自分のコメントを復元（v1.5.2）
+        // （旧実装は「Aが削除した」と見なし、上書きで失われた自分のコメントが画面からも消えていた）
+        if (inBase && !inDisk) {
+          mergedComments.push(memComMap[id]); autoMerged++; restored++;
+          return;
+        }
 
         // A が新規追加（baseにもBのメモリにもない）→ そのまま採用
         if (!inBase && !inMem && inDisk) {
@@ -5065,7 +5166,7 @@ function threeWayMerge(base, mine, disk) {
       // 墓標（_deletedCommentIds）は B・A 双方の削除 ID を合算して引き継ぐ。
       // マージ後のコメントに含まれていない ID のみ保持し、リストが肥大化しないようにする。
       const mergedComIds = new Set(mergedComments.map(c => c.id));
-      const allTombstones = new Set([...deletedIds, ...diskDeletedIds]);
+      const allTombstones = new Set([...deletedIds, ...diskDeletedIds, ...newComTomb]);
       mergedT._deletedCommentIds = [...allTombstones].filter(id => !mergedComIds.has(id));
 
       // baseEstimatedHoursとマージ後のコメントeffortLogから estimatedHours/actualHours を再計算
@@ -5101,11 +5202,12 @@ function threeWayMerge(base, mine, disk) {
     });
 
     mergedP.tasks = mergedTasks;
+    _setTombField(mergedP, '_deletedTaskIds', _tombFinal(tbTk, mergedTasks.map(x => x.id)));
     mergedProjects.push(mergedP);
   });
 
   merged.projects = mergedProjects;
-  return { merged, conflicts, autoMerged };
+  return { merged, conflicts, autoMerged, restored };
 }
 
 // Returns {autoFields: [], conflictFields: [{name, mine, theirs}]}
@@ -5126,20 +5228,29 @@ function mergeEntityFields(base, mine, disk, fields, pid, tid) {
   return { autoFields, conflictFields };
 }
 
-function mergeArrayById(base, mine, disk) {
+function mergeArrayById(base, mine, disk, tomb) {
   const baseIdx = indexBy(base, 'id');
   const mineIdx = indexBy(mine, 'id');
   const diskIdx = indexBy(disk, 'id');
   const allIds = new Set([...Object.keys(baseIdx),...Object.keys(mineIdx),...Object.keys(diskIdx)]);
-  let changed = 0;
+  let changed = 0, restored = 0;
   const conflicts = [];
   const resultMap = {};
   allIds.forEach(id => {
     const b=baseIdx[id], m=mineIdx[id], d=diskIdx[id];
-    if (b && !m) return; // deleted by mine
-    if (b && !d) return; // deleted by disk
-    if (!b && m && !d) { resultMap[id] = deepCopy(m); changed++; return; }
-    if (!b && !m && d) { resultMap[id] = deepCopy(d); return; }
+    if (tomb) {
+      // 墓標つき（チェックリスト）: 墓標なしでdiskから消えた項目は、上書きで失われたとみなして復元する
+      const pr = _presence(id, !!b, !!m, !!d, tomb);
+      if (pr === 'drop') return;
+      if (pr === 'restore') { resultMap[id] = deepCopy(m); changed++; restored++; return; }
+      if (pr === 'mine') { resultMap[id] = deepCopy(m); changed++; return; }
+      if (pr === 'disk') { resultMap[id] = deepCopy(d); return; }
+    } else {
+      if (b && !m) return; // deleted by mine
+      if (b && !d) return; // deleted by disk
+      if (!b && m && !d) { resultMap[id] = deepCopy(m); changed++; return; }
+      if (!b && !m && d) { resultMap[id] = deepCopy(d); return; }
+    }
     if (d) {
       const r = deepCopy(d);
       if (m && b && m.checked !== b.checked && d.checked === b.checked) { r.checked = m.checked; changed++; }
@@ -5153,7 +5264,7 @@ function mergeArrayById(base, mine, disk) {
   const mineOrderSet = new Set(mineOrder);
   const rest = Object.keys(resultMap).filter(id => !mineOrderSet.has(id));
   const result = [...mineOrder, ...rest].map(id => resultMap[id]);
-  return { result, changed, conflicts };
+  return { result, changed, conflicts, restored };
 }
 
 // メンション既読(reads)の3-wayマージ。ユーザーごとの { id, at, read } を、変更した側を採用（両者変更なら新しい at）
@@ -7991,8 +8102,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.5.1';
-const APP_VERSION_DATE = '2026-12-05';
+const APP_VERSION      = '1.5.2';
+const APP_VERSION_DATE = '2026-12-07';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {

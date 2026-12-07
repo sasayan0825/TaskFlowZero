@@ -94,6 +94,7 @@
 | `tasks` | Task[] | ○ | 空配列可 |
 | `nextTaskNum` | number | ○ | 次に採番されるタスク番号。既存タスクの最大 `number` + 1にしておく |
 | `weeklyNotes` | WeeklyNote[] | ○ | 通常は空配列 `[]` でよい |
+| `_deletedTaskIds` / `_deletedMilestoneIds` / `_deletedWikiIds` | string[] | 省略可 | 削除済みのタスク・マイルストーン・Wikiページの`id`の記録（v1.5.2〜。3-wayマージ用）。**生成するときは省略する**（アプリが保存時に自動で記録・整理する） |
 | `startDate` / `endDate` | string | ○ | `'YYYY-MM-DD'` または `''` |
 | `projectSettings` | object | ○ | 空オブジェクト `{}` でよい。プラグイン等が独自キーを書き込む領域。休みを指定する場合は `holidays`（このプロジェクトだけの休み。`'YYYY-MM-DD'` の配列）と `holidayExclusions`（共通の休みだが、このプロジェクトでは休みにしない日。同形式。v1.4.0〜）を入れる。どちらも省略可。共通の休みはプロジェクトJSONではなく、データフォルダの `settings.json` の `holidays` に保存される |
 | `wikiPages` | WikiPage[] | ○ | 最低1件（`title: "Home"`）は入れておくのが無難 |
@@ -167,6 +168,7 @@
 | `labels` | string[] | ○ | 自由文字列のラベル配列 |
 | `nextCommentNo` | number | ○ | 次に採番されるコメント番号。既存コメントの最大`no` + 1 |
 | `_deletedCommentIds` | string[] | ○ | 通常は空配列。削除済みコメントIDの記録用（3-wayマージで使用） |
+| `_deletedChecklistIds` | string[] | 省略可 | 削除済みチェックリスト項目の`id`の記録（v1.5.2〜。3-wayマージ用）。**生成するときは省略する**（アプリが保存時に自動で記録・整理する） |
 | `estimatedHours` / `actualHours` / `baseEstimatedHours` | number | ○ | 工数関連。未使用なら`0` |
 | `likes` / `bookmarks` | array | ○ | 通常は空配列 |
 | `creator` | string | ○ | 作成者名。不明なら`''` |
