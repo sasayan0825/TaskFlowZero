@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.31',
+      version:     '1.3.32',
     });
   }
 
@@ -264,6 +264,16 @@
     '担当者':                             'Assignee',
     '開始日':                             'Start',
     '期限':                               'Due',
+    'ポイントの目安': 'Point guide',
+    '＋ 新規追加': '+ New',
+    'マイルストーン名': 'Milestone name',
+    '取消': 'Cancel',
+    'すぐ終わる定型作業': 'Quick routine work',
+    '半日弱': 'Just under half a day',
+    '半日〜1日（基準）': 'Half a day to 1 day (baseline)',
+    '2〜3日、または少し不確実な要素あり': '2-3 days, or some uncertainty',
+    '1週間近く、または不確実性が高い': 'Nearly a week, or high uncertainty',
+    '大きすぎるサイン。子タスクに分割した方がいい': 'Too big. Split into child tasks',
     '未割り当て':                         'Unassigned',
     'タスクはありません':                 'No tasks',
     'タスクなし':                         'No tasks',

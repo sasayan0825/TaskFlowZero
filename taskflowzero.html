@@ -898,6 +898,17 @@ html.light .hljs-tag{color:var(--text)}
 .modal-title{font-family:'Outfit',sans-serif;font-size:18px;font-weight:600;margin-bottom:20px}
 .form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:16px}
 .form-label{font-size:12px;font-weight:600;color:var(--muted)}
+.sp-help-btn{width:16px;height:16px;margin-left:6px;padding:0;border-radius:50%;border:1px solid var(--border2);background:none;color:var(--muted);font-size:10px;line-height:14px;cursor:pointer;vertical-align:middle}
+.sp-help-btn[aria-expanded="true"]{color:var(--accent);border-color:var(--accent)}
+.sp-help{display:grid;grid-template-columns:auto 1fr;gap:3px 10px;margin-top:4px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:6px;font-size:11px;color:var(--text);line-height:1.5}
+.sp-help b{text-align:right;color:var(--accent)}
+#task-modal .form-row>.form-group{min-width:0}
+.sp-help[hidden],#tm-ms-add[hidden]{display:none}
+.tm-ms-new{margin-left:8px;padding:0;border:none;background:none;color:var(--accent);font-size:11px;font-family:inherit;cursor:pointer}
+#tm-ms-add{display:flex;gap:6px;margin-top:6px}
+#tm-ms-add input{flex:1;min-width:0}
+#tm-ms-add button{white-space:nowrap}
+html.mobile-mode .tm-ms-new{display:none}
 .form-input,.form-select,.form-textarea{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:inherit;font-size:13px;padding:8px 12px;outline:none;transition:border-color .15s}
 .form-input:focus,.form-select:focus,.form-textarea:focus{border-color:var(--accent)}
 .form-select option{background:var(--surface)}
@@ -2178,12 +2189,13 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
         <input class="meta-input" type="date" id="panel-completed" oninput="panelDirty=true">
       </div>
       <div class="meta-field">
-        <div class="meta-label">ストーリーポイント</div>
+        <div class="meta-label">ストーリーポイント<button type="button" class="sp-help-btn" onclick="toggleSpHelp(this)" title="ポイントの目安" aria-label="ポイントの目安" aria-expanded="false">?</button></div>
         <select class="meta-select" id="panel-points" onchange="panelDirty=true;_refreshPanelSpChip()">
           <option value="0">未設定</option>
           <option value="1">1</option><option value="2">2</option><option value="3">3</option>
           <option value="5">5</option><option value="8">8</option><option value="13">13</option><option value="21">21</option>
         </select>
+        <div class="sp-help" hidden><b>1</b><span>すぐ終わる定型作業</span><b>2</b><span>半日弱</span><b>3</b><span>半日〜1日（基準）</span><b>5</b><span>2〜3日、または少し不確実な要素あり</span><b>8</b><span>1週間近く、または不確実性が高い</span><b>13</b><span>大きすぎるサイン。子タスクに分割した方がいい</span></div>
       </div>
       <div class="meta-field" style="grid-column:1/-1">
         <div class="meta-label">工数 (h)</div>
@@ -2436,15 +2448,21 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
       <div class="form-group"><label class="form-label">期限</label><input class="form-input" type="date" id="tm-due" oninput="_updateTmDateInvalid()"><div class="date-invalid-msg" id="tm-date-msg">⚠ 期限が開始日より前です</div></div>
     </div>
     <div class="form-row">
-      <div class="form-group"><label class="form-label">ストーリーポイント</label>
+      <div class="form-group"><div><label class="form-label">ストーリーポイント</label><button type="button" class="sp-help-btn" onclick="toggleSpHelp(this)" title="ポイントの目安" aria-label="ポイントの目安" aria-expanded="false">?</button></div>
         <select class="form-select" id="tm-points">
           <option value="0">未設定</option><option value="1">1</option><option value="2">2</option>
           <option value="3">3</option><option value="5">5</option><option value="8">8</option>
           <option value="13">13</option><option value="21">21</option>
         </select>
+        <div class="sp-help" hidden><b>1</b><span>すぐ終わる定型作業</span><b>2</b><span>半日弱</span><b>3</b><span>半日〜1日（基準）</span><b>5</b><span>2〜3日、または少し不確実な要素あり</span><b>8</b><span>1週間近く、または不確実性が高い</span><b>13</b><span>大きすぎるサイン。子タスクに分割した方がいい</span></div>
       </div>
-      <div class="form-group"><label class="form-label">マイルストーン</label>
+      <div class="form-group"><div><label class="form-label">マイルストーン</label><button type="button" class="tm-ms-new" onclick="tmShowNewMs(true)">＋ 新規追加</button></div>
         <select class="form-select" id="tm-milestone"><option value="">未割り当て</option></select>
+        <div id="tm-ms-add" hidden>
+          <input class="form-input" id="tm-ms-name" placeholder="マイルストーン名" onkeydown="tmNewMsKey(event)">
+          <button type="button" class="btn btn-primary btn-sm" onclick="tmAddMs()">追加</button>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="tmShowNewMs(false)">取消</button>
+        </div>
       </div>
     </div>
     <div class="form-row">
@@ -8102,8 +8120,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.5.2';
-const APP_VERSION_DATE = '2026-12-07';
+const APP_VERSION      = '1.5.3';
+const APP_VERSION_DATE = '2026-12-11';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -12616,6 +12634,9 @@ function openTaskModal(status='todo'){
   document.getElementById('tm-due').value='';
   _updateTmDateInvalid();
   document.getElementById('tm-milestone').value='';
+  tmShowNewMs(false);
+  document.querySelectorAll('#task-modal .sp-help').forEach(el=>el.hidden=true);
+  document.querySelectorAll('#task-modal .sp-help-btn').forEach(el=>el.setAttribute('aria-expanded','false'));
   document.getElementById('tm-estimated').value='';
   document.getElementById('tm-description').value='';
   // 作成者: マイタスクで設定された名前を初期値にセット（変更可）
@@ -12731,6 +12752,38 @@ function tmAddChecklistItem(){
   input.focus();
 }
 function closeTaskModal(){ closeModal('task-modal'); }
+// ストーリーポイントの目安の表示切替
+function toggleSpHelp(btn){
+  const box = btn.closest('.form-group, .meta-field').querySelector('.sp-help');
+  box.hidden = !box.hidden;
+  btn.setAttribute('aria-expanded', String(!box.hidden));
+}
+// タスク作成中のマイルストーン新規追加（名前のみ。期間・色はマイルストーン管理で編集）
+function tmShowNewMs(show){
+  document.getElementById('tm-ms-add').hidden = !show;
+  const input = document.getElementById('tm-ms-name');
+  input.value = '';
+  if (show) input.focus();
+}
+function tmNewMsKey(e){
+  if (e.isComposing || e.keyCode === 229) return;
+  if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); tmAddMs(); }
+  else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); tmShowNewMs(false); }
+}
+function tmAddMs(){
+  const p = getProject(state.currentProjectId); if (!p) return;
+  const name = document.getElementById('tm-ms-name').value.trim();
+  if (!name) { toast('名前を入力してください','error'); return; }
+  if (!p.milestones) p.milestones = [];
+  const m = {id:uid(), name, startDate:'', endDate:'', description:'', color:PROJECT_COLORS[p.milestones.length % PROJECT_COLORS.length]};
+  p.milestones.push(m);
+  autoSave(p.id);
+  updateFilters();
+  document.getElementById('tm-milestone').value = m.id;
+  tmShowNewMs(false);
+  toast('マイルストーンを追加しました','success');
+  window.TaskFlow.emit('milestone-save', { milestone:m, project:p });
+}
 // 新規タスク作成モーダルで何か入力/編集されているかどうかを判定
 function _tmHasInput(){
   const textFields = ['tm-title','tm-creator','tm-assignee','tm-description','tm-start','tm-due','tm-milestone'];
