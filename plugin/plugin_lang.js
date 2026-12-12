@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.32',
+      version:     '1.3.33',
     });
   }
 
@@ -25,6 +25,16 @@
 
   // ── 翻訳辞書（完全一致） ──────────────────────────────────
   const DICT = {
+    // ── カンバン「親でまとめる」（v1.5.4） ───────────────────
+    '🗂 親でまとめる':                    '🗂 Group by parent',
+    '親タスクごとの横レーンにまとめて表示します': 'Show tasks in one lane per parent task',
+    'すべて展開':                         'Expand all',
+    'すべて折りたたむ':                   'Collapse all',
+    '親なし':                             'No parent',
+    '親タスクの詳細を開く':               'Open the parent task',
+    '親タスクのステータス':               'Parent task status',
+    '子タスクの完了数':                   'Child tasks done',
+    '子タスクの進捗（SP加重）':           'Child task progress (SP-weighted)',
     // ── 親子タスク（v1.5.0） ─────────────────────────────────
     '親子タスク':                         'Parent / Child Tasks',
     '🔗 親子タスク':                      '🔗 Parent / Child Tasks',

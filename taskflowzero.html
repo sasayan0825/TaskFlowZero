@@ -566,6 +566,34 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .btn-add-task{padding:7px 10px;background:transparent;border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted);font-size:12px;cursor:pointer;text-align:center;transition:all .15s;width:100%}
 .btn-add-task:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,142,255,.05)}
 
+/* ── v1.5.4: カンバン「親でまとめる」（親ごとの横レーン） ── */
+.kb-only,.kb-grp-only{display:none}
+html[data-view="kanban"]:not(.mobile-mode) .kb-only{display:inline-block}
+html[data-view="kanban"]:not(.mobile-mode).kb-grouped .kb-grp-only{display:inline-block}
+.btn.kg-on{border-color:var(--accent);color:var(--accent);background:rgba(79,142,255,.12)}
+#kanban-lanes{display:none}
+#kanban-view.kanban-grouped > .kanban-col{display:none}
+#kanban-view.kanban-grouped > #kanban-lanes{display:block;flex:1;min-width:0;align-self:stretch;overflow:auto}
+.kl-inner{min-width:1020px;padding-bottom:24px}
+.kl-head,.kl-grid{display:grid;grid-template-columns:repeat(4,minmax(240px,1fr));gap:16px}
+.kl-head{position:sticky;top:0;z-index:5;background:var(--bg);padding-bottom:6px}
+.kl-lane{margin-top:14px}
+.kl-lane-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:8px 12px;margin-bottom:8px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid var(--accent);border-radius:var(--radius);cursor:pointer}
+.kl-lane-head:hover{border-color:var(--border2);border-left-color:var(--accent)}
+.kl-lane.kl-root .kl-lane-head{border-left-color:var(--muted)}
+.kl-caret{font-size:10px;color:var(--muted);width:12px;flex-shrink:0}
+.kl-title{font-size:13px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:420px}
+.kl-title:hover{color:var(--accent);text-decoration:underline}
+.kl-status{font-size:11px;padding:2px 4px;border-radius:4px;background:var(--surface);color:var(--text);border:1px solid var(--border);font-family:inherit;cursor:pointer}
+.kl-bar{display:inline-block;width:90px;height:6px;background:var(--surface);border:1px solid var(--border);border-radius:3px;overflow:hidden;flex-shrink:0}
+.kl-bar i{display:block;height:100%;background:var(--accent)}
+.kl-pc,.kl-sp{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted)}
+.kl-mini{display:inline-flex;align-items:center;gap:3px;font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace}
+.kl-mini i{display:inline-block;width:7px;height:7px;border-radius:50%}
+.kl-cell{flex:none;overflow:visible;min-height:48px}
+.kl-lane.collapsed .kl-grid{display:none}
+.kl-empty{text-align:center;padding:20px;font-size:12px;color:var(--muted)}
+
 /* ── BURNDOWN VIEW ── */
 #burndown-view{flex:1;overflow-y:auto;padding:24px;display:none}
 .burndown-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;max-width:900px}
@@ -1907,6 +1935,9 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
           <option value="no_due">期限なし</option>
         </select>
         <button class="btn btn-secondary btn-sm" onclick="resetFilters()" title="フィルターを初期化">×</button>
+        <button class="btn btn-secondary btn-sm kb-only" id="kb-group-btn" onclick="toggleKanbanGroup()" aria-pressed="false" title="親タスクごとの横レーンにまとめて表示します">🗂 親でまとめる</button>
+        <button class="btn btn-secondary btn-sm kb-grp-only" onclick="kanbanLanesAll(true)">すべて展開</button>
+        <button class="btn btn-secondary btn-sm kb-grp-only" onclick="kanbanLanesAll(false)">すべて折りたたむ</button>
         <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openTaskModal()">＋ タスク追加</button>
       </div>
 
@@ -1951,6 +1982,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
           <div class="kanban-cards" id="cards-done" data-status="done" ondragover="onDragOver(event)" ondrop="onDrop(event,'done')" ondragleave="onDragLeave(event)"></div>
           <button class="btn-add-task" onclick="openTaskModal('done')">＋ タスクを追加</button>
         </div>
+        <div id="kanban-lanes"></div>
       </div>
 
       <!-- BURNDOWN VIEW -->
@@ -8120,8 +8152,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.5.3';
-const APP_VERSION_DATE = '2026-12-11';
+const APP_VERSION      = '1.5.4';
+const APP_VERSION_DATE = '2026-12-12';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -9733,6 +9765,9 @@ function renderKanban() {
   (p.milestones||[]).forEach(m => msMap[m.id]=m);
   let tasks = getFilteredTasks();
   _tpKInfo = tpInfo(p);   // v1.5.0: カードの親子チップ用
+  const _grouped = _kbGroupOn();   // v1.5.4: 「親でまとめる」（PC版のみ）
+  _kbSyncUi(_grouped);
+  if (_grouped) { _renderKanbanLanes(p, tasks, msMap); return; }
   STATUSES.forEach(s => {
     const col = document.getElementById('cards-'+s.id);
     const cnt = document.getElementById('cnt-'+s.id);
@@ -9759,6 +9794,7 @@ function createTaskCard(t, msMap) {
   let _tpChip = '';
   if (_ti.parentOf.has(t.id)) {
     const _pa = _ti.byId.get(_ti.parentOf.get(t.id));
+    if (!_kbGroupedNow)   // v1.5.4: 親でまとめる表示ではレーン見出しが親なので、親チップは出さない
     _tpChip = `<span class="tp-chip" title="親タスク: ${esc(_pa.title)}">↳ 親 #${_pa.number||'?'}</span>`;
   } else if (_ti.childrenOf.has(t.id)) {
     const _st = tpChildStats(null, t, _ti), _pc = Math.round(_st.rate * 100);
@@ -9778,9 +9814,148 @@ function createTaskCard(t, msMap) {
       ${(t.comments||[]).length>0?`<span style="font-size:10px;color:var(--muted);margin-left:auto">💬 ${t.comments.length}</span>`:''}
     </div>`;
   card.onclick = () => openTaskPanel(t.id);
-  card.addEventListener('dragstart',e=>{ e.dataTransfer.setData('taskId',t.id); setTimeout(()=>card.classList.add('dragging'),0); });
-  card.addEventListener('dragend',()=>card.classList.remove('dragging'));
+  card.addEventListener('dragstart',e=>{ _kbDragId=t.id; e.dataTransfer.setData('taskId',t.id); setTimeout(()=>card.classList.add('dragging'),0); });
+  card.addEventListener('dragend',()=>{ _kbDragId=null; card.classList.remove('dragging'); });
   return card;
+}
+
+// ═══════════════════════════════════════
+// v1.5.4: カンバン「親でまとめる」
+//   親タスクごとの横レーン（列は通常のステータス列のまま）。親カードはレーン見出しに統合する
+//   レーンをまたぐドラッグは不可（親の付け替えはタスク詳細の「親子タスク」から）。PC版のみ
+// ═══════════════════════════════════════
+const _KB_GROUP_KEY = 'taskflow-kanban-group';
+const _KB_ROOT = '__root__';
+const _kbCollapsed = new Set();   // 折りたたんだレーン（親の id／親なしレーンは '__root__'）。画面上のみ・保存しない
+let _kbLaneKeys = [];             // 直近の描画で出したレーンのキー（「すべて展開／折りたたむ」用）
+let _kbDragId = null;             // ドラッグ中のタスク id（dragover では dataTransfer を読めないため）
+let _kbGroupedNow = false;        // 描画中だけ立てる（カードの親チップ制御用）
+
+function _kbGroupOn() {
+  if (window.IS_MOBILE_MODE) return false;
+  try { return localStorage.getItem(_KB_GROUP_KEY) === '1'; } catch (e) { return false; }
+}
+function _kbSyncUi(on) {
+  document.documentElement.classList.toggle('kb-grouped', !!on);
+  const kv = document.getElementById('kanban-view');
+  if (kv) kv.classList.toggle('kanban-grouped', !!on);
+  const btn = document.getElementById('kb-group-btn');
+  if (btn) { btn.classList.toggle('kg-on', !!on); btn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+}
+function toggleKanbanGroup() {
+  try { localStorage.setItem(_KB_GROUP_KEY, _kbGroupOn() ? '0' : '1'); } catch (e) {}
+  renderKanban();
+}
+function toggleKanbanLane(key) {
+  if (_kbCollapsed.has(key)) _kbCollapsed.delete(key); else _kbCollapsed.add(key);
+  renderKanban();
+}
+function kanbanLanesAll(expand) {
+  if (expand) _kbCollapsed.clear(); else _kbLaneKeys.forEach(k => _kbCollapsed.add(k));
+  renderKanban();
+}
+function _kbLaneOf(taskId) {
+  const info = _tpKInfo;
+  return (info && info.parentOf.get(taskId)) || _KB_ROOT;
+}
+
+// 親タスクのステータス変更（レーン見出しのプルダウン）。「完了」は未完了の子があれば確認する
+function kanbanParentStatus(pid, status) {
+  const p = getProject(state.currentProjectId); if (!p) return;
+  const t = p.tasks.find(x => x.id === pid); if (!t || t.status === status) return;
+  if (status === 'done' && !tpConfirmParentDone(p, t)) { renderKanban(); return; }
+  _qdApply(t, status);
+  autoSave(state.currentProjectId); renderKanban(); renderSidebar();
+  toast(`#${t.number} を「${STATUSES.find(s => s.id === status)?.label}」に移動`, 'success');
+}
+
+function _renderKanbanLanes(p, tasks, msMap) {
+  const box = document.getElementById('kanban-lanes'); if (!box) return;
+  const info = _tpKInfo || tpInfo(p);
+  // 子を持つ（親になっている）タスクはレーン見出しにする。ただし他の親の子でもある場合（2段以上の古いデータ）は、カードとしても出す
+  const laneTasks = new Map(), rootTasks = [];
+  tasks.forEach(t => {
+    const pid = info.parentOf.get(t.id);
+    if (info.childrenOf.has(t.id) && !pid) return;
+    if (pid) { if (!laneTasks.has(pid)) laneTasks.set(pid, []); laneTasks.get(pid).push(t); }
+    else rootTasks.push(t);
+  });
+  const lanes = [];   // { key, parent|null, list }
+  (p.tasks || []).forEach(t => {
+    if (!info.childrenOf.has(t.id)) return;
+    const list = laneTasks.get(t.id);
+    if (list && list.length) lanes.push({ key: t.id, parent: t, list });   // 絞り込みに合う子が0件の親レーンは出さない
+  });
+  if (rootTasks.length) lanes.push({ key: _KB_ROOT, parent: null, list: rootTasks });
+  _kbLaneKeys = lanes.map(l => l.key);
+
+  const shown = lanes.reduce((a, l) => a.concat(l.list), []);
+  box.innerHTML = '';
+  const inner = document.createElement('div'); inner.className = 'kl-inner';
+  // ステータス列の見出し（スクロールしても固定）
+  const head = document.createElement('div'); head.className = 'kl-head';
+  STATUSES.forEach(s => {
+    const lst = shown.filter(t => t.status === s.id);
+    const h = document.createElement('div');
+    h.innerHTML = `<div class="kanban-col-header"><div class="col-indicator" style="background:${s.id === 'inprogress' ? 'var(--col-inprogress)' : s.id === 'review' ? 'var(--col-review)' : s.id === 'done' ? 'var(--col-done)' : 'var(--col-todo)'}"></div><span class="col-label">${esc(s.label)}</span><span class="col-count">${lst.length}</span></div><div class="col-sum">${esc(_kanbanColumnSum(lst))}</div>`;
+    head.appendChild(h);
+  });
+  inner.appendChild(head);
+  if (!lanes.length) {
+    const em = document.createElement('div'); em.className = 'kl-empty'; em.textContent = 'タスクなし'; inner.appendChild(em);
+  }
+
+  _kbGroupedNow = true;
+  try {
+    lanes.forEach(L => {
+      const collapsed = _kbCollapsed.has(L.key);
+      const lane = document.createElement('div');
+      lane.className = 'kl-lane' + (L.parent ? '' : ' kl-root') + (collapsed ? ' collapsed' : '');
+      const lh = document.createElement('div'); lh.className = 'kl-lane-head';
+      lh.setAttribute('onclick', `toggleKanbanLane('${jsq(L.key)}')`);
+      // 折りたたみ中は、ステータスごとの件数を小さく出す
+      const mini = collapsed ? STATUSES.map(s => {
+        const n = L.list.filter(t => t.status === s.id).length;
+        return n ? `<span class="kl-mini" title="${esc(s.label)}"><i style="background:${s.color}"></i>${n}</span>` : '';
+      }).join('') : '';
+      const caret = `<span class="kl-caret">${collapsed ? '▶' : '▼'}</span>`;
+      if (L.parent) {
+        const par = L.parent;
+        const st = tpChildStats(null, par, info), pc = Math.round(st.rate * 100);
+        const sp = tpDescendants(info, par.id).filter(d => !info.childrenOf.has(d.id)).reduce((a, d) => a + (Number(d.storyPoints) || 0), 0);
+        const ms = par.milestoneId && msMap[par.milestoneId];
+        const opts = STATUSES.map(s => `<option value="${s.id}"${par.status === s.id ? ' selected' : ''}>${esc(s.label)}</option>`).join('');
+        lh.innerHTML = `${caret}<span class="task-number">#${par.number || '?'}</span>`
+          + `<span class="kl-title" title="親タスクの詳細を開く" onclick="event.stopPropagation();openTaskPanel('${jsq(par.id)}')">${esc(par.title)}</span>`
+          + `<select class="kl-status" title="親タスクのステータス" onclick="event.stopPropagation()" onchange="kanbanParentStatus('${jsq(par.id)}',this.value)">${opts}</select>`
+          + (ms ? `<span class="task-ms-tag" style="background:${ms.color || '#4f8eff'}22;color:${ms.color || '#4f8eff'};border:1px solid ${ms.color || '#4f8eff'}44">🏁 ${esc(ms.name)}</span>` : '')
+          + `<span class="tp-chip${st.done >= st.total ? ' done' : ''}" title="子タスクの完了数">子 ${st.done}/${st.total}</span>`
+          + `<span class="kl-bar" title="子タスクの進捗（SP加重）"><i style="width:${pc}%"></i></span><span class="kl-pc">${pc}%</span>`
+          + (sp > 0 ? `<span class="kl-sp">SP ${_h1(sp)}</span>` : '')
+          + (par.dueDate ? `<span class="task-due ${dueClsOf(par)}">📅 ${fmt(par.dueDate)}</span>` : '')
+          + mini
+          + (par.assignee ? `<div class="task-assignee" title="${esc(par.assignee)}">${initials(par.assignee)}</div>` : '');
+      } else {
+        lh.innerHTML = `${caret}<span class="kl-title">親なし</span><span class="tp-chip">${L.list.length}</span>${mini}`;
+      }
+      lane.appendChild(lh);
+
+      const grid = document.createElement('div'); grid.className = 'kl-grid';
+      STATUSES.forEach(s => {
+        const cell = document.createElement('div');
+        cell.className = 'kanban-cards kl-cell'; cell.dataset.status = s.id; cell.dataset.lane = L.key;
+        // 同じレーンの中だけドロップできる（レーンをまたぐ＝親の付け替えは、タスク詳細から行う）
+        cell.addEventListener('dragover', e => { if (!_kbDragId || _kbLaneOf(_kbDragId) !== L.key) return; e.preventDefault(); cell.classList.add('drag-over'); });
+        cell.addEventListener('dragleave', () => cell.classList.remove('drag-over'));
+        cell.addEventListener('drop', e => { if (!_kbDragId || _kbLaneOf(_kbDragId) !== L.key) return; onDrop(e, s.id); });
+        L.list.filter(t => t.status === s.id).forEach(t => cell.appendChild(createTaskCard(t, msMap)));
+        grid.appendChild(cell);
+      });
+      lane.appendChild(grid);
+      inner.appendChild(lane);
+    });
+  } finally { _kbGroupedNow = false; }
+  box.appendChild(inner);
 }
 
 function onDragOver(e){ e.preventDefault(); e.currentTarget.classList.add('drag-over'); }
