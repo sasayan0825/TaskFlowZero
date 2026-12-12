@@ -631,6 +631,52 @@ html.light .gantt-day-cell.holiday{background:rgba(239,68,68,.16);color:#b91c1c}
 .gantt-left-cell{width:260px;flex-shrink:0;border-right:1px solid var(--border);padding:0 12px;display:flex;align-items:center;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap;height:40px}
 .gantt-left-cell.ms{font-weight:600;font-size:13px}
 .gantt-left-cell.task{font-size:12px;color:var(--muted)}
+/* ── v1.5.5: ガントの簡易編集モード ── */
+#gqe-toggle-btn.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+#gqe-toggle-btn{margin-left:auto}
+/* 画面が狭いとき（PC）：フィルター行・表示範囲行のドロップダウンは、ボタンで開閉（v1.5.5） */
+#n-filter-toggle,#n-gantt-toggle{display:none;align-items:center;gap:6px;white-space:nowrap}
+#n-filter-toggle svg,#n-gantt-toggle svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#n-filter-toggle .m-caret,#n-gantt-toggle .m-caret{font-size:10px;transition:transform .15s}
+#n-filter-toggle.open .m-caret,#n-gantt-toggle.open .m-caret{transform:rotate(180deg)}
+#n-filter-toggle.has-filter{border-color:var(--accent);color:var(--accent2);background:color-mix(in srgb,var(--accent) 18%,var(--surface2))}
+#n-filter-badge{display:none;min-width:18px;height:18px;line-height:18px;border-radius:9px;background:var(--accent);color:#fff;font-size:11px;font-weight:700;text-align:center;padding:0 5px;font-family:'JetBrains Mono',monospace}
+@media (max-width:1100px){
+  html:not(.mobile-mode) #n-filter-toggle,html:not(.mobile-mode) #n-gantt-toggle{display:inline-flex}
+  html:not(.mobile-mode):not(.n-filters-open) #filter-bar :is(.filter-label,.filter-search,.filter-select,[onclick="resetFilters()"]){display:none}
+  html:not(.mobile-mode):not(.n-gantt-open) .gantt-milestone-control :is(.gmc-label,.filter-select){display:none}
+  html:not(.mobile-mode) .gantt-today-btn{margin-left:auto}
+  html:not(.mobile-mode) #gqe-toggle-btn{margin-left:0}
+}
+.gqe-hintbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:6px 24px;border-bottom:1px solid var(--border);background:rgba(79,142,255,.07);font-size:11px;color:var(--muted);flex-shrink:0}
+.gqe-h{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.gqe-h kbd{font-family:'JetBrains Mono',monospace;font-size:10px;padding:1px 5px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:4px;background:var(--surface);color:var(--text)}
+#gantt-container.gqe-on #gantt-left{width:540px}
+#gantt-container.gqe-on .gantt-row>.gantt-left-cell{width:auto;flex:1;min-width:0;gap:8px}
+#gantt-container.gqe-on .gantt-row.task-row:hover{cursor:default}
+#gantt-container.gqe-on #gantt-left-header-placeholder{padding-right:12px !important}
+#gantt-container.gqe-on #gantt-left-header-placeholder .gl-txt{flex:1}
+.gqe-headcols{display:none;gap:8px;margin-left:auto;text-align:center}
+#gantt-container.gqe-on .gqe-headcols{display:flex}
+.gqe-headcols span{flex:none}
+.gqe-draft-row{background:rgba(79,142,255,.07) !important}
+.gqe-in{background:transparent;border:1px solid transparent;border-radius:4px;color:var(--text);font-family:inherit;font-size:12px;padding:3px 6px;height:26px;min-width:0;outline:none;box-sizing:border-box}
+.gqe-in:hover{border-color:var(--border)}
+.gqe-in:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px rgba(79,142,255,.18)}
+.gqe-in::placeholder{color:var(--muted);opacity:.65}
+.gqe-name{flex:1}
+.gqe-msname{font-weight:600;font-size:13px}
+.gqe-date{width:72px;flex:none;text-align:center;font-family:'JetBrains Mono',monospace;font-size:11px}
+.gqe-asg{width:84px;flex:none}
+.gqe-no{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);flex-shrink:0;cursor:pointer}
+.gqe-no:hover{color:var(--accent)}
+.gqe-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.gqe-msdot{width:10px;height:10px;border-radius:50%;flex-shrink:0}
+.gqe-cnt{width:84px;flex:none;text-align:right;font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted)}
+.gqe-del{width:22px;height:22px;flex:none;border:none;background:transparent;color:var(--muted);cursor:pointer;border-radius:4px;font-size:11px;opacity:0;padding:0}
+.gantt-row:hover .gqe-del,.gqe-row:focus-within .gqe-del{opacity:.75}
+.gqe-del:hover{color:var(--red);background:rgba(239,68,68,.12);opacity:1}
+html.mobile-mode #gqe-toggle-btn,html.mobile-mode #gqe-hintbar{display:none !important}
 /* タスク行は左に16pxのpaddingがあるため、固定幅260pxだと右端が16pxはみ出して切れる。残り幅いっぱいに収める */
 .gantt-row.task-row>.gantt-left-cell{width:auto;flex:1;min-width:0}
 .gantt-assignee-empty{width:22px;height:22px;border-radius:50%;border:1px dashed var(--border);box-sizing:border-box;flex-shrink:0;opacity:.7}
@@ -1915,6 +1961,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
       </div>
       <!-- FILTER BAR -->
       <div id="filter-bar" class="m-fade">
+        <button class="btn btn-secondary btn-sm" id="n-filter-toggle" onclick="toggleNarrowFilters()" aria-expanded="false" title="フィルターを開閉"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>フィルター <span id="n-filter-badge"></span><span class="m-caret">▼</span></button>
         <span class="filter-label">フィルター:</span>
         <input class="filter-search" id="filter-search" placeholder="🔍 タイトル検索..." oninput="renderCurrentView()">
         <select class="filter-select" id="filter-milestone" onchange="renderCurrentView()">
@@ -2006,7 +2053,8 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
       <!-- GANTT VIEW -->
       <div id="gantt-view">
         <div class="gantt-milestone-control m-fade">
-          <span style="font-size:12px;color:var(--muted)">表示範囲:</span>
+          <button class="btn btn-secondary btn-sm" id="n-gantt-toggle" onclick="toggleNarrowGantt()" aria-expanded="false" title="表示範囲の設定を開閉"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>表示範囲 <span class="m-caret">▼</span></button>
+          <span class="gmc-label" style="font-size:12px;color:var(--muted)">表示範囲:</span>
           <select class="filter-select" id="gantt-range" onchange="renderGantt()">
             <option value="30">1ヶ月</option>
             <option value="90">3ヶ月</option>
@@ -2033,10 +2081,24 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
             <option value="task">イナズマ線：タスク</option>
           </select>
           <button class="btn btn-primary btn-sm gantt-today-btn" onclick="ganttScrollToToday(event)">今日へ</button>
+          <button class="btn btn-sm" id="gqe-toggle-btn" onclick="gqeToggle()" title="Excelのように、タスクやマイルストーンを素早く追加・編集します">✏️ 簡易編集</button>
+        </div>
+        <div id="gqe-hintbar" class="gqe-hintbar" style="display:none">
+          <button class="btn btn-sm" onclick="gqeAddMs()">＋ マイルストーン</button>
+          <button class="btn btn-sm" onclick="gqeAddTask()">＋ タスク</button>
+          <span class="gqe-h"><kbd>Enter</kbd><span>行を追加</span></span>
+          <span class="gqe-h"><kbd>Tab</kbd><span>子にする</span></span>
+          <span class="gqe-h"><kbd>Shift+Tab</kbd><span>子を戻す</span></span>
+          <span class="gqe-h"><kbd>Ctrl+Enter</kbd><span>マイルストーンを追加</span></span>
+          <span class="gqe-h"><kbd>#</kbd><span>名前の先頭でマイルストーン</span></span>
+          <span class="gqe-h"><kbd>Alt+↑↓</kbd><span>並べ替え</span></span>
+          <span class="gqe-h"><kbd>Alt+Delete</kbd><span>行を削除</span></span>
+          <span class="gqe-h"><kbd>Esc</kbd><span>入力を取り消す</span></span>
+          <datalist id="gqe-members"></datalist>
         </div>
         <div id="gantt-container">
           <div id="gantt-left">
-            <div id="gantt-left-header-placeholder" style="height:52px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;padding:0 16px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px" onclick="toggleGanttLeftWide()"><span class="gl-txt">マイルストーン / タスク</span><span class="gl-ic" aria-hidden="true">⇔</span></div>
+            <div id="gantt-left-header-placeholder" style="height:52px;border-bottom:1px solid var(--border);border-right:1px solid var(--border);background:var(--surface2);display:flex;align-items:center;padding:0 16px;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px" onclick="toggleGanttLeftWide()"><span class="gl-txt">マイルストーン / タスク</span><span class="gqe-headcols"><span style="width:72px">開始</span><span style="width:72px">終了</span><span style="width:84px">担当</span><span style="width:22px"></span></span><span class="gl-ic" aria-hidden="true">⇔</span></div>
             <div id="gantt-left-event-label"><span>◆ イベント</span><button class="ev-add-btn" onclick="openEventModal(null)" title="イベントを追加">＋</button></div>
             <div id="gantt-left-rows" style="overflow-y:hidden;flex:1"></div>
           </div>
@@ -6852,6 +6914,10 @@ function updateFilterIndicators() {
   if (badge) { badge.textContent = n; badge.style.display = n ? 'inline-block' : 'none'; }
   const tg = document.getElementById('m-filter-toggle');
   if (tg) tg.classList.toggle('has-filter', n > 0);
+  const nbadge = document.getElementById('n-filter-badge');
+  if (nbadge) { nbadge.textContent = n; nbadge.style.display = n ? 'inline-block' : 'none'; }
+  const ntg = document.getElementById('n-filter-toggle');
+  if (ntg) ntg.classList.toggle('has-filter', n > 0);
   if (window._updateFilterFade) window._updateFilterFade();
   return n;
 }
@@ -8152,7 +8218,7 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.5.4';
+const APP_VERSION      = '1.5.5';
 const APP_VERSION_DATE = '2026-12-12';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
@@ -10291,7 +10357,624 @@ function getProjectDateRange(p, withEvents) {
   dates.sort();
   return { startDate: dates[0], endDate: dates[dates.length-1] };
 }
+// ═══════════════════════════════════════
+// v1.5.5: ガントの簡易編集モード（Excelのように、枠だけ素早く作る）
+// ═══════════════════════════════════════
+// 左ペイン（マイルストーン / タスク）をそのまま入力欄にする。既存のタスク追加・詳細編集には手を入れない。
+// 新しい行は「ドラフト行」（まだデータに入っていない入力欄）として出し、名前を確定したときにタスク／マイルストーンを作る。
+const _gqe = { on: false, draft: null, pendingFocus: null, rendering: false, renderTimer: null, composing: false, mouseDown: false, dk: 0 };
+
+function _gqeProject() { return getProject(state.currentProjectId); }
+
+function gqeToggle(force) {
+  if (window.IS_MOBILE_MODE) return;
+  const on = (typeof force === 'boolean') ? force : !_gqe.on;
+  if (on === _gqe.on) return;
+  _gqe.on = on;
+  _gqe.draft = null; _gqe.pendingFocus = null;
+  if (on) {
+    const sel = document.getElementById('gantt-show-tasks');
+    if (sel && sel.value === 'none') sel.value = 'all';   // タスクが見えないと編集できない
+  }
+  _gqeApplyChrome();
+  renderGantt();
+}
+function _gqeApplyChrome() {
+  const c = document.getElementById('gantt-container'); if (c) c.classList.toggle('gqe-on', _gqe.on);
+  const b = document.getElementById('gqe-toggle-btn'); if (b) b.classList.toggle('active', _gqe.on);
+  const h = document.getElementById('gqe-hintbar'); if (h) h.style.display = _gqe.on ? 'flex' : 'none';
+}
+
+// ── 日付の入力・表示 ──
+function _gqeFmtDate(iso) {
+  if (!iso || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const y = iso.slice(0, 4), m = +iso.slice(5, 7), d = +iso.slice(8, 10);
+  return (y === today().slice(0, 4)) ? `${m}/${d}` : `${y}/${m}/${d}`;
+}
+// 12/15・1215・12月15日・2026-12-15・20261215 を受け付ける。年が省略されたときは、相手の日付（開始⇔終了）か今日を基準に年を決める
+function _gqeParseDate(raw, role, ref) {
+  let s = String(raw == null ? '' : raw).normalize('NFKC').trim();
+  if (!s) return { ok: true, value: '' };
+  s = s.replace(/[年月]/g, '/').replace(/日/g, '').replace(/[.\-]/g, '/');
+  let y = null, mo, d, m;
+  if ((m = s.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})\/(\d{1,2})$/))) { mo = +m[1]; d = +m[2]; }
+  else if ((m = s.match(/^(\d{4})(\d{2})(\d{2})$/))) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+  else if ((m = s.match(/^(\d{1,2})(\d{2})$/))) { mo = +m[1]; d = +m[2]; }
+  else return { ok: false };
+  const valid = (yy) => { const dt = new Date(yy, mo - 1, d); return dt.getFullYear() === yy && dt.getMonth() === mo - 1 && dt.getDate() === d; };
+  const mk = (yy) => `${yy}-${String(mo).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+  if (y !== null) return valid(y) ? { ok: true, value: mk(y) } : { ok: false };
+  const hasRef = !!(ref && /^\d{4}-\d{2}-\d{2}$/.test(ref));
+  const base = +(hasRef ? ref : today()).slice(0, 4);
+  let cand = base;
+  for (let i = 0; i < 4 && !valid(cand); i++) cand++;   // 2/29 など
+  if (!valid(cand)) return { ok: false };
+  let iso = mk(cand);
+  const shift = (dy) => { const yy = cand + dy; return valid(yy) ? mk(yy) : iso; };
+  if (hasRef) {
+    if (role === 'end' && iso < ref) iso = shift(1);
+    else if (role === 'start' && iso > ref) iso = shift(-1);
+  } else if (iso < addDays(today(), -90)) {
+    iso = shift(1);
+  }
+  return { ok: true, value: iso };
+}
+
+// ── 行のHTML ──
+function _gqeIn(gk, id, col, val, cls, ph, extra) {
+  return `<input class="gqe-in ${cls}" data-gk="${gk}" data-id="${esc(id || '')}" data-col="${col}" data-orig="${esc(val)}" value="${esc(val)}"${ph ? ` placeholder="${esc(ph)}"` : ''}${extra || ''} autocomplete="off" spellcheck="false">`;
+}
+function _gqeMsLeftHtml(m, cnt) {
+  return `<div class="gantt-left-cell ms gqe-row" data-rk="m:${esc(m.id)}">
+    <span class="gantt-expand-btn" id="gexp-${m.id}" onclick="toggleGanttMs('${jsq(m.id)}')">▼</span>
+    <span class="gqe-msdot" style="background:${m.color || '#4f8eff'}"></span>
+    ${_gqeIn('m', m.id, 'name', m.name, 'gqe-name gqe-msname')}
+    ${_gqeIn('m', m.id, 'start', _gqeFmtDate(m.startDate), 'gqe-date', '開始')}
+    ${_gqeIn('m', m.id, 'due', _gqeFmtDate(m.endDate), 'gqe-date', '終了')}
+    <span class="gqe-cnt">${cnt}件</span>
+    <button type="button" class="gqe-del" tabindex="-1" title="この行を削除" onclick="gqeDeleteRow('m','${jsq(m.id)}')">✕</button>
+  </div>`;
+}
+function _gqeTaskLeftHtml(t, ro, s, info) {
+  return `<div class="gantt-left-cell task gqe-row" data-rk="t:${esc(t.id)}" style="padding-left:${10 + Math.min(ro.depth, 3) * 16}px${ro.ctx ? ';opacity:.55' : ''}">
+    ${_tpGanttLead(ro)}<span class="gqe-dot" style="background:${s.color}"></span>
+    <span class="gqe-no" title="詳細を開く" onclick="openTaskPanel('${jsq(t.id)}')">#${t.number || '?'}</span>
+    ${_gqeIn('t', t.id, 'name', t.title, 'gqe-name')}
+    ${_tpGanttChip(ro, info)}
+    ${_gqeIn('t', t.id, 'start', _gqeFmtDate(t.startDate), 'gqe-date', '開始')}
+    ${_gqeIn('t', t.id, 'due', _gqeFmtDate(t.dueDate), 'gqe-date', '終了')}
+    ${_gqeIn('t', t.id, 'assignee', t.assignee || '', 'gqe-asg', '担当', ' list="gqe-members"')}
+    <button type="button" class="gqe-del" tabindex="-1" title="この行を削除" onclick="gqeDeleteRow('t','${jsq(t.id)}')">✕</button>
+  </div>`;
+}
+function _gqeDraftLeftHtml(d) {
+  const isMs = d.kind === 'ms';
+  const ph = isMs ? 'マイルストーン名を入力' : 'タスク名を入力（#でマイルストーン）';
+  return `<div class="gantt-left-cell ${isMs ? 'ms' : 'task'} gqe-row gqe-draft" data-rk="d" style="padding-left:${isMs ? 12 : 10 + (d.parentId ? 16 : 0)}px">
+    ${isMs ? '<span class="gqe-msdot" style="background:var(--muted)"></span>' : (d.parentId ? '<span class="tp-child-mark">↳</span>' : '')}
+    <span class="gqe-no" style="cursor:default">${isMs ? '◆' : '＋'}</span>
+    <input class="gqe-in gqe-name" data-gk="d" data-id="" data-col="name" data-orig="" data-dk="${d.k}" value="${esc(d.text)}" placeholder="${esc(ph)}" autocomplete="off" spellcheck="false">
+  </div>`;
+}
+function _gqeBlockEnd(vis, i, ownerId) {
+  const inBlk = ro => !!ro && (ro.t.id === ownerId || ro.anc.includes(ownerId));
+  return inBlk(vis[i]) && !inBlk(vis[i + 1]);
+}
+function _gqeGroupRows(p, msId) {
+  const mode = (document.getElementById('gantt-show-tasks') || {}).value;
+  const tasks = getFilteredTasks().filter(t => (t.milestoneId || null) === (msId || null) && (mode !== 'open' || t.status !== 'done'));
+  return _tpOrderRows(tpInfo(p), tasks);
+}
+
+// ── 描画のラッパー（入力中のフォーカス・文字を、再描画をまたいで引き継ぐ） ──
+function _gqeBind() {
+  const lr = document.getElementById('gantt-left-rows');
+  if (!lr || lr._gqeBound) return;
+  lr._gqeBound = true;
+  lr.addEventListener('keydown', e => { if (_gqe.on) _gqeKeydown(e); });
+  lr.addEventListener('input', e => {
+    const t = e.target;
+    if (_gqe.on && t && t.dataset && t.dataset.gk === 'd' && _gqe.draft && String(_gqe.draft.k) === t.dataset.dk) _gqe.draft.text = t.value;
+  });
+  lr.addEventListener('focusin', e => {
+    if (!_gqe.on) return;
+    const row = e.target.closest && e.target.closest('.gqe-row'); if (!row) return;
+    const gr = document.getElementById('gantt-right');
+    if (gr) lr.scrollTop = gr.scrollTop;   // ブラウザが左だけスクロールしたときのズレを戻す
+    _gqeEnsureVisible(row);
+  });
+  lr.addEventListener('focusout', e => {
+    if (!_gqe.on || _gqe.rendering) return;
+    const inp = e.target;
+    if (!inp || !inp.classList || !inp.classList.contains('gqe-in') || !inp.isConnected) return;
+    if (inp.dataset.gk === 'd') {
+      const d = _gqe.draft;
+      if (!d || String(d.k) !== inp.dataset.dk) return;
+      d.text = inp.value;
+      _gqeCommitDraft();   // 入力があれば作成、空なら取り消し
+      _gqeScheduleRender();
+    } else {
+      _gqeCommitCell(inp);
+    }
+  });
+  lr.addEventListener('compositionstart', () => { _gqe.composing = true; });
+  lr.addEventListener('compositionend', () => { _gqe.composing = false; });
+  document.addEventListener('mousedown', () => { _gqe.mouseDown = true; }, true);
+  document.addEventListener('mouseup', () => { _gqe.mouseDown = false; }, true);
+  window.addEventListener('blur', () => { _gqe.mouseDown = false; });
+}
+function _gqeScheduleRender() {
+  if (_gqe.renderTimer) return;
+  _gqe.renderTimer = setTimeout(function tick() {
+    _gqe.renderTimer = null;
+    if (!_gqe.on) return;
+    // 変換中・マウス操作中に作り直すと、日本語入力やクリックが途切れるので少し待つ
+    if (_gqe.composing || _gqe.mouseDown) { _gqe.renderTimer = setTimeout(tick, 120); return; }
+    renderGantt();
+  }, 0);
+}
+function _gqeCapture() {
+  const a = document.activeElement;
+  if (!a || !a.classList || !a.classList.contains('gqe-in') || !a.closest('#gantt-left-rows')) return null;
+  const row = a.closest('.gqe-row');
+  return { key: row ? row.dataset.rk : null, col: a.dataset.col, value: a.value, orig: a.dataset.orig, selS: a.selectionStart, selE: a.selectionEnd };
+}
+function _gqeRestore(cap) {
+  const pend = _gqe.pendingFocus; _gqe.pendingFocus = null;
+  const tgt = pend || cap;
+  if (!tgt || !tgt.key) return;
+  const row = document.querySelector(`#gantt-left-rows .gqe-row[data-rk="${tgt.key}"]`);
+  if (!row) return;
+  const inp = row.querySelector(`.gqe-in[data-col="${tgt.col}"]`) || row.querySelector('.gqe-in[data-col="name"]');
+  if (!inp) return;
+  if (pend) { _gqeFocus(inp, pend.select !== false); return; }
+  if (inp.dataset.gk !== 'd' && cap.value !== cap.orig && inp.dataset.col === cap.col) inp.value = cap.value;   // 入力の途中だった文字を残す
+  inp.focus({ preventScroll: true });
+  try { if (cap.selS != null) inp.setSelectionRange(cap.selS, cap.selE); } catch (e) {}
+  _gqeEnsureVisible(row);
+}
+function _gqeFillMembers(p) {
+  const dl = document.getElementById('gqe-members'); if (!dl) return;
+  const names = [...new Set([...(p.members || []), ...(p.tasks || []).map(t => t.assignee).filter(Boolean)])];
+  dl.innerHTML = names.map(n => `<option value="${esc(n)}"></option>`).join('');
+}
 function renderGantt() {
+  if (!_gqe.on) { _renderGanttCore(); return; }
+  _gqeBind();
+  const p = _gqeProject();
+  if (p) _gqeFillMembers(p);
+  const cap = _gqeCapture();
+  _gqe.rendering = true;
+  try { _renderGanttCore(); } finally { _gqe.rendering = false; }
+  _gqeRestore(cap);
+}
+
+// ── フォーカス移動 ──
+function _gqeRowEls() { return [...document.querySelectorAll('#gantt-left-rows .gqe-row')].filter(r => r.offsetParent !== null); }
+function _gqeInputOf(row, col) { return row.querySelector(`.gqe-in[data-col="${col}"]`) || row.querySelector('.gqe-in[data-col="name"]'); }
+function _gqeFocus(inp, selectAll) {
+  if (!inp) return;
+  inp.focus({ preventScroll: true });
+  if (selectAll) { try { inp.select(); } catch (e) {} }
+  _gqeEnsureVisible(inp.closest('.gqe-row'));
+}
+// 左ペインは右ペインのスクロールに連動しているので、見えない行へ移るときは右ペインのスクロールを動かす
+function _gqeEnsureVisible(row) {
+  const lr = document.getElementById('gantt-left-rows'), gr = document.getElementById('gantt-right');
+  if (!row || !lr || !gr) return;
+  const top = row.getBoundingClientRect().top - lr.getBoundingClientRect().top + lr.scrollTop;
+  const h = row.offsetHeight || GANTT_ROW_H, H = lr.clientHeight;
+  if (top < lr.scrollTop) gr.scrollTop = top;
+  else if (top + h > lr.scrollTop + H) gr.scrollTop = top + h - H;
+}
+
+// ── セルの確定 ──
+function _gqeCommitCell(inp) {
+  if (!inp || !inp.dataset || !inp.dataset.gk || inp.dataset.gk === 'd') return 'same';
+  const p = _gqeProject(); if (!p) return 'same';
+  const gk = inp.dataset.gk, id = inp.dataset.id, col = inp.dataset.col;
+  const raw = inp.value;
+  if (raw === inp.dataset.orig) return 'same';
+  const isTask = gk === 't';
+  const obj = isTask ? p.tasks.find(t => t.id === id) : (p.milestones || []).find(m => m.id === id);
+  if (!obj) return 'same';
+  if (col === 'name') {
+    const v = raw.trim();
+    if (!v) { inp.value = inp.dataset.orig; return 'invalid'; }
+    if (isTask) obj.title = v; else obj.name = v;
+    inp.value = v;
+  } else if (col === 'assignee') {
+    obj.assignee = raw.trim();
+  } else {
+    const field = col === 'start' ? 'startDate' : (isTask ? 'dueDate' : 'endDate');
+    const other = col === 'start' ? (isTask ? 'dueDate' : 'endDate') : 'startDate';
+    const r = _gqeParseDate(raw, col === 'start' ? 'start' : 'end', obj[other] || '');
+    if (!r.ok) {
+      inp.value = inp.dataset.orig;
+      toast('日付を読み取れません（例: 12/15、1215、2026-12-15）', 'error');
+      return 'invalid';
+    }
+    obj[field] = r.value;
+    inp.value = _gqeFmtDate(r.value);
+  }
+  inp.dataset.orig = inp.value;
+  autoSave(p.id);
+  if (col === 'assignee') updateFilters();
+  _gqeScheduleRender();
+  return 'ok';
+}
+
+// ── 作成 ──
+function _gqeCreateMs(p, name, afterMsId) {
+  if (!p.milestones) p.milestones = [];
+  const m = { id: uid(), name, startDate: '', endDate: '', description: '', color: PROJECT_COLORS[p.milestones.length % PROJECT_COLORS.length] };
+  const i = afterMsId ? p.milestones.findIndex(x => x.id === afterMsId) : -1;
+  if (i >= 0) p.milestones.splice(i + 1, 0, m); else p.milestones.push(m);
+  autoSave(p.id);
+  window.TaskFlow.emit('milestone-save', { milestone: m, project: p });
+  return m;
+}
+function _gqeFamilyIds(info, rootId) { return new Set([rootId, ...tpDescendants(info, rootId).map(x => x.id)]); }
+function _gqeCreateTask(p, title, o) {
+  if (!p.nextTaskNum) p.nextTaskNum = Math.max(0, ...p.tasks.map(t => t.number || 0)) + 1;
+  const info = tpInfo(p);
+  const par = o.parentId ? info.byId.get(o.parentId) : null;
+  const msId = par ? (par.milestoneId || null) : (o.msId || null);
+  const now = new Date().toISOString();
+  const task = {
+    id: uid(), number: p.nextTaskNum++, title, description: '', status: 'todo', assignee: '',
+    startDate: '', dueDate: '', storyPoints: 0, estimatedHours: 0, baseEstimatedHours: 0, actualHours: 0,
+    milestoneId: msId, labels: [], priority: null,
+    createdAt: today(), createdAtTime: now, creator: getMyName() || '',
+    completedAt: null, completedAtTime: null, completedBy: null,
+    comments: [], checklist: [], activity: [], likes: [], bookmarks: [],
+  };
+  if (par) task.parentId = par.id;
+  // 配列上の挿入位置（ガントの行順は配列順）
+  const lastOf = ids => { let l = -1; p.tasks.forEach((x, i) => { if (ids.has(x.id)) l = i; }); return l; };
+  let idx = p.tasks.length;
+  const anchor = par ? par.id : (o.ownerId || null);
+  if (anchor && info.byId.has(anchor)) {
+    const l = lastOf(_gqeFamilyIds(info, anchor));
+    if (l >= 0) idx = l + 1;
+  } else {
+    const first = p.tasks.findIndex(x => (x.milestoneId || null) === msId && !info.parentOf.has(x.id));
+    if (first >= 0) idx = first;
+  }
+  p.tasks.splice(idx, 0, task);
+  if (par) _tpLog(par, '🔗', `子タスク <b>${esc(_tpRef(p, task))} ${esc(task.title)}</b> を追加`);
+  autoSave(p.id);
+  window.TaskFlow.emit('task-create', { task, project: p });
+  return task;
+}
+
+// ── ドラフト行 ──
+function _gqeOpenTaskDraft(p, o) {
+  if (o.msId) _ganttCollapsed.delete(o.msId);
+  if (o.parentId) _tpCollapsed.delete(o.parentId);
+  _gqe.draft = { k: ++_gqe.dk, pid: p.id, kind: 'task', msId: o.msId || null, ownerId: o.ownerId || null, parentId: o.parentId || null, text: '' };
+  _gqe.pendingFocus = { key: 'd', col: 'name' };
+}
+function _gqeOpenMsDraft(p, afterMsId) {
+  _gqe.draft = { k: ++_gqe.dk, pid: p.id, kind: 'ms', afterMsId: afterMsId || null, text: '' };
+  _gqe.pendingFocus = { key: 'd', col: 'name' };
+}
+// ドラフトを確定する（空なら何も作らない）。作ったものを返す
+function _gqeCommitDraft() {
+  const d = _gqe.draft; if (!d) return null;
+  _gqe.draft = null;
+  const p = getProject(d.pid);
+  if (!p || p.id !== state.currentProjectId) return null;
+  const text = (d.text || '').trim();
+  if (!text) return null;
+  let created;
+  if (d.kind === 'ms' || text.charAt(0) === '#') {
+    const name = text.replace(/^#+\s*/, '').trim();
+    if (!name) return null;
+    const m = _gqeCreateMs(p, name, d.kind === 'ms' ? d.afterMsId : d.msId);
+    created = { kind: 'ms', id: m.id };
+  } else {
+    const t = _gqeCreateTask(p, text, d);
+    created = { kind: 'task', id: t.id, parentId: t.parentId || null };
+  }
+  renderSidebar();
+  return created;
+}
+// 作成のあと、続けて入力できるように次のドラフトを開く
+function _gqeContinueAfter(created) {
+  const p = _gqeProject(); if (!p) return;
+  if (created.kind === 'ms') {
+    _gqeOpenTaskDraft(p, { msId: created.id });
+  } else {
+    const t = p.tasks.find(x => x.id === created.id);
+    _gqeOpenTaskDraft(p, { msId: t ? (t.milestoneId || null) : null, ownerId: created.parentId || created.id, parentId: created.parentId || null });
+  }
+  renderGantt();
+}
+function gqeAddTask() {
+  const p = _gqeProject(); if (!p) return;
+  const ms = p.milestones || [];
+  const hasUn = p.tasks.some(t => !t.milestoneId);
+  const msId = hasUn ? null : (ms.length ? ms[ms.length - 1].id : null);
+  const roots = _gqeGroupRows(p, msId).filter(r => r.depth === 0);
+  _gqeOpenTaskDraft(p, { msId, ownerId: roots.length ? roots[roots.length - 1].t.id : null });
+  renderGantt();
+}
+function gqeAddMs() {
+  const p = _gqeProject(); if (!p) return;
+  const ms = p.milestones || [];
+  _gqeOpenMsDraft(p, ms.length ? ms[ms.length - 1].id : null);
+  renderGantt();
+}
+
+// ── キー操作 ──
+function _gqeKeydown(e) {
+  const inp = e.target;
+  if (!inp || !inp.classList || !inp.classList.contains('gqe-in')) return;
+  if (e.isComposing || e.keyCode === 229) return;   // 日本語入力の変換中は触らない
+  const gk = inp.dataset.gk, id = inp.dataset.id, col = inp.dataset.col;
+  const key = e.key;
+  if ((e.ctrlKey || e.metaKey) && (key === 's' || key === 'S')) {   // Ctrl+S: 入力中の内容を確定してから通常の保存へ
+    if (gk === 'd') { if (_gqe.draft) _gqe.draft.text = inp.value; _gqeCommitDraft(); _gqeScheduleRender(); }
+    else _gqeCommitCell(inp);
+    return;
+  }
+  if (key === 'Escape') { e.preventDefault(); _gqeEsc(inp); return; }
+  if (key === 'Enter') {
+    e.preventDefault();
+    if (e.ctrlKey || e.metaKey) _gqeCtrlEnter(inp); else _gqeEnter(inp);
+    return;
+  }
+  if (key === 'Tab') {
+    e.preventDefault();
+    if (col === 'name' && (gk === 't' || gk === 'd')) _gqeIndent(inp, !e.shiftKey);
+    else _gqeNavCol(inp, e.shiftKey ? -1 : 1, true);
+    return;
+  }
+  if (key === 'Delete' && e.altKey) {
+    e.preventDefault();
+    if (gk === 't' || gk === 'm') gqeDeleteRow(gk, id);
+    return;
+  }
+  if (key === 'ArrowUp' || key === 'ArrowDown') {
+    e.preventDefault();
+    const dir = key === 'ArrowUp' ? -1 : 1;
+    if (e.altKey) _gqeReorder(inp, dir); else _gqeNav(inp, dir, col);
+    return;
+  }
+  if (key === 'ArrowLeft' || key === 'ArrowRight') {
+    // 入力の端（または全選択）にいるときだけセルを移る。途中ならカーソルを動かす
+    const s = inp.selectionStart, en = inp.selectionEnd, len = inp.value.length;
+    const all = s === 0 && en === len;
+    if (key === 'ArrowRight' && (all || (s === len && en === len))) { e.preventDefault(); _gqeNavCol(inp, 1, false); }
+    else if (key === 'ArrowLeft' && (all || (s === 0 && en === 0))) { e.preventDefault(); _gqeNavCol(inp, -1, false); }
+  }
+}
+function _gqeEsc(inp) {
+  if (inp.dataset.gk === 'd') {   // ドラフトは破棄
+    _gqe.draft = null; _gqe.pendingFocus = null;
+    renderGantt();
+    return;
+  }
+  if (inp.value !== inp.dataset.orig) { inp.value = inp.dataset.orig; try { inp.select(); } catch (e) {} return; }   // 入力を取り消す
+  inp.blur();
+}
+function _gqeEnter(inp) {
+  const p = _gqeProject(); if (!p) return;
+  const gk = inp.dataset.gk, col = inp.dataset.col;
+  if (gk === 'd') {
+    if (_gqe.draft) _gqe.draft.text = inp.value;
+    const created = _gqeCommitDraft();
+    if (!created) { _gqe.pendingFocus = null; renderGantt(); return; }   // 空のEnterは入力を終える
+    _gqeContinueAfter(created);
+    return;
+  }
+  _gqeCommitCell(inp);
+  if (col !== 'name') { _gqeNav(inp, 1, col); return; }   // 日付・担当は、Excelのように下のセルへ
+  if (gk === 'm') {
+    _gqeOpenTaskDraft(p, { msId: inp.dataset.id });   // マイルストーンの先頭にタスク
+  } else {
+    const t = p.tasks.find(x => x.id === inp.dataset.id); if (!t) return;
+    const parentId = tpInfo(p).parentOf.get(t.id) || null;
+    _gqeOpenTaskDraft(p, { msId: t.milestoneId || null, ownerId: parentId || t.id, parentId });
+  }
+  renderGantt();
+}
+function _gqeCtrlEnter(inp) {
+  const p = _gqeProject(); if (!p) return;
+  const gk = inp.dataset.gk;
+  let afterId = null;
+  if (gk === 'm') { afterId = inp.dataset.id; _gqeCommitCell(inp); }
+  else if (gk === 't') { const t = p.tasks.find(x => x.id === inp.dataset.id); afterId = t ? (t.milestoneId || null) : null; _gqeCommitCell(inp); }
+  else if (gk === 'd') {
+    const d = _gqe.draft;
+    if (d) { d.text = inp.value; afterId = d.kind === 'ms' ? (d.afterMsId || null) : (d.msId || null); }
+    const created = _gqeCommitDraft();
+    if (created && created.kind === 'ms') afterId = created.id;
+  }
+  _gqeOpenMsDraft(p, afterId);
+  renderGantt();
+}
+function _gqeNav(inp, dir, col) {
+  const rows = _gqeRowEls();
+  const row = inp.closest('.gqe-row');
+  const target = rows[rows.indexOf(row) + dir];
+  if (inp.dataset.gk === 'd') {
+    if (_gqe.draft) _gqe.draft.text = inp.value;
+    if ((inp.value || '').trim()) { _gqeEnter(inp); return; }
+    _gqe.draft = null;
+    _gqe.pendingFocus = target ? { key: target.dataset.rk, col, select: true } : null;
+    renderGantt();
+    return;
+  }
+  _gqeCommitCell(inp);
+  if (!target) return;
+  _gqeFocus(_gqeInputOf(target, col), true);
+}
+function _gqeNavCol(inp, dir, wrap) {
+  const row = inp.closest('.gqe-row'); if (!row) return;
+  _gqeCommitCell(inp);
+  const list = [...row.querySelectorAll('.gqe-in')];
+  let t = list[list.indexOf(inp) + dir];
+  if (!t && wrap) {
+    const rows = _gqeRowEls();
+    const nr = rows[rows.indexOf(row) + dir];
+    if (nr) { const l2 = nr.querySelectorAll('.gqe-in'); t = dir > 0 ? l2[0] : l2[l2.length - 1]; }
+  }
+  if (t) _gqeFocus(t, true);
+}
+
+// ── 子にする／戻す（Tab / Shift+Tab） ──
+function _gqeMoveAfterFamily(p, t, rootId) {
+  const info = tpInfo(p);
+  const ids = _gqeFamilyIds(info, rootId); ids.delete(t.id);
+  const from = p.tasks.indexOf(t);
+  p.tasks.splice(from, 1);
+  let last = -1; p.tasks.forEach((x, i) => { if (ids.has(x.id)) last = i; });
+  p.tasks.splice(last >= 0 ? last + 1 : from, 0, t);
+}
+function _gqeIndent(inp, indent) {
+  const p = _gqeProject(); if (!p) return;
+  if (inp.dataset.gk === 'd') {
+    const d = _gqe.draft; if (!d || d.kind !== 'task') return;
+    d.text = inp.value;
+    if (indent) {
+      if (d.parentId) return;
+      if (!d.ownerId) { toast('直前にタスクがないため、子にできません', 'error'); return; }
+      d.parentId = d.ownerId;
+    } else {
+      if (!d.parentId) return;
+      d.parentId = null;   // 位置は親の家族の直後のまま
+    }
+    d.k = ++_gqe.dk;
+    renderGantt();
+    return;
+  }
+  const t = p.tasks.find(x => x.id === inp.dataset.id); if (!t) return;
+  _gqeCommitCell(inp);
+  const info = tpInfo(p);
+  if (indent) {
+    if (info.parentOf.has(t.id)) return;   // すでに子
+    if (info.childrenOf.has(t.id)) { toast('子タスクを持つタスクは、他のタスクの子にできません（親子は1段までです）', 'error'); return; }
+    const rows = _gqeGroupRows(p, t.milestoneId || null);
+    const i = rows.findIndex(r => r.t.id === t.id);
+    let cand = null;
+    for (let k = i - 1; k >= 0; k--) { if (rows[k].depth === 0) { cand = rows[k].t; break; } }
+    if (!cand) { toast('直前に、親になれるタスクがありません', 'error'); return; }
+    const err = tpCheckParent(p, t.id, cand.id);
+    if (err) { toast(err, 'error'); return; }
+    t.parentId = cand.id;
+    _tpLog(t, '🔗', `親タスクを <b>${esc(_tpRef(p, cand))} ${esc(cand.title)}</b> に設定`);
+    _tpLog(cand, '🔗', `子タスクに <b>${esc(_tpRef(p, t))} ${esc(t.title)}</b> を追加`);
+    _tpCollapsed.delete(cand.id);
+  } else {
+    if (!info.parentOf.has(t.id)) return;
+    const par = info.byId.get(info.parentOf.get(t.id));
+    delete t.parentId;
+    _tpLog(t, '🔗', par ? `親タスク <b>${esc(_tpRef(p, par))} ${esc(par.title)}</b> を解除` : '親タスクを解除');
+    if (par) { _tpLog(par, '🔗', `子タスク <b>${esc(_tpRef(p, t))} ${esc(t.title)}</b> を外した`); _gqeMoveAfterFamily(p, t, par.id); }
+  }
+  autoSave(p.id);
+  renderSidebar();
+  renderGantt();
+}
+
+// ── 並べ替え（Alt+↑↓） ──
+function _gqeReorder(inp, dir) {
+  const p = _gqeProject(); if (!p) return;
+  const gk = inp.dataset.gk, id = inp.dataset.id;
+  if (gk === 'd') return;
+  _gqeCommitCell(inp);
+  if (gk === 'm') {
+    const i = p.milestones.findIndex(m => m.id === id), j = i + dir;
+    if (i < 0 || j < 0 || j >= p.milestones.length) return;
+    const [m] = p.milestones.splice(i, 1); p.milestones.splice(j, 0, m);
+    autoSave(p.id); renderGantt();
+    return;
+  }
+  const t = p.tasks.find(x => x.id === id); if (!t) return;
+  const info = tpInfo(p);
+  if (info.parentOf.has(t.id)) { toast('子タスクの並びは番号順です。順番を変えるときは、親子を戻してから移動してください', 'error'); return; }
+  const groups = [...(p.milestones || []).map(m => m.id), null];
+  const gi = groups.indexOf(t.milestoneId || null); if (gi < 0) return;
+  const rootsOf = gid => p.tasks.filter(x => (x.milestoneId || null) === gid && !info.parentOf.has(x.id));
+  const roots = rootsOf(groups[gi]);
+  const ri = roots.findIndex(x => x.id === t.id); if (ri < 0) return;
+  let mode = null;
+  if (dir < 0) mode = ri > 0 ? 'in' : (gi > 0 ? 'cross' : null);
+  else mode = ri < roots.length - 1 ? 'in' : (gi < groups.length - 1 ? 'cross' : null);
+  if (!mode) return;
+  const fam = p.tasks.filter(x => _gqeFamilyIds(info, t.id).has(x.id));
+  const famSet = new Set(fam.map(x => x.id));
+  const nbRoots = mode === 'cross' ? rootsOf(groups[gi + dir]) : null;
+  p.tasks = p.tasks.filter(x => !famSet.has(x.id));
+  const lastIdx = ids => { let l = -1; p.tasks.forEach((x, i) => { if (ids.has(x.id)) l = i; }); return l; };
+  const firstIdx = ids => p.tasks.findIndex(x => ids.has(x.id));
+  let idx;
+  if (mode === 'in') {
+    const tr = roots[ri + dir];
+    const ids = _gqeFamilyIds(info, tr.id);
+    idx = dir < 0 ? firstIdx(ids) : lastIdx(ids) + 1;
+  } else {
+    const gid = groups[gi + dir];
+    fam.forEach(x => { x.milestoneId = gid; });
+    if (gid) _ganttCollapsed.delete(gid);
+    if (dir < 0) idx = nbRoots.length ? lastIdx(_gqeFamilyIds(info, nbRoots[nbRoots.length - 1].id)) + 1 : p.tasks.length;
+    else idx = nbRoots.length ? firstIdx(_gqeFamilyIds(info, nbRoots[0].id)) : p.tasks.length;
+  }
+  if (idx < 0) idx = p.tasks.length;
+  p.tasks.splice(idx, 0, ...fam);
+  autoSave(p.id);
+  renderGantt();
+}
+
+// ── 削除 ──
+function gqeDeleteRow(gk, id) {
+  const p = _gqeProject(); if (!p) return;
+  const rows = _gqeRowEls();
+  const cur = rows.findIndex(r => r.dataset.rk === gk + ':' + id);
+  const nb = rows[cur + 1] || rows[cur - 1];
+  const nk = nb ? nb.dataset.rk : null;
+  if (gk === 't') {
+    const t = p.tasks.find(x => x.id === id); if (!t) return;
+    const nKids = p.tasks.filter(x => x.parentId === id).length;
+    if (!confirm(`タスク「${t.title}」を削除しますか？` + (nKids ? `\n子タスク ${nKids} 件は、親なしのタスクとして残ります。` : ''))) return;
+    tpDetachChildren(p, id);
+    p.tasks = p.tasks.filter(x => x.id !== id);
+    if (typeof _panelTaskId !== 'undefined' && _panelTaskId === id) { panelDirty = false; closeTaskPanel(); }
+    window.TaskFlow.emit('task-delete', { task: t, project: p });
+  } else {
+    const m = (p.milestones || []).find(x => x.id === id); if (!m) return;
+    if (!confirm(`マイルストーン「${m.name}」を削除しますか？\n（タスクの割り当ては解除されます）`)) return;
+    p.milestones = p.milestones.filter(x => x.id !== id);
+    p.tasks.forEach(t => { if (t.milestoneId === id) t.milestoneId = null; });
+    window.TaskFlow.emit('milestone-delete', { milestone: m, project: p });
+  }
+  autoSave(p.id, true);   // 削除は即時に書き込む（既存の削除と同じ）
+  renderSidebar();
+  _gqe.pendingFocus = nk ? { key: nk, col: 'name', select: true } : null;
+  renderGantt();
+}
+
+// ── 画面が狭いとき（PC）：フィルター行・表示範囲行の開閉（v1.5.5。スマホ版の仕組みと同じ考え方） ──
+function _narrowToggle(cls, btnId, force) {
+  const html = document.documentElement;
+  const open = (typeof force === 'boolean') ? force : !html.classList.contains(cls);
+  html.classList.toggle(cls, open);
+  const b = document.getElementById(btnId);
+  if (b) { b.classList.toggle('open', open); b.setAttribute('aria-expanded', String(open)); }
+}
+function toggleNarrowFilters(force) { _narrowToggle('n-filters-open', 'n-filter-toggle', force); }
+function toggleNarrowGantt(force) { _narrowToggle('n-gantt-open', 'n-gantt-toggle', force); }
+(function () {   // 幅が切り替わるたびに閉じた状態へ戻す（開閉は記憶しない）
+  if (!window.matchMedia) return;
+  const mq = window.matchMedia('(max-width:1100px)');
+  const reset = () => { toggleNarrowFilters(false); toggleNarrowGantt(false); };
+  if (mq.addEventListener) mq.addEventListener('change', reset); else if (mq.addListener) mq.addListener(reset);
+})();
+
+function _renderGanttCore() {
   const p = getProject(state.currentProjectId); if(!p) return;
   const ms = p.milestones||[];
   const _tpi = tpInfo(p);   // v1.5.0: 親子マップ
@@ -10367,6 +11050,24 @@ function renderGantt() {
 
   let rowIndex = 0;
 
+  // v1.5.5: 簡易編集モード（ドラフト行＝入力待ちの新しい行）
+  const _gqeOn = _gqe.on;
+  if (_gqe.draft && (!_gqeOn || _gqe.draft.pid !== p.id)) _gqe.draft = null;
+  const _dr = _gqe.draft;
+  let _drEmitted = false;
+  const _emitDraft = (leftParent, rightParent) => {
+    _drEmitted = true;
+    const dl = document.createElement('div');
+    dl.className = 'gantt-row ' + (_dr.kind === 'ms' ? 'milestone-row' : 'task-row') + ' gqe-draft-row';
+    dl.style.height = GANTT_ROW_H + 'px';
+    dl.innerHTML = _gqeDraftLeftHtml(_dr);
+    leftParent.appendChild(dl);
+    const dr = document.createElement('div');
+    dr.style.cssText = `height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.3)`;
+    rightParent.appendChild(dr);
+    rowIndex++;
+  };
+
   // Rows: milestone + tasks
   ms.forEach((m,mi) => {
     const mTasks = filteredTasks.filter(t=>t.milestoneId===m.id);
@@ -10377,7 +11078,7 @@ function renderGantt() {
     const leftEl = document.createElement('div');
     leftEl.className='gantt-row milestone-row';
     leftEl.style.height=GANTT_ROW_H+'px';
-    leftEl.innerHTML=`<div class="gantt-left-cell ms">
+    leftEl.innerHTML=_gqeOn ? _gqeMsLeftHtml(m, aggTasks(p, mTasks).length) : `<div class="gantt-left-cell ms">
       <span class="gantt-expand-btn" id="gexp-${m.id}" onclick="toggleGanttMs('${jsq(m.id)}')">▼</span>
       <div style="width:10px;height:10px;border-radius:50%;background:${m.color||'#4f8eff'};flex-shrink:0"></div>
       <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(m.name)}">${esc(m.name)}</span>
@@ -10435,7 +11136,9 @@ function renderGantt() {
 
       const isCollapsed = _ganttCollapsed.has(m.id);
       if (!isCollapsed) {
-        _tpOrderRows(_tpi, mTasks.filter(_ganttTaskRowFilter)).forEach(ro => {
+        if (_dr && _dr.kind === 'task' && _dr.msId === m.id && !_dr.ownerId) _emitDraft(taskLeftContainer, taskContainer);
+        const _gqeVis = _tpOrderRows(_tpi, mTasks.filter(_ganttTaskRowFilter)).filter(ro => !ro.anc.some(a => _tpCollapsed.has(a)));
+        _gqeVis.forEach((ro, _vi) => {
         const t = ro.t;
         if (ro.anc.some(a => _tpCollapsed.has(a))) return;   // v1.5.0: 閉じた親の子は出さない
         // Left
@@ -10443,12 +11146,12 @@ function renderGantt() {
         const tLeft = document.createElement('div');
         tLeft.className='gantt-row task-row';
         tLeft.style.height=GANTT_ROW_H+'px';
-        tLeft.innerHTML=`<div class="gantt-left-cell task" style="padding-left:${32 + Math.min(ro.depth, 3) * 16}px${ro.ctx ? ';opacity:.5' : ''}">
+        tLeft.innerHTML=_gqeOn ? _gqeTaskLeftHtml(t, ro, s, _tpi) : `<div class="gantt-left-cell task" style="padding-left:${32 + Math.min(ro.depth, 3) * 16}px${ro.ctx ? ';opacity:.5' : ''}">
           ${_tpGanttLead(ro)}<span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span>
           <span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(_ganttTaskTooltip(t))}">#${t.number||'?'} ${esc(t.title)}</span>${_tpGanttChip(ro, _tpi)}
           ${_ganttTaskBadgeHtml(t, _badgeMode)}
         </div>`;
-        tLeft.onclick = () => openTaskPanel(t.id);
+        if (!_gqeOn) tLeft.onclick = () => openTaskPanel(t.id);
         taskLeftContainer.appendChild(tLeft);
 
         // Right
@@ -10505,6 +11208,7 @@ function renderGantt() {
         }
         taskContainer.appendChild(tRight);
         rowIndex++;
+        if (_dr && _dr.kind === 'task' && _dr.msId === m.id && _dr.ownerId && _gqeBlockEnd(_gqeVis, _vi, _dr.ownerId)) _emitDraft(taskLeftContainer, taskContainer);
       }); // mTasks.forEach
       } // if (!isCollapsed)
 
@@ -10520,11 +11224,12 @@ function renderGantt() {
         if (btn) btn.textContent = '▶';
       }
     }
+    if (_dr && _dr.kind === 'ms' && _dr.afterMsId === m.id) _emitDraft(leftRows, rightRows);
   });
 
   // Unassigned milestone tasks
   const unassigned = filteredTasks.filter(t=>!t.milestoneId);
-  if (unassigned.length) {
+  if (unassigned.length || (_dr && _dr.kind === 'task' && !_dr.msId)) {
     const hLeft = document.createElement('div');
     hLeft.className='gantt-row milestone-row';
     hLeft.style.height=GANTT_ROW_H+'px';
@@ -10534,17 +11239,19 @@ function renderGantt() {
     hRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.4);background:var(--surface2)`;
     rightRows.appendChild(hRight);
     rowIndex++;
+    if (_dr && _dr.kind === 'task' && !_dr.msId && !_dr.ownerId) _emitDraft(leftRows, rightRows);
 
     if (showTasks) {
-      _tpOrderRows(_tpi, unassigned.filter(_ganttTaskRowFilter)).forEach(ro => {
+      const _gqeVisU = _tpOrderRows(_tpi, unassigned.filter(_ganttTaskRowFilter)).filter(ro => !ro.anc.some(a => _tpCollapsed.has(a)));
+      _gqeVisU.forEach((ro, _vi) => {
         const t = ro.t;
         if (ro.anc.some(a => _tpCollapsed.has(a))) return;   // v1.5.0: 閉じた親の子は出さない
         const s=STATUSES.find(x=>x.id===t.status)||STATUSES[0];
         const tLeft=document.createElement('div');
         tLeft.className='gantt-row task-row';
         tLeft.style.height=GANTT_ROW_H+'px';
-        tLeft.innerHTML=`<div class="gantt-left-cell task" style="padding-left:${32 + Math.min(ro.depth, 3) * 16}px${ro.ctx ? ';opacity:.5' : ''}">${_tpGanttLead(ro)}<span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(_ganttTaskTooltip(t))}">#${t.number||'?'} ${esc(t.title)}</span>${_tpGanttChip(ro, _tpi)}${_ganttTaskBadgeHtml(t, _badgeMode)}</div>`;
-        tLeft.onclick=()=>openTaskPanel(t.id);
+        tLeft.innerHTML=_gqeOn ? _gqeTaskLeftHtml(t, ro, s, _tpi) : `<div class="gantt-left-cell task" style="padding-left:${32 + Math.min(ro.depth, 3) * 16}px${ro.ctx ? ';opacity:.5' : ''}">${_tpGanttLead(ro)}<span style="width:6px;height:6px;border-radius:50%;background:${s.color};flex-shrink:0"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1" title="${esc(_ganttTaskTooltip(t))}">#${t.number||'?'} ${esc(t.title)}</span>${_tpGanttChip(ro, _tpi)}${_ganttTaskBadgeHtml(t, _badgeMode)}</div>`;
+        if (!_gqeOn) tLeft.onclick=()=>openTaskPanel(t.id);
         leftRows.appendChild(tLeft);
         const tRight=document.createElement('div');
         tRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.3);cursor:pointer`;
@@ -10589,9 +11296,12 @@ function renderGantt() {
         }
         rightRows.appendChild(tRight);
         rowIndex++;
+        if (_dr && _dr.kind === 'task' && !_dr.msId && _dr.ownerId && _gqeBlockEnd(_gqeVisU, _vi, _dr.ownerId)) _emitDraft(leftRows, rightRows);
       });
     }
   }
+  if (_dr && _dr.kind === 'ms' && !_dr.afterMsId) _emitDraft(leftRows, rightRows);
+  if (_dr && !_drEmitted) { _gqe.draft = null; _gqe.pendingFocus = null; }   // 表示できなくなったドラフトは破棄
 
   // Draw イナズマ線
   const drawPoints = showInazuma === 'milestone' ? inazumaPoints

@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.33',
+      version:     '1.3.34',
     });
   }
 
@@ -25,6 +25,34 @@
 
   // ── 翻訳辞書（完全一致） ──────────────────────────────────
   const DICT = {
+    // ── ガントの簡易編集モード（v1.5.5） ─────────────────────
+    'フィルター':                         'Filters',
+    '表示範囲':                           'View range',
+    'フィルターを開閉':                   'Show / hide filters',
+    '表示範囲の設定を開閉':               'Show / hide view range options',
+    '✏️ 簡易編集':                        '✏️ Quick edit',
+    'Excelのように、タスクやマイルストーンを素早く追加・編集します': 'Quickly add and edit tasks and milestones, spreadsheet-style',
+    '＋ マイルストーン':                  '+ Milestone',
+    '＋ タスク':                          '+ Task',
+    '行を追加':                           'Add row',
+    '子にする':                           'Make child',
+    '子を戻す':                           'Un-child',
+    'マイルストーンを追加':               'Add milestone',
+    '名前の先頭でマイルストーン':         'at start of name = milestone',
+    '並べ替え':                           'Reorder',
+    '行を削除':                           'Delete row',
+    '入力を取り消す':                     'Cancel input',
+    '開始':                               'Start',
+    '終了':                               'End',
+    '担当':                               'Assignee',
+    'この行を削除':                       'Delete this row',
+    '詳細を開く':                         'Open details',
+    'タスク名を入力（#でマイルストーン）': 'Task name (# for milestone)',
+    'マイルストーン名を入力':             'Milestone name',
+    '日付を読み取れません（例: 12/15、1215、2026-12-15）': 'Cannot read the date (e.g. 12/15, 1215, 2026-12-15)',
+    '直前にタスクがないため、子にできません': 'No task above to make this a child of',
+    '直前に、親になれるタスクがありません': 'No task above can be the parent',
+    '子タスクの並びは番号順です。順番を変えるときは、親子を戻してから移動してください': 'Child tasks are ordered by number. To reorder, un-child the task first, then move it',
     // ── カンバン「親でまとめる」（v1.5.4） ───────────────────
     '🗂 親でまとめる':                    '🗂 Group by parent',
     '親タスクごとの横レーンにまとめて表示します': 'Show tasks in one lane per parent task',
@@ -961,6 +989,9 @@
     s = s.replace(/^（ファイルが見つかりません: (.+)）$/, '(File not found: $1)');
     s = s.replace(/^フォルダ「(.+)」が必要です$/, 'Folder "$1" is required');
     s = s.replace(/^「(.+)」フォルダを開いてください$/, 'Please open the "$1" folder');
+    s = s.replace(/^タスク「(.+)」を削除しますか？\n子タスク (\d+) 件は、親なしのタスクとして残ります。$/, 'Delete task "$1"?\n$2 child task(s) will remain as tasks without a parent.');
+    s = s.replace(/^タスク「(.+)」を削除しますか？$/, 'Delete task "$1"?');
+    s = s.replace(/^マイルストーン「(.+)」を削除しますか？\n（タスクの割り当ては解除されます）$/, 'Delete milestone "$1"?\n(Task assignments will be removed)');
     s = s.replace(/^「(.+)」を削除しますか？$/, 'Delete "$1"?');
     s = s.replace(/^「(.+)」を削除しますか？\n\nこのスマホのデータから消え、元に戻せません。\nPCへ渡し済みの場合も、PC側には残ります。$/, 'Delete "$1"?\n\nIt will be removed from this phone and cannot be undone.\nIf you have already passed it to the PC, it stays on the PC.');
     s = s.replace(/^削除に失敗しました: (.+)$/, 'Failed to delete: $1');
