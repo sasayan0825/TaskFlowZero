@@ -1755,3 +1755,8 @@ taskflowzero.html の <meta http-equiv="Content-Security-Policy"> により、
   TaskFlowZero Plugin Developer Guide
   ご不明な点は taskflowzero.html の実装コードもあわせてご参照ください
 ================================================================================
+
+## v1.6.0 の追加項目
+
+- プロジェクト直下の `schemaVersion`（数値、現在は2）。アプリが保存時に設定する。
+- コメントの `deletedAt` / `deletedBy`（任意）。`deletedAt` があるコメントは削除中のため、表示・集計から除外する。

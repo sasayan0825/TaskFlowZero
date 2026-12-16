@@ -446,6 +446,10 @@ html.light .list-table tbody tr:hover td{background:#dce6f5}
 .my-tasks-group-row td{padding:9px 8px 6px;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
 .my-tasks-group-row.overdue td{color:var(--red)}
 .my-tasks-group-row.today td{color:var(--orange)}
+html.light .my-tasks-group-row td{background:#dbeafe;color:#1e40af}
+html.light .my-tasks-group-row:hover td{background:#bfdbfe}
+html.light .my-tasks-group-row.overdue td{color:var(--red)}
+html.light .my-tasks-group-row.today td{color:var(--orange)}
 .col-sum{font-size:11px;color:var(--muted);padding:0 4px 6px;min-height:14px;font-family:'JetBrains Mono',monospace}
 .wiki-toolbar-meta{margin-left:10px;font-size:11px;font-weight:400;color:var(--muted)}
 .list-col-btn{margin-left:auto;align-self:center;margin-right:12px;background:none;border:1px solid var(--border);color:var(--muted);border-radius:var(--radius);font-size:12px;padding:3px 10px;cursor:pointer;font-family:inherit;white-space:nowrap}
@@ -834,6 +838,10 @@ html.light .gantt-col-stripe.holiday{background:rgba(239,68,68,.12)}
 #comment-list::before{content:'';position:absolute;left:13px;top:0;bottom:0;width:1px;background:var(--border);z-index:0}
 .activity-dot{width:20px;height:20px;border-radius:50%;background:var(--surface3);border:2px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;z-index:1}
 .activity-body{flex:1;min-width:0;padding-top:1px}
+/* コメント右上のアイコンはマウスを乗せたときだけ表示（いいね有り・自分のブックマークは常に表示。タッチ端末は常に表示） */
+@media (hover:hover){
+  #comment-list .activity-item[id^="comment-anchor-"]:not(:hover):not(:focus-within) .activity-body>div:first-child>button:not(.has-likes):not(.bookmarked){opacity:0}
+}
 .activity-text{font-size:11px;color:rgba(107,127,168,.85);line-height:1.5}
 .activity-text b{color:rgba(160,175,200,.9);font-weight:600}
 .activity-date{font-size:10px;color:rgba(107,127,168,.55);font-family:'JetBrains Mono',monospace;margin-top:1px}
@@ -945,6 +953,25 @@ html.light .hljs-tag{color:var(--text)}
 #wiki-preview pre,#wiki-preview pre code{overflow-wrap:normal;word-break:normal}
 #md-img-lightbox{display:none;position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.85);cursor:zoom-out;align-items:center;justify-content:center;overflow:hidden}
 #md-img-lightbox.open{display:flex}
+button.lb-nav{display:none;position:absolute;top:50%;transform:translateY(-50%);z-index:1;width:44px;height:64px;border:none;border-radius:8px;background:rgba(0,0,0,.55);color:#fff;font-size:30px;cursor:pointer}
+button.lb-nav:disabled{opacity:.25;cursor:default}
+#lb-prev{left:16px}#lb-next{right:16px}
+#lb-count{display:none;position:absolute;bottom:16px;left:50%;transform:translateX(-50%);padding:2px 10px;border-radius:10px;background:rgba(0,0,0,.6);color:#fff;font-size:12px}
+/* v1.6.0: タスク詳細の印刷 */
+#tfz-print{display:none}
+@media print{
+  html,body{height:auto!important;overflow:visible!important;position:static!important;background:#fff!important}
+  body.tfz-printing>*:not(#tfz-print){display:none!important}
+  #tfz-print{display:block;--text:#000;--muted:#555;--border:#bbb;--surface:#fff;--surface2:#fff;--surface3:#f2f2f2;--accent:#0645ad;--bg:#fff;color:#000;font-size:12px;line-height:1.6}
+  #tfz-print h1{font-size:18px;margin:0 0 8px}
+  #tfz-print h2{font-size:14px;border-bottom:1px solid #999;margin:16px 0 8px;break-after:avoid}
+  #tfz-print table{border-collapse:collapse;max-width:100%}
+  #tfz-print th,#tfz-print td{border:1px solid #bbb;padding:2px 8px;text-align:left;color:#000}
+  #tfz-print img{max-width:100%;max-height:220mm;break-inside:avoid}
+  #tfz-print pre{white-space:pre-wrap;word-break:break-word;background:#f2f2f2;color:#000;padding:6px}
+  #tfz-print pre code{color:#000}
+  #tfz-print .md-preview{display:block;max-height:none;overflow:visible;border:none;padding:0;background:#fff;color:#000}
+}
 #md-img-lightbox img{max-width:90vw;max-height:90vh;object-fit:contain;border-radius:var(--radius);box-shadow:0 8px 40px rgba(0,0,0,.6);cursor:zoom-out;transform-origin:center center;transition:transform .04s linear;will-change:transform;-webkit-user-drag:none;user-select:none}
 .comment-list{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .comment-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
@@ -2214,6 +2241,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
     <button class="panel-like-btn" id="panel-like-btn" onclick="toggleTaskLike()" title="いいね"></button>
     <button class="panel-bookmark-btn" id="panel-bookmark-btn" onclick="toggleTaskBookmark()" title="ブックマーク"></button>
     <button class="panel-url-copy" id="panel-url-copy-btn" onclick="copyTaskUrl()" title="このタスクのURLをコピー">🔗 URLコピー</button>
+    <button class="panel-url-copy" id="panel-print-btn" onclick="printTaskPanel()" title="このタスクの全体を印刷（PDF保存）">🖨 印刷</button>
     <button class="panel-url-copy" id="panel-ref-create-btn" onclick="createReferenceTask()" title="このタスクの内容を引き継いで新規タスクを作成">📄 参照作成</button>
     <span class="panel-due-wrap" id="panel-due-wrap">
       <span class="panel-due-badge" id="panel-due-badge"></span>
@@ -4110,6 +4138,7 @@ async function _handleConflictFiles(conflictEntries) {
 
       const canonical = state.data.projects[canonicalIdx];
       _migrateProjectFields([conflictProject]);
+      if (_isNewerSchema(conflictProject) || _isNewerSchema(canonical)) continue;   // v1.6.0
 
       // 競合コピーには共通の祖先(base)がないため、更新日時で新旧を判定して突き合わせる。
       //  ・コピーの方が古い: base=コピー, mine=正規(+コピーにだけある項目), disk=コピー → 正規側の内容を優先し、コピーにだけある項目は残す
@@ -4286,10 +4315,41 @@ function _projectFileName(pid) {
 }
 
 // snapshot を渡すと、その内容をそのまま書き込む（書込み中の画面操作が混ざらないようにするため）
+// v1.6.0: データ形式の版。データ構造かマージのルールが変わるときだけ上げる（アプリの版とは別）
+const DATA_SCHEMA_VERSION = 2;
+function _schemaOf(p) { return (p && Number(p.schemaVersion)) || 1; }
+function _isNewerSchema(p) { return _schemaOf(p) > DATA_SCHEMA_VERSION; }
+function _warnReadonly() {
+  toast('⚠️ このプロジェクトは新しい版で保存されています。閲覧のみのため変更は保存されません。TaskFlowZeroを更新してください', 'error', 8000);
+}
+// 書込み前の確認。false = ディスク側が新しい形式なので書かない。古い形式なら backup/ へ一度だけ退避する（失敗時は例外＝保存しない）
+async function _guardDiskBeforeWrite(name) {
+  let text, old;
+  try {
+    text = await (await (await state.rootDirHandle.getFileHandle(name)).getFile()).text();
+    old = JSON.parse(text);
+  } catch(e) { return true; }
+  if (_isNewerSchema(old)) return false;
+  if (_schemaOf(old) < DATA_SCHEMA_VERSION && !window.IS_MOBILE_MODE) {
+    const dir = await state.rootDirHandle.getDirectoryHandle('backup', { create: true });
+    const bak = name.replace(/\.json$/, '') + '.schema' + _schemaOf(old) + '.json';
+    let exists = false;
+    try { exists = (await (await dir.getFileHandle(bak)).getFile()).size > 0; } catch(e) {}
+    if (!exists) {
+      const w = await (await dir.getFileHandle(bak, { create: true })).createWritable();
+      await w.write(text);
+      await w.close();
+    }
+  }
+  return true;
+}
+
 async function writeProjectFile(pid, snapshot) {
   if (!state.rootDirHandle) return;
   const project = snapshot || state.data.projects.find(p => p.id === pid);
   if (!project) return;
+  if (_isNewerSchema(project) || !(await _guardDiskBeforeWrite(_projectFileName(pid)))) { _warnReadonly(); return; }
+  project.schemaVersion = DATA_SCHEMA_VERSION;
   const fh = await state.rootDirHandle.getFileHandle(_projectFileName(pid), { create: true });
   const w  = await fh.createWritable();
   const text = JSON.stringify(project, null, 2);
@@ -4385,6 +4445,7 @@ let _saveRetryCount = 0;
 
 // pid を渡すと dirty マーク + スケジュール。省略時はスケジュールのみ。
 function autoSave(pid, immediate=false) {
+  if (pid && _isNewerSchema(state.data.projects.find(p => p.id === pid))) { _warnReadonly(); return; }
   if (pid) _dirtyProjects.add(pid);
   clearTimeout(saveTimer);
   saveTimer = setTimeout(_autoSaveExec, immediate ? 0 : 1200);
@@ -4497,6 +4558,14 @@ async function _fetchAndMergeProjectInner(pid, mode) {
 
       const mine = state.data.projects.find(p => p.id === pid);
       if (!mine) { _dirtyProjects.delete(pid); return 'clean'; }
+      // v1.6.0: 新しい形式はマージも書込みもせず、ディスクの内容を表示する
+      if (rd.status === 'ok' && _isNewerSchema(rd.project)) {
+        state.data.projects[state.data.projects.indexOf(mine)] = rd.project;
+        _baseSnapshots[pid] = deepCopy(rd.project);
+        _dirtyProjects.delete(pid);
+        renderCurrentView(); renderSidebar(); _warnReadonly();
+        return 'clean';
+      }
       const base = _baseSnapshots[pid];
       const disk = rd.project;
       if (!base || rd.status === 'missing') {
@@ -4801,7 +4870,7 @@ function _tryTextMergeFields(res, b, m, d, target) {
   });
   return n;
 }
-const _PROJ_HANDLED = new Set(['id','number','deleted','tasks','milestones','events','wikiPages','weeklyNotes','nextTaskNum','wiki','_deletedTaskIds','_deletedMilestoneIds','_deletedWikiIds','name','description','startDate','endDate','members','color','archived','projectSettings']);
+const _PROJ_HANDLED = new Set(['schemaVersion','id','number','deleted','tasks','milestones','events','wikiPages','weeklyNotes','nextTaskNum','wiki','_deletedTaskIds','_deletedMilestoneIds','_deletedWikiIds','name','description','startDate','endDate','members','color','archived','projectSettings']);
 const _TASK_HANDLED = new Set(['id','comments','checklist','activity','likes','bookmarks','_deletedCommentIds','_deletedChecklistIds','nextCommentNo','estimatedHours','actualHours','creator','createdAtTime','title','status','assignee','startDate','dueDate','storyPoints','baseEstimatedHours','description','milestoneId','labels','priority','completedAt','completedAtTime','completedBy']);
 const _MS_HANDLED = new Set(['id','name','description','startDate','endDate','color']);
 const _WP_HANDLED = new Set(['id','title','content','order','updatedAt','updatedBy']);   // v1.4.5: updatedBy（最終更新者）を追加
@@ -4890,6 +4959,7 @@ function threeWayMerge(base, mine, disk) {
 
     // Both have it — merge project-level fields + tasks
     const mergedP = deepCopy(d); // start from disk
+    mergedP.schemaVersion = Math.max(_schemaOf(m), _schemaOf(d));
     // 固定リスト＋未登録フィールド（プラグイン等が持つ項目）も比較対象にする（旧実装は未登録項目の変更を破棄していた）
     const projFieldConflicts = mergeEntityFields(b, m, d, ['name','description','startDate','endDate','members','color','archived','projectSettings'].concat(_extraKeys([b, m, d], _PROJ_HANDLED)), pid, null);
     projFieldConflicts.autoFields.forEach(f => { _setField(mergedP, m, f); autoMerged++; });
@@ -5238,7 +5308,7 @@ function threeWayMerge(base, mine, disk) {
               if (memChanged && diskChanged && memStr !== diskStr) {
                 // 両者が別々に編集 → 競合として扱う（結果は相手側を仮採用）
                 const _mc = memComMap[id], _dc = diskComMap[id];
-                let _cf = ['text', 'effortLog'].filter(k => JSON.stringify(_mc[k]) !== JSON.stringify(_dc[k]));
+                let _cf = ['text', 'effortLog', 'deletedAt'].filter(k => JSON.stringify(_mc[k]) !== JSON.stringify(_dc[k]));
                 if (!_cf.length) _cf = ['text'];
                 conflicts.push({
                   kind: 'comment', id, taskId: tid, parentId: pid,
@@ -7051,7 +7121,7 @@ function _countMyMentions(myName) {
   let count = 0;
   (state.data.projects || []).forEach(p => {
     (p.tasks || []).filter(t => t.status !== 'done').forEach(t => {
-      (t.comments || []).forEach(c => {
+      liveComments(t).forEach(c => {
         if (c.text && c.text.includes(pattern) && !_isMentionRead(c, myName)) count++;
       });
     });
@@ -7096,7 +7166,7 @@ function markAllMentionsRead() {
     let pd = false;
     (p.tasks || []).forEach(t => {
       if (sf === 'open' && t.status === 'done') return;
-      (t.comments || []).forEach(c => {
+      liveComments(t).forEach(c => {
         if (c.text && c.text.includes(pattern) && !_isMentionRead(c, myName)) { _setMentionRead(c, myName, true); n++; pd = true; }
       });
     });
@@ -7227,7 +7297,7 @@ function renderMyTasks() {
         if (mentionStatFilter === 'open' && t.status === 'done') return;
         if (mentionProjFilter && p.id !== mentionProjFilter) return;
         // コメント番号は固定採番(c.no)を使用（削除後も他コメントの番号とズレないため）
-        const sortedComments = [...(t.comments||[])].sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+        const sortedComments = [...liveComments(t)].sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
         sortedComments.forEach((c, idx) => {
           if (c.text && c.text.includes(pattern)) {
             mentions.push({ project: p, task: t, comment: c, commentNo: c.no || (idx + 1) });
@@ -7355,7 +7425,7 @@ function renderMyTasks() {
       const clDone = cl.filter(x => x.checked).length;
       const clTxt = cl.length ? `${clDone}/${cl.length}` : '—';
       const clSty = (cl.length && clDone === cl.length) ? 'color:var(--green)' : 'color:var(--muted)';
-      const cmtN = (t.comments || []).length;
+      const cmtN = liveComments(t).length;
       return `<tr class="my-tasks-row" style="border-bottom:1px solid var(--border)" onclick="openTaskPanelFromMyTasks('${jsq(p.id)}','${jsq(t.id)}')">
             <td style="padding:7px 8px;font-family:'JetBrains Mono',monospace;color:var(--muted)">#${t.number||'?'}</td>
             <td class="mt-title" style="padding:7px 8px;font-weight:500">${esc(t.title)}</td>
@@ -7521,6 +7591,7 @@ function _buildActivityEvents(myName) {
       }
       // コメント投稿・工数記録
       (t.comments || []).forEach((c, ci) => {
+        if (c.deletedAt) return;
         if (!c.author || c.author !== myName || !c.createdAt) return;
         // タスク詳細のコメントアンカー(comment-anchor-N)と同じ採番ルール（renderTimeline参照）
         const commentNo = c.no || (ci + 1);
@@ -8018,7 +8089,7 @@ function _buildLikeData(myName) {
           bookmarked.push({ project: p, task: t, comment: null, commentNo: null, at: b.at });
       });
       // コメントへのいいね・ブックマーク
-      const sorted = [...(t.comments || [])].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      const sorted = [...liveComments(t)].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
       sorted.forEach((c, idx) => {
         const commentNo = c.no || (idx + 1); // 固定採番(c.no)を使用（削除後も番号がズレないため）
         (c.likes || []).forEach(l => {
@@ -8218,8 +8289,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.5.5';
-const APP_VERSION_DATE = '2026-12-12';
+const APP_VERSION      = '1.6.0';
+const APP_VERSION_DATE = '2026-12-16';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -8274,6 +8345,23 @@ const _PLUGIN_SETTINGS_DEFAULT = () => ({
   plugins: { value: [], _updatedAt: new Date().toISOString() }
 });
 
+// v1.6.0: このフォルダで使われた最新のアプリ版を settings.json に記録し、古い版で開いたら通知する
+function _cmpVer(a, b) {
+  const x = String(a).split('.').map(Number), y = String(b).split('.').map(Number);
+  for (let i = 0; i < 3; i++) { if ((x[i]||0) !== (y[i]||0)) return (x[i]||0) - (y[i]||0); }
+  return 0;
+}
+async function _checkAppVersionMix() {
+  if (window.IS_MOBILE_MODE || !state.settings) return;
+  const latest = state.settings.latestAppVersion?.value;
+  if (latest && _cmpVer(latest, APP_VERSION) > 0) {
+    toast(`⚠️ このフォルダは v${latest} でも使われています（今は v${APP_VERSION}）。HTMLを更新してください`, 'warn', 8000);
+  } else if (latest !== APP_VERSION) {
+    state.settings.latestAppVersion = { value: APP_VERSION, _updatedAt: new Date().toISOString() };
+    await _writeSettings();
+  }
+}
+
 async function loadSettings() {
   if (!state.rootDirHandle) return;
   try {
@@ -8285,6 +8373,7 @@ async function loadSettings() {
     state.settings = _SETTINGS_DEFAULT();
     await _writeSettings();
   }
+  try { await _checkAppVersionMix(); } catch(e) { console.warn('_checkAppVersionMix', e); }
   // アカウント登録情報（accounts）を読み込んだので、右上のメニューと設定ペインを更新
   try { renderAccountMenu(); renderAccountsPane(); } catch(e) {}
   // plugin フォルダ側の plugin-settings.json を読み込む
@@ -8534,6 +8623,7 @@ function toggleCommentLike(idx) {
   if (!c.likes) c.likes = [];
   toggleLike(c.likes);
   renderLikeButton(`comment-like-btn-${idx}`, c.likes);
+  document.getElementById(`comment-like-btn-${idx}`)?.classList.toggle('has-likes', c.likes.length > 0);
   autoSave(state.currentProjectId, true);
 }
 
@@ -8703,6 +8793,8 @@ function selectAccount(name) {
   try { localStorage.setItem(_myNameKey(), name); } catch(e) {}
   renderSidebar();   // 内部でアカウントボタンも更新される
   renderMyTasks();
+  const _pt = _panelTaskId && getTask(state.currentProjectId, _panelTaskId);
+  if (_pt) { if (_editingCommentIdx !== -1) cancelEditComment(); renderTimeline(_pt); }
   toast(name ? `「${name}」に切り替えました` : 'アカウントを未設定にしました', 'success');
 }
 
@@ -9785,7 +9877,7 @@ function buildListRow(t, ro) {
         ${_tpLead}${priorityFlag}
         <span style="font-weight:500">${esc(t.title)}</span>${_tpTail}
         ${labels}
-        ${(t.comments||[]).length>0?`<span style="font-size:10px;color:var(--muted)">💬 ${t.comments.length}</span>`:''}
+        ${liveComments(t).length>0?`<span style="font-size:10px;color:var(--muted)">💬 ${liveComments(t).length}</span>`:''}
       </div>
     </td>
     ${clCell}
@@ -9877,7 +9969,7 @@ function createTaskCard(t, msMap) {
       ${t.dueDate?`<span class="task-due ${dueCls}${_taskDatesInvalid(t)?' date-invalid-chip':''}"${_taskDatesInvalid(t)?' title="期限が開始日より前です"':''}>📅 ${fmt(t.dueDate)}${relDueHtml(t)}</span>`:''}
       ${ms?`<span class="task-ms-tag" style="background:${ms.color||'#4f8eff'}22;color:${ms.color||'#4f8eff'};border:1px solid ${ms.color||'#4f8eff'}44">🏁 ${esc(ms.name)}</span>`:''}
       ${labels}
-      ${(t.comments||[]).length>0?`<span style="font-size:10px;color:var(--muted);margin-left:auto">💬 ${t.comments.length}</span>`:''}
+      ${liveComments(t).length>0?`<span style="font-size:10px;color:var(--muted);margin-left:auto">💬 ${liveComments(t).length}</span>`:''}
     </div>`;
   card.onclick = () => openTaskPanel(t.id);
   card.addEventListener('dragstart',e=>{ _kbDragId=t.id; e.dataTransfer.setData('taskId',t.id); setTimeout(()=>card.classList.add('dragging'),0); });
@@ -13999,7 +14091,7 @@ function renderBacklinks(t, p) {
 
     if (matchesFn(desc)) sources.push('desc');
 
-    const hasCommentRef = (task.comments || []).some(c => matchesFn(c.text || ''));
+    const hasCommentRef = liveComments(task).some(c => matchesFn(c.text || ''));
     if (hasCommentRef) sources.push('comment');
 
     if (sources.length > 0) backlinkers.push({ task, sources });
@@ -15945,6 +16037,7 @@ function setTimelineFilter(f) {
 }
 
 function renderTimeline(t) {
+  _syncCommentAuthor();
   const list = document.getElementById('comment-list');
   const items = [];
 
@@ -15968,6 +16061,14 @@ function renderTimeline(t) {
   list.innerHTML = items.map(item => {
     if (item.kind === 'comment') {
       const c = item.data; const i = item.idx;
+      if (c.deletedAt) {
+        const no = c.no || (i + 1);
+        const restoreBtn = canModifyComment(c) ? `<button onclick="restoreComment(${i})" title="復活" style="margin-left:auto;background:none;border:none;color:var(--muted);cursor:pointer">↩️</button>` : '';
+        return `<div class="activity-item" id="comment-anchor-${no}">
+        <div class="activity-icon-col"><div class="activity-dot" style="font-size:10px">🗑</div></div>
+        <div class="activity-body"><div style="display:flex;align-items:center;gap:8px;font-size:12px;color:var(--muted)">C${no} ${esc(c.author||'匿名')} のコメントは削除されました${restoreBtn}</div></div>
+      </div>`;
+      }
       // コメント番号：コメント作成時に採番した固定値（c.no）を使用。
       // 配列インデックスではないため、途中のコメントを削除しても他のコメントの番号は変わらない。
       const commentNo = c.no || (i + 1);
@@ -15986,11 +16087,11 @@ function renderTimeline(t) {
             <span style="font-size:12px;font-weight:600;color:var(--text)">${esc(c.author||'匿名')}</span>
             <span class="activity-date">${fmtDatetime(c.createdAt)}</span>
             ${editedBadge}
-            <button class="cmt-like-btn${(c.likes||[]).some(l=>l.id===getMyName())?' liked':''}" id="comment-like-btn-${i}" onclick="toggleCommentLike(${i})" title="${esc(likeTooltip(c.likes))}" style="margin-left:auto">${likeButtonInnerHtml(c.likes)}</button>
+            <button class="cmt-like-btn${(c.likes||[]).some(l=>l.id===getMyName())?' liked':''}${(c.likes||[]).length?' has-likes':''}" id="comment-like-btn-${i}" onclick="toggleCommentLike(${i})" title="${esc(likeTooltip(c.likes))}" style="margin-left:auto">${likeButtonInnerHtml(c.likes)}</button>
             <button class="cmt-bookmark-btn${(c.bookmarks||[]).some(b=>b.id===getMyName())?' bookmarked':''}" id="comment-bookmark-btn-${i}" onclick="toggleCommentBookmark(${i})" title="ブックマーク">${bookmarkButtonInnerHtml(c.bookmarks)}</button>
             <button onclick="copyCommentUrl(${commentNo})" title="このコメントのURLをコピー" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0 4px;border-radius:3px;line-height:1" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">🔗</button>
-            <button onclick="startEditComment(${i})" title="編集" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0 4px;border-radius:3px;line-height:1" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">✏️</button>
-            <button onclick="deleteComment(${i})" title="削除" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0 4px;border-radius:3px;line-height:1" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">✕</button>
+            ${canModifyComment(c) ? `<button onclick="startEditComment(${i})" title="編集" style="background:none;border:none;color:var(--muted);font-size:12px;cursor:pointer;padding:0 4px;border-radius:3px;line-height:1" onmouseover="this.style.color='var(--accent)'" onmouseout="this.style.color='var(--muted)'">✏️</button>` : ''}
+            ${canModifyComment(c) ? `<button onclick="deleteComment(${i})" title="削除" style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;padding:0 4px;border-radius:3px;line-height:1" onmouseover="this.style.color='var(--red)'" onmouseout="this.style.color='var(--muted)'">✕</button>` : ''}
           </div>
           <div class="md-preview" style="display:block;min-height:unset;border:none;padding:4px 8px;background:var(--surface2);border-radius:5px;font-size:12px">${linkifyWikiLinks(linkifyMentions(linkifyExternalLinks(linkifyTfz(linkifyTaskRefs(mdParse(c.text||''))))))}</div>
           ${effortBadge}
@@ -16010,6 +16111,45 @@ function renderTimeline(t) {
   }).join('');
 }
 
+// v1.6.0: タスク詳細の全体を印刷用に組み立てる（画面の折りたたみ状態に関係なく全件）
+async function printTaskPanel() {
+  const p = getProject(state.currentProjectId); if (!p) return;
+  const t = getTask(state.currentProjectId, _panelTaskId); if (!t) return;
+  const val = id => document.getElementById(id).value;
+  const md = text => `<div class="md-preview">${_taskMdHtml(text)}</div>`;
+  const ms = (p.milestones || []).find(m => m.id === t.milestoneId);
+  const rows = [
+    ['ステータス', STATUSES.find(x => x.id === val('panel-status'))?.label], ['担当', val('panel-assignee')],
+    ['開始日', val('panel-start')], ['期限', val('panel-due')], ['マイルストーン', ms?.name],
+    ['優先度', t.priority === 'high' ? '高' : t.priority === 'low' ? '低' : '通常'], ['ラベル', (t.labels || []).join(', ')],
+    ['SP', t.storyPoints], ['見積', t.estimatedHours ? t.estimatedHours + 'h' : ''], ['実績', t.actualHours ? t.actualHours + 'h' : ''],
+    ['作成者', t.creator]
+  ].filter(r => r[1]).map(r => `<tr><th>${r[0]}</th><td>${esc(String(r[1]))}</td></tr>`).join('');
+  const parent = t.parentId && p.tasks.find(x => x.id === t.parentId);
+  const family = [...(parent ? [['親', parent]] : []), ...p.tasks.filter(x => x.parentId === t.id).map(x => ['子', x])]
+    .map(([k, x]) => `<li>${k}：#${p.number}-${x.number} ${esc(x.title)}（${STATUSES.find(s => s.id === x.status)?.label || ''}）</li>`).join('');
+  const checks = (t.checklist || []).map(c => `<li style="list-style:none">${c.checked ? '☑' : '☐'} ${esc(c.text)}</li>`).join('');
+  const comments = [...liveComments(t)].sort((a, b) => (a.createdAt || '') < (b.createdAt || '') ? -1 : 1)
+    .map(c => `<div><b>C${c.no || ''} ${esc(c.author || '匿名')}</b> ${fmtDatetime(c.createdAt)}${md(c.text)}</div>`).join('');
+  document.getElementById('tfz-print')?.remove();
+  const box = document.createElement('div');
+  box.id = 'tfz-print';
+  box.innerHTML = `<div>${esc(p.name)} #P${p.number}-${t.number}</div><h1>${esc(val('panel-title'))}</h1><table>${rows}</table>`
+    + `<h2>詳細</h2>${md(val('panel-desc'))}`
+    + (checks ? `<h2>チェックリスト</h2><ul style="padding:0">${checks}</ul>` : '')
+    + (family ? `<h2>親子タスク</h2><ul>${family}</ul>` : '')
+    + (comments ? `<h2>コメント</h2>${comments}` : '');
+  document.body.appendChild(box);
+  document.body.classList.add('tfz-printing');
+  await Promise.all([...box.querySelectorAll('img')].map(i => i.complete ? null : new Promise(r => { i.onload = i.onerror = r; })));
+  const title = document.title;
+  document.title = `P${p.number}-${t.number}_${val('panel-title')}`;
+  window.addEventListener('afterprint', () => {
+    box.remove(); document.body.classList.remove('tfz-printing'); document.title = title;
+  }, { once: true });
+  window.print();
+}
+
 function fmtDatetime(iso) {
   if (!iso) return '';
   try {
@@ -16026,7 +16166,7 @@ function fmtDatetime(iso) {
 // 実績: コメントのactualを単純加算（マイナス入力は不可のため常に0以上）。
 function recalcHours(t) {
   let est = t.baseEstimatedHours || 0, act = 0;
-  (t.comments||[]).forEach(c => {
+  liveComments(t).forEach(c => {
     if (c.effortLog) {
       est += c.effortLog.estimated || 0;
       act += c.effortLog.actual    || 0;
@@ -16089,7 +16229,7 @@ let _editingCommentIdx = -1;
 
 function startEditComment(idx) {
   const t = getTask(state.currentProjectId, _panelTaskId); if (!t) return;
-  const c = t.comments[idx]; if (!c) return;
+  const c = t.comments[idx]; if (!c || c.deletedAt || !canModifyComment(c)) return;
   _editingCommentIdx = idx;
   const ta = document.getElementById('comment-text');
   ta.value = c.text || '';
@@ -16123,6 +16263,7 @@ function cancelEditComment() {
   document.getElementById('comment-update-btn').style.display  = 'none';
   document.getElementById('comment-cancel-edit-btn').style.display = 'none';
   setCmtMode('edit');
+  _syncCommentAuthor();
 }
 
 function updateComment() {
@@ -16133,9 +16274,8 @@ function updateComment() {
   if (!text && hasEffort) text = '工数入力';
   if (!text) { toast('コメントを入力してください', 'error'); return; }
   const t = getTask(state.currentProjectId, _panelTaskId); if (!t) return;
-  const c = t.comments[_editingCommentIdx]; if (!c) return;
+  const c = t.comments[_editingCommentIdx]; if (!c || c.deletedAt || !canModifyComment(c)) return;
   c.text     = text;
-  c.author   = document.getElementById('comment-author').value.trim() || c.author;
   c.editedAt = new Date().toISOString();
   if (hasEffort) {
     c.effortLog = { estimated: estVal, actual: actVal };
@@ -16151,12 +16291,12 @@ function updateComment() {
 
 function addComment(){
   const authorInput=document.getElementById('comment-author');
-  let author=authorInput.value.trim();
+  let author=getMyName();
   if(!author){
     // 投稿者名が未設定のまま「名無し」で投稿されるのを防ぐための確認ガード
-    const proceed=confirm('投稿者名が設定されていません。\n「名無し」として投稿しますか？\n\nキャンセルすると投稿を中止します。投稿者欄に直接名前を入力するか、画面右上のアカウントから名前を設定できます。');
+    const proceed=confirm('投稿者名が設定されていません。\n「名無し」として投稿しますか？\n\nキャンセルすると投稿を中止します。画面右上のアカウントから名前を設定できます。');
     if(!proceed){
-      toast('投稿者名を入力するか、マイタスクで名前を設定してください','error');
+      toast('画面右上のアカウントから名前を設定してください','error');
       authorInput.focus();
       return;
     }
@@ -16424,14 +16564,34 @@ window.addEventListener('storage', e => {
   if (e.key === TIMER_KEY || e.key === null) timerRefresh();
 });
 
-function deleteComment(idx){
-  if(!confirm('このコメントを削除しますか？\n工数が登録されている場合は合計から減算されます。'))return;
+// v1.6.0: 削除は論理削除（deletedAt）。編集・削除・復活は投稿者本人のみ（名無し・投稿者空は誰でも可）
+function liveComments(t) { return ((t && t.comments) || []).filter(c => !c.deletedAt); }
+function canModifyComment(c) { return !c.author || c.author === '名無し' || c.author === getMyName(); }
+function restoreComment(idx) {
   const t=getTask(state.currentProjectId,_panelTaskId); if(!t)return;
-  const removed = t.comments.splice(idx,1)[0];
-  if(removed){
-    if(!t._deletedCommentIds) t._deletedCommentIds=[];
-    if(!t._deletedCommentIds.includes(removed.id)) t._deletedCommentIds.push(removed.id);
-  }
+  const c=t.comments[idx]; if(!c || !canModifyComment(c))return;
+  delete c.deletedAt; delete c.deletedBy;
+  recalcHours(t); updateHoursDisplay(t);
+  renderTimeline(t); autoSave(state.currentProjectId, true); renderCurrentView();
+  toast('コメントを復活しました', 'success');
+}
+function _syncCommentAuthor() {
+  const el = document.getElementById('comment-author');
+  if (!el) return;
+  el.readOnly = true;
+  el.removeAttribute('list');
+  el.title = '右上のアカウント名で投稿します';
+  el.placeholder = 'アカウント未設定';
+  if (_editingCommentIdx === -1) el.value = getMyName();
+}
+
+function deleteComment(idx){
+  const t=getTask(state.currentProjectId,_panelTaskId); if(!t)return;
+  const c=t.comments[idx]; if(!c || !canModifyComment(c))return;
+  if(!confirm('このコメントを削除しますか？\n後から復活できます。工数が登録されている場合は合計から減算されます。'))return;
+  if(_editingCommentIdx!==-1) cancelEditComment();
+  c.deletedAt=new Date().toISOString();
+  c.deletedBy=getMyName();
   recalcHours(t);
   updateHoursDisplay(t);
   renderTimeline(t); autoSave(state.currentProjectId, true); renderCurrentView();
@@ -18512,7 +18672,7 @@ if (IS_MOBILE_MODE) {
 </script>
 <div id="mention-popup"></div>
 <!-- Markdown image lightbox -->
-<div id="md-img-lightbox"><img id="md-img-lightbox-img" src="" alt="preview" draggable="false"></div>
+<div id="md-img-lightbox"><img id="md-img-lightbox-img" src="" alt="preview" draggable="false"><button class="lb-nav" id="lb-prev" title="前の画像 (←)" onclick="lbStep(-1,event)">‹</button><button class="lb-nav" id="lb-next" title="次の画像 (→)" onclick="lbStep(1,event)">›</button><div class="lb-nav" id="lb-count"></div></div>
 <script>
 let mdLightboxScale = 1;
 let mdLightboxTX = 0;
@@ -18524,7 +18684,38 @@ function _mdLightboxApplyTransform() {
   img.style.transform = `translate(${mdLightboxTX}px, ${mdLightboxTY}px) scale(${mdLightboxScale})`;
   img.style.cursor = mdLightboxScale > 1 ? 'grab' : 'zoom-out';
 }
-function openMdLightbox(src, alt) {
+// v1.6.0: タスク詳細内の画像（説明→コメント順）を左右で切り替える
+let _lbList = [], _lbIdx = 0;
+function _taskMdHtml(text) {
+  return linkifyWikiLinks(linkifyMentions(linkifyExternalLinks(linkifyTfz(linkifyTaskRefs(mdParse(text || ''))))));
+}
+function _taskPanelImages() {
+  const t = getTask(state.currentProjectId, _panelTaskId); if (!t) return [];
+  const box = document.createElement('template');
+  box.innerHTML = [document.getElementById('panel-desc').value, ...liveComments(t).map(c => c.text)].map(_taskMdHtml).join('');
+  return [...box.content.querySelectorAll('img')].filter(i => i.getAttribute('src')).map(i => ({ src: i.getAttribute('src'), alt: i.getAttribute('alt') || '' }));
+}
+function _lbUpdateNav() {
+  const many = _lbList.length > 1;
+  document.querySelectorAll('.lb-nav').forEach(el => el.style.display = many ? 'block' : 'none');
+  document.getElementById('lb-prev').disabled = _lbIdx <= 0;
+  document.getElementById('lb-next').disabled = _lbIdx >= _lbList.length - 1;
+  document.getElementById('lb-count').textContent = `${_lbIdx + 1} / ${_lbList.length}`;
+}
+function lbStep(d, e) {
+  if (e) e.stopPropagation();
+  const n = _lbIdx + d;
+  if (n < 0 || n >= _lbList.length) return;
+  _lbIdx = n;
+  openMdLightbox(_lbList[n].src, _lbList[n].alt, true);
+}
+document.addEventListener('keydown', function(e) {
+  if (!document.getElementById('md-img-lightbox').classList.contains('open')) return;
+  if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); lbStep(e.key === 'ArrowLeft' ? -1 : 1); }
+});
+
+function openMdLightbox(src, alt, keepList) {
+  if (!keepList) { _lbList = []; _lbIdx = 0; }
   const lb = document.getElementById('md-img-lightbox');
   const img = document.getElementById('md-img-lightbox-img');
   img.src = src;
@@ -18534,6 +18725,7 @@ function openMdLightbox(src, alt) {
   mdLightboxTY = 0;
   _mdLightboxApplyTransform();
   lb.classList.add('open');
+  _lbUpdateNav();
 }
 function closeMdLightbox() {
   document.getElementById('md-img-lightbox').classList.remove('open');
@@ -18611,6 +18803,11 @@ document.addEventListener('click', function(e) {
   if (!img.closest('.md-preview, #wiki-preview')) return;
   e.stopPropagation();
   openMdLightbox(img.src, img.alt);
+  if (img.closest('#task-panel')) {
+    const list = _taskPanelImages();
+    const i = list.findIndex(x => x.src === img.getAttribute('src'));
+    if (i >= 0) { _lbList = list; _lbIdx = i; _lbUpdateNav(); }
+  }
 });
 </script>
 <div id="sidebar-tooltip"></div>

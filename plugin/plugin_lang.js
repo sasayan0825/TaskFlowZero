@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.34',
+      version:     '1.3.35',
     });
   }
 
@@ -382,6 +382,18 @@
     '👁 プレビュー':                      '👁 Preview',
 
     // ── タスク詳細パネル ────────────────────────────────────
+    '🖨 印刷': '🖨 Print',
+    'このタスクの全体を印刷（PDF保存）': 'Print the whole task (save as PDF)',
+    '復活': 'Restore',
+    'コメントを復活しました': 'Comment restored',
+    '右上のアカウント名で投稿します': 'Posts under the account name at the top right',
+    'アカウント未設定': 'No account set',
+    '前の画像 (←)': 'Previous image (←)',
+    '次の画像 (→)': 'Next image (→)',
+    'このコメントを削除しますか？\n後から復活できます。工数が登録されている場合は合計から減算されます。': 'Delete this comment?\nYou can restore it later. Logged hours will be deducted.',
+    '投稿者名が設定されていません。\n「名無し」として投稿しますか？\n\nキャンセルすると投稿を中止します。画面右上のアカウントから名前を設定できます。': 'No author name is set.\nPost as \"名無し\" (anonymous)?\n\nCancel to stop posting. You can set your name from the account menu at the top right.',
+    '画面右上のアカウントから名前を設定してください': 'Set your name from the account menu at the top right',
+    '⚠️ このプロジェクトは新しい版で保存されています。閲覧のみのため変更は保存されません。TaskFlowZeroを更新してください': '⚠️ This project was saved by a newer version. It is view-only and changes are not saved. Please update TaskFlowZero',
     '🔗 URLコピー':                       '🔗 Copy URL',
     '📄 参照作成':                        '📄 Create Reference',
     'このタスクの内容を引き継いで新規タスクを作成': 'Create a new task carrying over this task\'s content',
@@ -934,6 +946,9 @@
     let s = text;
 
     // トースト / ダイアログ関連
+    // v1.6.0: 版の混在・削除コメント
+    s = s.replace(/^⚠️ このフォルダは v([\d.]+) でも使われています（今は v([\d.]+)）。HTMLを更新してください$/, '⚠️ This folder is also used with v$1 (you are on v$2). Please update the HTML');
+    s = s.replace(/^(C\d+) (.+) のコメントは削除されました$/, '$1 Comment by $2 was deleted');
     // 表ボタン：タブ区切りテキストの変換ピッカーのタイトル
     s = s.replace(/^(\d+)列 × (\d+)行を表に変換$/, 'Convert $1 cols × $2 rows to table');
     s = s.replace(/^フォルダを読み込みました: (.+)$/, 'Folder loaded: $1');

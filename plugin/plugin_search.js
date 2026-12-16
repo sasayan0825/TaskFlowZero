@@ -294,7 +294,7 @@
             }
 
             if (!hitType && (target === 'all' || target === 'comment')) {
-              const sortedComments = [...(t.comments||[])].sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
+              const sortedComments = [...(t.comments||[]).filter(c=>!c.deletedAt)].sort((a,b)=>a.createdAt.localeCompare(b.createdAt));
               const hitIdx = sortedComments.findIndex(c => (c.text||'').toLowerCase().includes(q));
               if (hitIdx !== -1) {
                 hitType = 'comment';
