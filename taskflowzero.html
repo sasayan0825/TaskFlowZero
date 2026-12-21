@@ -945,6 +945,9 @@ html.light .hljs-tag{color:var(--text)}
 .md-preview th{background:var(--surface3);font-weight:600}
 .md-preview hr{border:none;border-top:1px solid var(--border);margin:12px 0}
 .md-preview img{max-width:100%;height:auto;border-radius:var(--radius);cursor:zoom-in;display:block;margin:4px 0}
+/* タスク詳細の大きな画像は上限サイズに縮小して表示（縦横比は維持・クリックで拡大）。コメントは説明より小さめ */
+#panel-desc-preview img,#tm-desc-preview img{max-width:min(100%,480px);max-height:360px;width:auto;height:auto}
+#comment-list img,#comment-preview img{max-width:min(100%,320px);max-height:240px;width:auto;height:auto}
 /* 極端に長いURL・連続した英数字が枠をはみ出さないよう折り返す（タスク詳細・コメント・プロジェクト概要など .md-preview 共通。コードブロックは従来どおり横スクロール） */
 .md-preview{overflow-wrap:anywhere;word-break:break-word;min-width:0;max-width:100%}
 .md-preview pre,.md-preview pre code{overflow-wrap:normal;word-break:normal}
@@ -8289,8 +8292,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.6.0';
-const APP_VERSION_DATE = '2026-12-16';
+const APP_VERSION      = '1.6.1';
+const APP_VERSION_DATE = '2026-12-21';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -13714,14 +13717,15 @@ function applyTaskTemplate(tplId) {
   toast(`テンプレート「${tpl.name}」を適用しました`, 'success');
 }
 
-function tmAddChecklistItem(){
+function tmAddChecklistItem(checked = false){
   const input = document.getElementById('tm-checklist-input');
   const text = input.value.trim();
   if(!text) return;
   const container = document.getElementById('tm-checklist');
   const row = document.createElement('div');
   row.style.cssText = 'display:flex;align-items:center;gap:6px';
-  row.innerHTML = `<span style="color:var(--muted);font-size:12px;flex-shrink:0">☐</span>
+  if (checked) row.dataset.checked = '1';
+  row.innerHTML = `<span style="color:var(--muted);font-size:12px;flex-shrink:0">${checked ? '☑' : '☐'}</span>
     <input class="form-input" value="${esc(text)}" style="flex:1;font-size:13px" onkeydown="if(event.key==='Enter'){event.preventDefault();document.getElementById('tm-checklist-input').focus();}">
     <button type="button" onclick="this.parentNode.remove()" style="background:none;border:none;color:var(--muted);cursor:pointer;font-size:14px;flex-shrink:0;padding:0 2px">✕</button>`;
   container.appendChild(row);
@@ -13879,7 +13883,7 @@ function saveNewTask(){
   if(!p.nextTaskNum) p.nextTaskNum=Math.max(0,...p.tasks.map(t=>t.number||0))+1;
   const status=document.getElementById('tm-status').value;
   const description = document.getElementById('tm-description').value.trim();
-  const checklistItems = [...document.getElementById('tm-checklist').querySelectorAll('input:not([type="date"])')].map(el=>({id:uid(),text:el.value.trim(),done:false})).filter(c=>c.text);
+  const checklistItems = [...document.getElementById('tm-checklist').querySelectorAll('input:not([type="date"])')].map(el=>({id:uid(),text:el.value.trim(),done:false,checked:!!el.parentNode.dataset.checked})).filter(c=>c.text);
   const labels = [...document.getElementById('tm-labels-display').querySelectorAll('[data-label]')].map(el=>el.dataset.label);
   const _creatorVal = document.getElementById('tm-creator').value.trim();
   const _createdAtTime = new Date().toISOString();
@@ -16719,26 +16723,32 @@ function clDragEnd(e) {
 
 // チェックリスト追加欄に複数行テキストをペーストした場合、1行につき1項目として追加する
 // 改行を含まない通常のペーストはブラウザ標準の挙動に任せる
+// Markdown のチェック項目（- [ ] / - [x]）は記号を外し、チェック状態を引き継ぐ（1行だけの貼り付けも対象）
+const CHECKLIST_MD_RE = /^(?:[-*+]|\d+\.)\s+\[([ xX])\]\s+(.*)$/;
 function handleChecklistPaste(e, addFn) {
   const text = (e.clipboardData || window.clipboardData).getData('text');
-  if (!text || !/\r\n|\r|\n/.test(text)) return;
+  if (!text) return;
+  const multi = /\r\n|\r|\n/.test(text);
+  // 1行の貼り付けは、入力欄が空でチェック項目形式のときだけ扱う
+  if (!multi && (e.target.value.trim() || !CHECKLIST_MD_RE.test(text.trim()))) return;
   e.preventDefault();
   const input = e.target;
   const lines = text.split(/\r\n|\r|\n/).map(s => s.trim()).filter(Boolean);
   lines.forEach(line => {
-    input.value = line;
-    addFn();
+    const m = line.match(CHECKLIST_MD_RE);
+    input.value = m ? m[2] : line;
+    addFn(!!m && m[1] !== ' ');
   });
 }
 
-function addChecklistItem() {
+function addChecklistItem(checked = false) {
   const input = document.getElementById('checklist-new-item');
   const text = input.value.trim(); if (!text) return;
   const t = getTask(state.currentProjectId,_panelTaskId); if(!t) return;
   if(!t.checklist) t.checklist=[];
   if(!t.activity)  t.activity=[];
   const _actBy = localStorage.getItem(_myNameKey()) || '';
-  t.checklist.push({id:uid(), text, checked:false});
+  t.checklist.push({id:uid(), text, checked});
   t.activity.push({type:'checklist',icon:'☑',text:`チェックリストに追加: <b>${esc(text)}</b>`,at:new Date().toISOString(),by:_actBy||undefined});
   input.value='';
   renderChecklist(t); renderTimeline(t); autoSave(state.currentProjectId);
