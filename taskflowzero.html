@@ -520,6 +520,11 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .tp-chip.done{color:var(--green);background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
 .tp-minibar{display:inline-block;width:44px;height:5px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden;vertical-align:middle;flex-shrink:0}
 .tp-minibar i{display:block;height:100%;background:var(--accent)}
+.tp-stack{position:relative}
+.tp-stack i{position:absolute;left:0;top:0}
+.tp-stack i.cl{opacity:.35}
+.tp-cl-rate{color:var(--muted);font-size:11px;white-space:nowrap}
+.hc-cl{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap}
 .list-table tr.tp-ctx-row td{opacity:.5}
 .tp-ctx-tag{font-size:10px;color:var(--muted);border:1px dashed var(--border2);border-radius:3px;padding:0 4px;white-space:nowrap}
 .sp-cell.tp-agg-off{opacity:.45}
@@ -852,8 +857,11 @@ html.light .gantt-col-stripe.holiday{background:rgba(239,68,68,.12)}
 .panel-creator-bar{display:flex;align-items:center;gap:10px;margin:-10px 0 14px;flex-wrap:wrap}
 .panel-creator-bar .creator-item{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--muted)}
 .panel-creator-bar .creator-item span{font-size:12px}
-.panel-creator-bar .panel-sp-chip{margin-left:auto;display:none}
-.panel-creator-bar .panel-sp-chip.show{display:inline-block}
+.panel-sp-wrap{position:relative;margin-left:auto;display:none;cursor:pointer}
+.panel-sp-wrap.show{display:inline-block}
+.panel-sp-wrap:focus-within{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.panel-sp-quick{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px}
+.panel-sp-quick option{background:var(--surface);color:var(--text)}
 .panel-creator-input{background:none;border:none;border-bottom:1px dashed var(--border);color:var(--text);font-size:11px;font-family:inherit;padding:1px 4px;outline:none;width:120px;border-radius:0}
 .panel-creator-input:focus{border-bottom-color:var(--accent);color:var(--text)}
 .panel-creator-input:disabled{border-bottom-color:transparent;color:var(--muted);cursor:default;width:auto}
@@ -2278,7 +2286,10 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
         <span>📅</span>
         <span id="panel-created-at"></span>
       </div>
-      <div class="task-points panel-sp-chip" id="panel-sp-chip" title="ストーリーポイント"></div>
+      <div class="panel-sp-wrap" id="panel-sp-wrap">
+        <div class="task-points" id="panel-sp-chip"></div>
+        <select class="panel-sp-quick" id="panel-sp-quick" title="ストーリーポイントを変更" aria-label="ストーリーポイントを変更" onchange="panelQuickSpChanged(this)"></select>
+      </div>
     </div>
     <div class="panel-meta-toggle" id="panel-meta-toggle" onclick="togglePanelMetaCollapse()" title="クリックで詳細情報の開閉">
       <span>📋 詳細情報</span>
@@ -6196,7 +6207,7 @@ function tpChildStats(p, t, info) {
   info = info || tpInfo(p);
   const leaves = tpDescendants(info, t.id).filter(d => !info.childrenOf.has(d.id));
   const c = calcProgress(leaves, null);
-  return { total: leaves.length, done: c.done, rate: c.rate, direct: (info.childrenOf.get(t.id) || []).length };
+  return { total: leaves.length, done: c.done, rate: c.rate, rateCl: c.rateCl, direct: (info.childrenOf.get(t.id) || []).length };
 }
 
 function _tpCheck(info, childId, parentId) {
@@ -6477,10 +6488,15 @@ function _tpRenderPanelHier() {
   if (kids.length) {
     const st = tpChildStats(p, t, info);
     const pct = Math.round(st.rate * 100);
-    h += `<div class="hier-row" style="margin-top:4px"><span class="hier-lbl">子タスク</span><span class="tp-chip${st.done >= st.total ? ' done' : ''}">子 ${st.done}/${st.total} 完了</span><span class="tp-minibar" style="width:120px"><i style="width:${pct}%"></i></span><span style="color:var(--muted);font-size:11px">進捗 ${pct}%</span></div>`;
+    // v1.6.2: チェック込み（未完了の子はチェックの割合で数える）。未完了の子があるうちは 100% にしない
+    const pctCl = st.done < st.total ? Math.min(99, Math.round(st.rateCl * 100)) : pct;
+    const hasCl = pctCl > pct;
+    h += `<div class="hier-row" style="margin-top:4px"><span class="hier-lbl">子タスク</span><span class="tp-chip${st.done >= st.total ? ' done' : ''}">子 ${st.done}/${st.total} 完了</span><span class="tp-minibar tp-stack" style="width:120px">${hasCl ? `<i class="cl" style="width:${pctCl}%"></i>` : ''}<i style="width:${pct}%"></i></span><span style="color:var(--muted);font-size:11px">進捗 ${pct}%</span>${hasCl ? `<span class="tp-cl-rate" title="薄い色は、未完了の子タスクのチェック済み分です">チェック込み ${pctCl}%</span>` : ''}</div>`;
     kids.forEach(c => {
       const done = c.status === 'done';
-      h += `<div class="hier-child${done ? ' is-done' : ''}">${mobile ? '' : `<input type="checkbox" ${done ? 'checked' : ''} onchange="tpToggleChildDone('${jsq(c.id)}')" title="完了／未完了を切り替え">`}<span style="font-family:'JetBrains Mono',monospace;color:var(--muted)">#${c.number || '?'}</span><span class="hc-title" onclick="tpOpenTask('${jsq(c.id)}')">${esc(c.title)}</span>${badge(c)}<span style="font-size:11px;color:var(--muted)">${c.assignee ? esc(c.assignee) : '—'}</span><span style="font-size:11px;color:var(--muted)">${c.dueDate ? fmt(c.dueDate) : '—'}</span><span class="sp-cell" style="color:var(--muted)">${c.storyPoints > 0 ? c.storyPoints + 'pt' : '—'}</span></div>`;
+      const cl = c.checklist || [];
+      const clChip = cl.length ? `<span class="hc-cl" title="チェックリスト">☑ ${cl.filter(i => i.checked).length}/${cl.length}</span>` : '';
+      h += `<div class="hier-child${done ? ' is-done' : ''}">${mobile ? '' : `<input type="checkbox" ${done ? 'checked' : ''} onchange="tpToggleChildDone('${jsq(c.id)}')" title="完了／未完了を切り替え">`}<span style="font-family:'JetBrains Mono',monospace;color:var(--muted)">#${c.number || '?'}</span><span class="hc-title" onclick="tpOpenTask('${jsq(c.id)}')">${esc(c.title)}</span>${clChip}${badge(c)}<span style="font-size:11px;color:var(--muted)">${c.assignee ? esc(c.assignee) : '—'}</span><span style="font-size:11px;color:var(--muted)">${c.dueDate ? fmt(c.dueDate) : '—'}</span><span class="sp-cell" style="color:var(--muted)">${c.storyPoints > 0 ? c.storyPoints + 'pt' : '—'}</span></div>`;
     });
     if (!mobile && t.status !== 'done' && st.total > 0 && st.done >= st.total) {
       h += `<div class="hier-suggest"><span>子はすべて完了しています。親も完了にしますか？</span> <button class="btn btn-primary btn-xs" onclick="tpCompleteParent()">親を完了にする</button></div>`;
@@ -8292,8 +8308,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.6.1';
-const APP_VERSION_DATE = '2026-12-21';
+const APP_VERSION      = '1.6.2';
+const APP_VERSION_DATE = '2026-12-22';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -17189,17 +17205,27 @@ function panelQuickDueChanged(el) {
   du.dispatchEvent(new Event('input', { bubbles: true }));   // 変更あり扱い・不整合チェック・バッジ更新を手入力と同じ経路で通す
 }
 
-// v1.2.12: 閉じた状態のSP表示（作成者・作成日の行の右端）。未設定なら出さない
+// v1.2.12: 閉じた状態のSP表示（作成者・作成日の行の右端）
+// v1.6.2: 押して変更できるようにした（未設定でも出す）
 function _refreshPanelSpChip() {
-  const chip = document.getElementById('panel-sp-chip'), bar = document.getElementById('panel-creator-bar');
+  const chip = document.getElementById('panel-sp-chip'), wrap = document.getElementById('panel-sp-wrap');
+  const quick = document.getElementById('panel-sp-quick'), bar = document.getElementById('panel-creator-bar');
   const sel = document.getElementById('panel-points');
-  if (!chip || !bar || !sel) return;
+  if (!chip || !wrap || !quick || !bar || !sel) return;
   const pts = parseInt(sel.value) || 0;
-  const show = !!_panelMetaCollapsed && pts > 0;
-  chip.textContent = show ? 'SP ' + pts : '';
-  chip.classList.toggle('show', show);
+  const show = !!_panelMetaCollapsed;
+  chip.textContent = pts > 0 ? 'SP ' + pts : 'SP 未設定';
+  quick.innerHTML = sel.innerHTML;
+  quick.value = sel.value;
+  wrap.classList.toggle('show', show);
   if (show) bar.style.display = 'flex';
   else if (!bar.dataset.hasCreator) bar.style.display = 'none';
+}
+function panelQuickSpChanged(el) {
+  const sel = document.getElementById('panel-points');
+  if (!sel) return;
+  sel.value = el.value;
+  sel.dispatchEvent(new Event('change', { bubbles: true }));   // 詳細情報で変えたときと同じ経路（変更あり扱い・表示更新）
 }
 
 // v1.2.4: 開始日・期限の不整合（期限が開始日より前）を赤枠で知らせる

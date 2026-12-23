@@ -14,7 +14,7 @@
       description: 'UIを日本語／英語で切り替えます。' +
                    'ヘッダーの「🌐 English」ボタンで即時切り替え可能（ページリロード）。' +
                    '他のプラグインよりも先に読み込んでください。',
-      version:     '1.3.35',
+      version:     '1.3.36',
     });
   }
 
@@ -61,6 +61,9 @@
     '親なし':                             'No parent',
     '親タスクの詳細を開く':               'Open the parent task',
     '親タスクのステータス':               'Parent task status',
+    '薄い色は、未完了の子タスクのチェック済み分です': 'The lighter part is the checked items of unfinished child tasks',
+    'SP 未設定':                          'SP not set',
+    'ストーリーポイントを変更':           'Change story points',
     '子タスクの完了数':                   'Child tasks done',
     '子タスクの進捗（SP加重）':           'Child task progress (SP-weighted)',
     // ── 親子タスク（v1.5.0） ─────────────────────────────────
@@ -969,6 +972,7 @@
     s = s.replace(/^子 (\d+)\/(\d+)$/, 'Children $1/$2');
     s = s.replace(/^↳ 親 #(\d+)$/, '↳ Parent #$1');
     s = s.replace(/^進捗 (\d+)%$/, 'Progress $1%');
+    s = s.replace(/^チェック込み (\d+)%$/, 'With checklist $1%');
     s = s.replace(/^ほか (\d+) 件（検索で絞り込めます）$/, '$1 more (narrow down with search)');
     s = s.replace(/^子タスクの完了数（進捗 (\d+)%）$/, 'Child tasks done (progress $1%)');
     s = s.replace(/^親タスク: (.+)$/, 'Parent task: $1');
