@@ -365,3 +365,15 @@ JSONを生成したら、渡す前に以下を確認してください。
 
 - プロジェクト直下の `schemaVersion`（数値、現在は2）。アプリが保存時に設定する。
 - コメントの `deletedAt` / `deletedBy`（任意）。`deletedAt` があるコメントは削除中のため、表示・集計から除外する。
+
+---
+
+## 付録：既存プロジェクトへのタスク取り込み形式（v1.7.0〜）
+
+「📥 タスク取り込み」では、プロジェクトJSONではなく次の形式を使います。ID・番号・作成日時はアプリが付けます。
+
+```json
+{"tasks":[{"title":"必須","description":"","assignee":"メンバー名","milestone":"名前","startDate":"YYYY-MM-DD","dueDate":"YYYY-MM-DD","priority":"high","storyPoints":3,"estimatedHours":4,"labels":[],"checklist":["項目"],"children":[{"title":"子タスク"}]}]}
+```
+
+`priority` は `high` / `low`。`children` は1段までで、子のマイルストーンは親と同じになります。ステータスは未着手で追加されます。

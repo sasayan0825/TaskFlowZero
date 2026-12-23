@@ -1664,6 +1664,7 @@ html.mobile-mode .meta-input[type="date"],html.mobile-mode .meta-input[type="dat
 html.mobile-mode .meta-input[type="date"]::-webkit-date-and-time-value,html.mobile-mode .meta-input[type="datetime-local"]::-webkit-date-and-time-value{text-align:left;min-width:0}
 html.mobile-mode .meta-input[type="date"]::-webkit-datetime-edit,html.mobile-mode .form-input[type="date"]::-webkit-datetime-edit{padding:0}
 html.mobile-mode .form-row > .form-group{overflow:hidden}
+html.mobile-mode .ti-btn{display:none}
 </style>
 </head>
 <body>
@@ -1995,6 +1996,7 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
           <button class="btn btn-secondary btn-sm" id="m-filter-toggle" onclick="toggleMobileFilters()" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg>フィルター <span id="m-filter-badge"></span><span class="m-caret">▼</span></button>
           <button class="btn btn-secondary btn-sm" id="m-gantt-toggle" onclick="toggleMobileGanttOpts()" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 6h10M18 6h2M4 12h2M10 12h10M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="8" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></svg>表示範囲 <span class="m-caret">▼</span></button>
         </div>
+        <button class="btn btn-secondary btn-sm ti-btn" onclick="openTaskImport()" title="タスク取り込み" aria-label="タスク取り込み">📥</button>
         <button class="btn btn-primary btn-sm" id="m-add-btn" onclick="openTaskModal()">＋ タスク追加</button>
       </div>
       <!-- FILTER BAR -->
@@ -2023,7 +2025,8 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
         <button class="btn btn-secondary btn-sm kb-only" id="kb-group-btn" onclick="toggleKanbanGroup()" aria-pressed="false" title="親タスクごとの横レーンにまとめて表示します">🗂 親でまとめる</button>
         <button class="btn btn-secondary btn-sm kb-grp-only" onclick="kanbanLanesAll(true)">すべて展開</button>
         <button class="btn btn-secondary btn-sm kb-grp-only" onclick="kanbanLanesAll(false)">すべて折りたたむ</button>
-        <button class="btn btn-primary btn-sm" style="margin-left:auto" onclick="openTaskModal()">＋ タスク追加</button>
+        <button class="btn btn-secondary btn-sm ti-btn" style="margin-left:auto" onclick="openTaskImport()" title="タスク取り込み" aria-label="タスク取り込み">📥</button>
+        <button class="btn btn-primary btn-sm" onclick="openTaskModal()">＋ タスク追加</button>
       </div>
 
       <!-- LIST VIEW -->
@@ -2548,6 +2551,23 @@ html.mobile-mode .form-row > .form-group{overflow:hidden}
 </div>
 
 <!-- TASK MODAL (quick add) -->
+<div class="modal-overlay" id="task-import-modal">
+  <div class="modal" style="width:620px">
+    <div class="modal-title">タスクを取り込む</div>
+    <details style="margin-bottom:12px"><summary>AI用の指示文（メンバー名・ラベル・マイルストーン名を含みます）</summary>
+      <textarea class="form-input" id="ti-prompt" rows="8" readonly></textarea></details>
+    <button class="btn btn-secondary btn-sm" onclick="tiCopyPrompt()">📋 AI用の指示文をコピー</button>
+    <div class="form-group" style="margin-top:14px"><label class="form-label">AIが作ったJSON</label>
+      <textarea class="form-input" id="ti-json" rows="7" placeholder="ここに貼り付け" oninput="tiParse()"></textarea>
+      <input type="file" accept=".json,.txt" id="ti-file" onchange="tiLoadFile(this.files[0])"></div>
+    <div id="ti-preview" style="max-height:34vh;overflow:auto"></div>
+    <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:14px">
+      <button class="btn btn-secondary" onclick="closeModal('task-import-modal')">キャンセル</button>
+      <button class="btn btn-primary" id="ti-run" onclick="tiApply()" disabled>追加する</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal-overlay" id="task-modal">
   <div class="modal" style="width:520px;max-height:90vh;overflow-y:auto">
     <div class="modal-title">タスクを追加</div>
@@ -8308,8 +8328,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.6.2';
-const APP_VERSION_DATE = '2026-12-22';
+const APP_VERSION      = '1.7.0';
+const APP_VERSION_DATE = '2026-12-23';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -13890,6 +13910,150 @@ function tmAddLabel(){
   input.value='';
   _tmRenderLabelPicker();
   input.focus();
+}
+
+// ── タスク取り込み（v1.7.0・PC版のみ）──
+let _ti = null;   // { pid, rows }
+function _tiLabels(p) {
+  const set = ((p.projectSettings || {}).labels || []).map(l => typeof l === 'string' ? l : l && l.name);
+  return [...new Set([...set, ...p.tasks.flatMap(t => t.labels || [])].filter(Boolean))];
+}
+function openTaskImport() {
+  const pid = state.currentProjectId, p = getProject(pid);
+  if (!p || window.IS_MOBILE_MODE) return;
+  if (_isNewerSchema(p)) { _warnReadonly(); return; }
+  _ti = { pid, rows: [] };
+  const list = a => a.length ? a.join(' / ') : '（なし）';
+  document.getElementById('ti-prompt').value = `次の内容をタスクに分解し、下の形式のJSONだけを出力してください。説明文は不要です。
+今日の日付: ${today()}
+担当者の候補: ${list(p.members || [])}
+ラベルの候補: ${list(_tiLabels(p))}
+既存のマイルストーン: ${list((p.milestones || []).map(m => m.name))}
+
+{"tasks":[{"title":"必須","description":"Markdown可","assignee":"候補から","milestone":"名前","startDate":"YYYY-MM-DD","dueDate":"YYYY-MM-DD","priority":"high か low","storyPoints":3,"estimatedHours":4,"labels":["..."],"checklist":["..."],"children":[{"title":"子タスク（1段まで）"}]}]}
+
+・title以外は省略できます。分からない項目は推測せず省略してください。
+
+【タスクにしたい内容】
+`;
+  document.getElementById('ti-json').value = '';
+  document.getElementById('ti-file').value = '';
+  tiParse();
+  openModal('task-import-modal');
+}
+function tiCopyPrompt() {
+  const el = document.getElementById('ti-prompt');
+  const fail = () => { el.closest('details').open = true; el.select(); toast('コピーできませんでした。選択された指示文を Ctrl+C でコピーしてください', 'error'); };
+  if (!navigator.clipboard) return fail();
+  navigator.clipboard.writeText(el.value).then(() => toast('指示文をコピーしました', 'success'), fail);
+}
+function tiLoadFile(file) {
+  if (file) file.text().then(t => { document.getElementById('ti-json').value = t; tiParse(); });
+}
+function _tiExtract(text) {
+  const fence = text.match(/```(?:json)?\s*\n([\s\S]*?)\n\s*```\s*(?:\n|$)/i);
+  const body = (fence ? fence[1] : text).trim();
+  try { return JSON.parse(body); } catch (e) {
+    const a = body.indexOf('{'), b = body.lastIndexOf('}');
+    return JSON.parse(body.slice(a, b + 1));
+  }
+}
+function _tiNormalize(raw, p, parent, seen) {
+  const warn = [], str = v => typeof v === 'string' ? v.trim() : '';
+  const date = (v, name) => {
+    if (!v) return '';
+    const d = new Date(v + 'T00:00:00Z');
+    if (/^\d{4}-\d{2}-\d{2}$/.test(v) && !isNaN(d) && d.toISOString().slice(0, 10) === v) return v;
+    warn.push(`${name}が不正なため空にします`); return '';
+  };
+  const num = (v, name) => {
+    if (v == null || v === '') return 0;
+    const n = Number(v);
+    if (Number.isFinite(n) && n >= 0) return n;
+    warn.push(`${name}が不正なため0にします`); return 0;
+  };
+  const strs = v => Array.isArray(v) ? v.map(x => str(x && typeof x === 'object' ? x.text : x)).filter(Boolean) : [];
+  const r = {
+    title: str(raw && raw.title), description: str(raw && raw.description), parent, warn,
+    assignee: str(raw.assignee), milestone: parent ? parent.milestone : str(raw.milestone),
+    startDate: date(raw.startDate, '開始日'), dueDate: date(raw.dueDate, '期限'),
+    priority: ['high', 'low'].includes(raw.priority) ? raw.priority : null,
+    storyPoints: Math.round(num(raw.storyPoints, 'SP')), estimatedHours: num(raw.estimatedHours, '見積工数'),
+    labels: [...new Set(strs(raw.labels))], checklist: strs(raw.checklist),
+  };
+  if (raw.priority && !r.priority) warn.push('優先度が不正なため未設定にします');
+  if (r.assignee && !(p.members || []).includes(r.assignee)) { warn.push(`担当「${r.assignee}」はメンバーにいないため未設定にします`); r.assignee = ''; }
+  if (r.startDate && r.dueDate && r.dueDate < r.startDate) warn.push('期限が開始日より前です');
+  r.dup = seen.has(r.title);
+  if (r.dup) warn.push('同名のタスクがあります');
+  seen.add(r.title);
+  return r;
+}
+function tiParse() {
+  const box = document.getElementById('ti-preview'), text = document.getElementById('ti-json').value.trim();
+  const p = getProject(_ti.pid);
+  _ti.rows = []; box.innerHTML = '';
+  if (!text) return tiSync();
+  let list;
+  try { const o = _tiExtract(text); list = Array.isArray(o) ? o : o.tasks; } catch (e) {}
+  if (!Array.isArray(list)) { box.textContent = 'JSONを読み取れません。{"tasks":[...]} の形式か確認してください。'; return tiSync(); }
+  const seen = new Set(p.tasks.map(t => t.title));
+  let skipped = 0;
+  list.forEach(raw => {
+    if (!raw || !String(raw.title || '').trim()) { skipped++; return; }
+    const r = _tiNormalize(raw, p, null, seen);
+    _ti.rows.push(r);
+    (Array.isArray(raw.children) ? raw.children : []).forEach(c => {
+      if (!c || !String(c.title || '').trim()) { skipped++; return; }
+      if (Array.isArray(c.children) && c.children.length) skipped += c.children.length;
+      _ti.rows.push(_tiNormalize(c, p, r, seen));
+    });
+  });
+  const known = new Set((p.milestones || []).map(m => m.name));
+  const fresh = [...new Set(_ti.rows.map(r => r.milestone).filter(n => n && !known.has(n)))];
+  box.innerHTML = (skipped ? `<div>⚠️ タイトルがない、または孫にあたる${skipped}件は取り込みません</div>` : '')
+    + (fresh.length ? `<label style="display:block;margin-bottom:8px"><input type="checkbox" id="ti-newms"> 新しいマイルストーンを作成する（${esc(fresh.join('、'))}）。オフの場合は未割り当て</label>` : '')
+    + _ti.rows.map((r, i) => {
+      const info = [r.assignee, r.milestone, (r.startDate || r.dueDate) && `${r.startDate}〜${r.dueDate}`, r.storyPoints && `SP ${r.storyPoints}`, r.labels.join(', '), r.checklist.length && `☑ ${r.checklist.length}`].filter(Boolean).join(' · ');
+      return `<label style="display:block;margin:6px 0 6px ${r.parent ? 24 : 0}px"><input type="checkbox" data-ti="${i}" ${r.dup ? '' : 'checked'} onchange="tiSync()"> ${esc(r.title)}<small style="display:block;opacity:.7">${esc(info)}</small>${r.warn.length ? `<small style="display:block;color:#e0a030">⚠️ ${esc(r.warn.join(' / '))}</small>` : ''}</label>`;
+    }).join('');
+  tiSync();
+}
+function tiSync() {
+  const boxes = [...document.querySelectorAll('#ti-preview [data-ti]')];
+  boxes.forEach((el, i) => {   // 親を外した子は追加しない
+    const par = _ti.rows[i].parent;
+    el.disabled = !!par && !boxes[_ti.rows.indexOf(par)].checked;
+  });
+  const n = boxes.filter(el => el.checked && !el.disabled).length;
+  const btn = document.getElementById('ti-run');
+  btn.disabled = !n; btn.textContent = n ? `${n}件を追加する` : '追加する';
+}
+function tiApply() {
+  const p = _ti && getProject(_ti.pid);
+  if (!p) return;
+  if (_isNewerSchema(p)) { _warnReadonly(); return; }
+  const picked = [...document.querySelectorAll('#ti-preview [data-ti]')].filter(el => el.checked && !el.disabled).map(el => _ti.rows[+el.dataset.ti]);
+  const makeMs = !!(document.getElementById('ti-newms') || {}).checked;
+  const me = getMyName() || '', ids = new Map(), added = [];
+  if (!p.milestones) p.milestones = [];
+  picked.forEach(r => {
+    let ms = r.milestone ? p.milestones.find(m => m.name === r.milestone) : null;
+    if (!ms && r.milestone && makeMs) p.milestones.push(ms = { id: uid(), name: r.milestone, startDate: '', endDate: '', description: '', color: '#4f8eff' });
+    const fields = {
+      title: r.title, description: r.description, assignee: r.assignee, startDate: r.startDate, dueDate: r.dueDate,
+      priority: r.priority, storyPoints: r.storyPoints, estimatedHours: r.estimatedHours, labels: r.labels,
+      milestoneId: ms ? ms.id : null, creator: me, createdAtTime: new Date().toISOString(), likes: [], bookmarks: [],
+      checklist: r.checklist.map(text => ({ id: uid(), text, done: false, checked: false })),
+    };
+    if (r.parent) fields.parentId = ids.get(r.parent);
+    const task = window.TaskFlow.createTask(_ti.pid, fields);
+    ids.set(r, task.id); added.push(task);
+  });
+  closeModal('task-import-modal');
+  autoSave(_ti.pid); renderCurrentView(); renderSidebar(); updateFilters();
+  added.forEach(task => window.TaskFlow.emit('task-create', { task, project: p }));
+  toast(`${added.length}件のタスクを追加しました`, 'success');
 }
 
 function saveNewTask(){
