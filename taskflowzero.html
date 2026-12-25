@@ -141,6 +141,8 @@ html.light .today-line{background:rgba(37,99,235,.7)}
 html.light .inazuma-svg polyline{opacity:.9}
 html.light #file-loader{background:var(--bg)}
 html.light .modal{box-shadow:0 8px 32px rgba(0,0,0,.18)}
+/* スキン適用時は、固定の青をアクセント色に合わせる（スキン側で上書き可） */
+html.tfz-skin{--tint:var(--accent);--line:var(--border2);--row-hover:color-mix(in srgb,var(--accent) 9%,var(--surface));--row-group:color-mix(in srgb,var(--accent) 14%,var(--surface));--row-group-hover:color-mix(in srgb,var(--accent) 24%,var(--surface));--row-group-text:var(--accent2)}
 /* theme toggle btn */
 #theme-toggle{background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:5px 10px;border-radius:var(--radius);font-size:13px;cursor:pointer;transition:all .15s;font-family:inherit;display:flex;align-items:center;gap:5px;white-space:nowrap;flex-shrink:0}
 #theme-toggle:hover{background:var(--surface3)}
@@ -160,11 +162,11 @@ html.light .modal{box-shadow:0 8px 32px rgba(0,0,0,.18)}
 #file-loader.auto-opening>#auto-open-msg{display:flex}
 .plugin-drop-zone.loading{pointer-events:none;opacity:.6}
 .plugin-drop-zone{border:2px dashed var(--border);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);font-size:13px;transition:all .15s;cursor:pointer}
-.plugin-drop-zone.dragover{border-color:var(--accent);background:rgba(79,142,255,.07);color:var(--accent)}
+.plugin-drop-zone.dragover{border-color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 7%,transparent);color:var(--accent)}
 .plugin-list-item{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);cursor:grab;transition:all .15s;user-select:none}
 .plugin-list-item:hover{background:var(--surface2)}
 .plugin-list-item.dragging{opacity:.4}
-.plugin-list-item.drag-over{border-color:var(--accent);background:rgba(79,142,255,.07)}
+.plugin-list-item.drag-over{border-color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 7%,transparent)}
 .plugin-drag-handle{color:var(--muted);font-size:14px;flex-shrink:0}
 /* v1.3.1: 右側は「設定アイコン → バージョン → 削除」の順。設定がないプラグインも列がずれないよう、アイコンの幅だけ空ける */
 .plugin-cfg-slot{width:28px;height:28px;flex-shrink:0}
@@ -238,15 +240,15 @@ html.mobile-mode #timer-banner,html.mobile-mode #timer-panel-btn{display:none !i
 .sidebar-label{font-size:10px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:var(--muted);padding:0 8px;margin-bottom:6px}
 .sidebar-item{display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:var(--radius);cursor:pointer;font-size:13px;color:var(--muted);transition:all .15s;position:relative}
 .sidebar-item:hover{background:var(--surface2);color:var(--text)}
-.sidebar-item.active{background:rgba(79,142,255,.15);color:var(--accent2)}
+.sidebar-item.active{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent2)}
 .sidebar-item .proj-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
 .sidebar-item .proj-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sidebar-item .task-count{font-family:'JetBrains Mono',monospace;font-size:10px;background:var(--surface3);padding:1px 6px;border-radius:10px}
-.sidebar-item .mention-count{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(79,142,255,.25);color:var(--accent2);padding:1px 6px;border-radius:10px;font-weight:700}
+.sidebar-item .mention-count{font-family:'JetBrains Mono',monospace;font-size:10px;background:color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent);color:var(--accent2);padding:1px 6px;border-radius:10px;font-weight:700}
 .sidebar-badge-wrap{display:flex;gap:4px;align-items:center;margin-left:auto}
 html.mobile-mode #sidebar-tooltip{display:none!important}
 #sidebar-tooltip{position:fixed;background:var(--surface3);color:var(--text);font-size:12px;white-space:nowrap;padding:5px 10px;border-radius:6px;border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.35);pointer-events:none;opacity:0;transform:translateX(-4px);transition:opacity .18s ease,transform .18s ease;z-index:99999}
-.sb-badge-mention{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(79,142,255,.25);color:var(--accent2);padding:1px 6px;border-radius:10px;font-weight:700}
+.sb-badge-mention{font-family:'JetBrains Mono',monospace;font-size:10px;background:color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent);color:var(--accent2);padding:1px 6px;border-radius:10px;font-weight:700}
 .sb-badge-task{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(34,197,94,.2);color:var(--green);padding:1px 6px;border-radius:10px;font-weight:700}
 .sb-badge-warn{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(239,68,68,.2);color:var(--red);padding:1px 6px;border-radius:10px;font-weight:700}
 @keyframes pulseAttention{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.45)}50%{box-shadow:0 0 0 5px rgba(239,68,68,0)}}
@@ -312,8 +314,8 @@ th.sortable.sort-desc::after{content:' ↓'}
 .activity-timeline-text{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;line-height:1.4}
 .activity-timeline-untimed-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:8px 12px;margin-bottom:6px;cursor:pointer;font-size:12px;display:flex;align-items:center;gap:8px;transition:all .15s}
 .activity-timeline-untimed-item:hover{border-color:var(--border2);background:var(--surface2)}
-#btn-new-project{margin:8px 12px 16px;padding:8px;background:rgba(79,142,255,.1);border:1px dashed rgba(79,142,255,.3);border-radius:var(--radius);color:var(--accent);font-size:12px;cursor:pointer;text-align:center;transition:all .15s}
-#btn-new-project:hover{background:rgba(79,142,255,.2);border-color:rgba(79,142,255,.6)}
+#btn-new-project{margin:8px 12px 16px;padding:8px;background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);border:1px dashed color-mix(in srgb,var(--tint,#4f8eff) 30%,transparent);border-radius:var(--radius);color:var(--accent);font-size:12px;cursor:pointer;text-align:center;transition:all .15s}
+#btn-new-project:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 20%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 60%,transparent)}
 
 /* FILE LOADER */
 #file-loader{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:flex-start;z-index:1000;flex-direction:column;gap:32px;overflow-y:auto;padding:40px 0}
@@ -321,11 +323,11 @@ th.sortable.sort-desc::after{content:' ↓'}
 .loader-title{font-family:'Outfit',sans-serif;font-size:28px;font-weight:700;color:var(--accent2);margin-bottom:8px}
 .loader-subtitle{font-size:13px;color:var(--muted);line-height:1.6;margin-bottom:24px}
 .loader-btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
-.welcome-info{background:rgba(79,142,255,.08);border:1px solid rgba(79,142,255,.2);border-radius:8px;padding:16px 20px;font-size:12px;line-height:1.7;color:var(--muted);max-width:500px}
+.welcome-info{background:color-mix(in srgb,var(--tint,#4f8eff) 8%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 20%,transparent);border-radius:8px;padding:16px 20px;font-size:12px;line-height:1.7;color:var(--muted);max-width:500px}
 .welcome-info strong{color:var(--accent2)}
-@keyframes tfz-pulse{0%,100%{box-shadow:0 0 0 0 rgba(79,142,255,.5);border-color:var(--accent)}50%{box-shadow:0 0 0 6px rgba(79,142,255,0);border-color:rgba(79,142,255,.4)}}
-@keyframes tfz-pulse-btn{0%,100%{box-shadow:0 0 0 0 rgba(79,142,255,.6)}50%{box-shadow:0 0 0 8px rgba(79,142,255,0)}}
-.hash-folder-banner{background:rgba(79,142,255,.12);border:1px solid rgba(79,142,255,.35);border-radius:8px;padding:12px 18px;font-size:13px;color:var(--accent2);display:flex;align-items:center;gap:10px;max-width:480px;width:100%;box-sizing:border-box;text-align:left}
+@keyframes tfz-pulse{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tint,#4f8eff) 50%,transparent);border-color:var(--accent)}50%{box-shadow:0 0 0 6px rgba(79,142,255,0);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent)}}
+@keyframes tfz-pulse-btn{0%,100%{box-shadow:0 0 0 0 color-mix(in srgb,var(--tint,#4f8eff) 60%,transparent)}50%{box-shadow:0 0 0 8px rgba(79,142,255,0)}}
+.hash-folder-banner{background:color-mix(in srgb,var(--tint,#4f8eff) 12%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 35%,transparent);border-radius:8px;padding:12px 18px;font-size:13px;color:var(--accent2);display:flex;align-items:center;gap:10px;max-width:480px;width:100%;box-sizing:border-box;text-align:left}
 .hash-folder-banner strong{color:var(--accent)}
 .folder-history-item.hash-target{animation:tfz-pulse 1.4s ease-in-out infinite;border-color:var(--accent)}
 .btn-hash-pulse{animation:tfz-pulse-btn 1.4s ease-in-out infinite}
@@ -418,10 +420,10 @@ button.filter-select:hover{background:var(--surface3)}
 .list-table th:nth-child(2){min-width:300px}
 .list-table td.due-cell{white-space:nowrap}
 .list-table th{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);padding:8px 12px;text-align:left;border-bottom:1px solid var(--border);background:var(--surface);position:sticky;top:0;z-index:9}
-.list-table td{padding:9px 12px;border-bottom:1px solid rgba(42,53,80,.5);font-size:13px;vertical-align:middle}
+.list-table td{padding:9px 12px;border-bottom:1px solid color-mix(in srgb,var(--line,#2a3550) 50%,transparent);font-size:13px;vertical-align:middle}
 .list-table tr{cursor:pointer;transition:background .1s}
 .list-table tr:hover td{background:var(--surface2)}
-html.light .list-table tbody tr:hover td{background:#dce6f5}
+html.light .list-table tbody tr:hover td{background:var(--row-hover,#dce6f5)}
 .list-table tr:last-child td{border-bottom:none}
 .task-num-cell{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);white-space:nowrap;padding-left:24px!important;width:60px}
 .status-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:10px;font-size:11px;font-weight:600;white-space:nowrap}
@@ -446,8 +448,8 @@ html.light .list-table tbody tr:hover td{background:#dce6f5}
 .my-tasks-group-row td{padding:9px 8px 6px;font-size:12px;font-weight:700;color:var(--muted);background:var(--surface2);border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
 .my-tasks-group-row.overdue td{color:var(--red)}
 .my-tasks-group-row.today td{color:var(--orange)}
-html.light .my-tasks-group-row td{background:#dbeafe;color:#1e40af}
-html.light .my-tasks-group-row:hover td{background:#bfdbfe}
+html.light .my-tasks-group-row td{background:var(--row-group,#dbeafe);color:var(--row-group-text,#1e40af)}
+html.light .my-tasks-group-row:hover td{background:var(--row-group-hover,#bfdbfe)}
 html.light .my-tasks-group-row.overdue td{color:var(--red)}
 html.light .my-tasks-group-row.today td{color:var(--orange)}
 .col-sum{font-size:11px;color:var(--muted);padding:0 4px 6px;min-height:14px;font-family:'JetBrains Mono',monospace}
@@ -484,7 +486,7 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .pm-cands-row{display:flex;flex-wrap:wrap;gap:6px}
 .pm-cand{font-size:11px;padding:2px 10px;border-radius:12px;border:1px solid var(--border2);color:var(--muted);cursor:pointer;user-select:none;transition:all .12s}
 .pm-cand:hover{border-color:var(--accent);color:var(--text)}
-.pm-cand.on{background:rgba(79,142,255,.15);border-color:var(--accent);color:var(--accent)}
+.pm-cand.on{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:var(--accent);color:var(--accent)}
 /* v1.5.0: 親子タスク */
 .gantt-summary{position:absolute;top:50%;transform:translateY(-50%);height:8px;background:var(--c,#4f8eff);opacity:.85;z-index:1;cursor:pointer}
 .gantt-summary::before,.gantt-summary::after{content:'';position:absolute;top:100%;width:0;height:0}
@@ -497,7 +499,7 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .pf-title{font-size:11px;color:var(--muted);font-weight:600;letter-spacing:.04em;margin-bottom:10px}
 .pf-node{border:1px solid var(--border);border-radius:8px;padding:8px 10px;background:var(--surface2);cursor:pointer;transition:border-color .15s,background .15s}
 .pf-node:hover{border-color:var(--accent)}
-.pf-node.pf-current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:rgba(79,142,255,.10);cursor:default}
+.pf-node.pf-current{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent) inset;background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);cursor:default}
 .pf-node.pf-done .pf-name{color:var(--muted);text-decoration:line-through}
 .pf-top{display:flex;align-items:center;gap:6px;font-size:10px}
 .pf-num{font-family:'JetBrains Mono',monospace;color:var(--muted)}
@@ -516,7 +518,7 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .tp-toggle{cursor:pointer;color:var(--muted);font-size:10px;width:14px;display:inline-block;text-align:center;user-select:none;flex-shrink:0}
 .tp-toggle:hover{color:var(--accent)}
 .tp-child-mark{color:var(--muted);font-size:11px;flex-shrink:0}
-.tp-chip{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent);background:rgba(79,142,255,.12);border:1px solid rgba(79,142,255,.3);border-radius:4px;padding:0 6px;white-space:nowrap;flex-shrink:0}
+.tp-chip{font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 12%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 30%,transparent);border-radius:4px;padding:0 6px;white-space:nowrap;flex-shrink:0}
 .tp-chip.done{color:var(--green);background:rgba(34,197,94,.12);border-color:rgba(34,197,94,.3)}
 .tp-minibar{display:inline-block;width:44px;height:5px;background:var(--surface2);border:1px solid var(--border);border-radius:3px;overflow:hidden;vertical-align:middle;flex-shrink:0}
 .tp-minibar i{display:block;height:100%;background:var(--accent)}
@@ -544,7 +546,7 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .hier-picker-item:hover{background:var(--surface)}
 .hier-add-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
 .hier-add-row .checklist-add-input{flex:1;min-width:160px}
-.list-ms-group-row.list-ms-drag-over td{background:rgba(79,142,255,.18) !important;outline:2px solid rgba(79,142,255,.35);outline-offset:-1px}
+.list-ms-group-row.list-ms-drag-over td{background:color-mix(in srgb,var(--tint,#4f8eff) 18%,transparent) !important;outline:2px solid color-mix(in srgb,var(--tint,#4f8eff) 35%,transparent);outline-offset:-1px}
 
 /* ── KANBAN ── */
 #kanban-view{flex:1;overflow-x:auto;overflow-y:hidden;padding:20px 24px;display:flex;gap:16px;align-items:flex-start}
@@ -554,7 +556,7 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .col-label{font-size:12px;font-weight:600;flex:1}
 .col-count{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted);background:var(--surface3);padding:1px 7px;border-radius:10px}
 .kanban-cards{display:flex;flex-direction:column;gap:8px;min-height:80px;padding:4px;border-radius:var(--radius);border:1px dashed transparent;transition:all .15s;flex:1;overflow-y:auto}
-.kanban-cards.drag-over{background:rgba(79,142,255,.05);border-color:rgba(79,142,255,.3)}
+.kanban-cards.drag-over{background:color-mix(in srgb,var(--tint,#4f8eff) 5%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 30%,transparent)}
 .task-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px;cursor:pointer;transition:all .15s;position:relative}
 .task-card.priority-high{background:linear-gradient(135deg, color-mix(in srgb, var(--red) 22%, var(--surface)), color-mix(in srgb, var(--red) 5%, var(--surface)))}
 .task-card.priority-low{background:linear-gradient(135deg, color-mix(in srgb, var(--muted) 24%, var(--surface)), color-mix(in srgb, var(--muted) 5%, var(--surface)))}
@@ -566,20 +568,20 @@ html.mobile-mode .list-table td.qd-cell{background:var(--bg)}
 .task-number{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;margin-top:2px}
 .task-title-text{font-size:13px;font-weight:500;line-height:1.4;flex:1}
 .task-card-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
-.task-points{font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(79,142,255,.15);color:var(--accent);padding:1px 6px;border-radius:4px}
+.task-points{font-family:'JetBrains Mono',monospace;font-size:10px;background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent);padding:1px 6px;border-radius:4px}
 .task-due{font-size:10px;color:var(--muted);display:flex;align-items:center;gap:3px}
 .task-due.overdue{color:var(--red)}
 .task-due.soon{color:var(--yellow)}
 .task-assignee{margin-left:auto;width:22px;height:22px;border-radius:50%;background:var(--surface3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:600;color:var(--accent2)}
 .task-ms-tag{font-size:10px;padding:1px 6px;border-radius:3px;font-weight:500;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .btn-add-task{padding:7px 10px;background:transparent;border:1px dashed var(--border);border-radius:var(--radius);color:var(--muted);font-size:12px;cursor:pointer;text-align:center;transition:all .15s;width:100%}
-.btn-add-task:hover{border-color:var(--accent);color:var(--accent);background:rgba(79,142,255,.05)}
+.btn-add-task:hover{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 5%,transparent)}
 
 /* ── v1.5.4: カンバン「親でまとめる」（親ごとの横レーン） ── */
 .kb-only,.kb-grp-only{display:none}
 html[data-view="kanban"]:not(.mobile-mode) .kb-only{display:inline-block}
 html[data-view="kanban"]:not(.mobile-mode).kb-grouped .kb-grp-only{display:inline-block}
-.btn.kg-on{border-color:var(--accent);color:var(--accent);background:rgba(79,142,255,.12)}
+.btn.kg-on{border-color:var(--accent);color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 12%,transparent)}
 #kanban-lanes{display:none}
 #kanban-view.kanban-grouped > .kanban-col{display:none}
 #kanban-view.kanban-grouped > #kanban-lanes{display:block;flex:1;min-width:0;align-self:stretch;overflow:auto}
@@ -623,20 +625,20 @@ html[data-view="kanban"]:not(.mobile-mode).kb-grouped .kb-grp-only{display:inlin
 .gantt-months-row{display:flex;height:26px;border-bottom:1px solid var(--border);background:var(--surface2)}
 .gantt-month-cell{border-right:1px solid var(--border);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--muted);padding:0 8px;white-space:nowrap;background:var(--surface2)}
 .gantt-days-row{display:flex;height:26px;background:var(--surface2)}
-.gantt-day-cell{border-right:1px solid rgba(42,53,80,.4);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);flex-shrink:0;font-family:'JetBrains Mono',monospace;background:var(--surface2)}
+.gantt-day-cell{border-right:1px solid color-mix(in srgb,var(--line,#2a3550) 40%,transparent);display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted);flex-shrink:0;font-family:'JetBrains Mono',monospace;background:var(--surface2)}
 .gantt-day-cell.saturday{background:rgba(59,130,246,.14);color:#8fb8ff}
 .gantt-day-cell.sunday{background:rgba(239,68,68,.14);color:#ff9f9f}
 .gantt-day-cell.holiday{background:rgba(239,68,68,.14);color:#ff9f9f}
 html.light .gantt-day-cell.saturday{background:rgba(59,130,246,.16);color:#1d4ed8}
 html.light .gantt-day-cell.sunday{background:rgba(239,68,68,.16);color:#b91c1c}
 html.light .gantt-day-cell.holiday{background:rgba(239,68,68,.16);color:#b91c1c}
-.gantt-day-cell.today-header{background:rgba(79,142,255,.15);color:var(--accent);font-weight:700}
+.gantt-day-cell.today-header{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent);font-weight:700}
 .gantt-rows{position:relative}
 .gantt-left-rows{overflow:hidden;flex:1}
-.gantt-row{display:flex;align-items:center;border-bottom:1px solid rgba(42,53,80,.4);position:relative}
+.gantt-row{display:flex;align-items:center;border-bottom:1px solid color-mix(in srgb,var(--line,#2a3550) 40%,transparent);position:relative}
 .gantt-row.milestone-row{background:var(--surface2)}
 .gantt-row.task-row{background:var(--surface);padding-left:16px}
-.gantt-row.task-row:hover{background:rgba(79,142,255,.04);cursor:pointer}
+.gantt-row.task-row:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 4%,transparent);cursor:pointer}
 .gantt-left-cell{width:260px;flex-shrink:0;border-right:1px solid var(--border);padding:0 12px;display:flex;align-items:center;gap:8px;font-size:12px;overflow:hidden;white-space:nowrap;height:40px}
 .gantt-left-cell.ms{font-weight:600;font-size:13px}
 .gantt-left-cell.task{font-size:12px;color:var(--muted)}
@@ -657,7 +659,7 @@ html.light .gantt-day-cell.holiday{background:rgba(239,68,68,.16);color:#b91c1c}
   html:not(.mobile-mode) .gantt-today-btn{margin-left:auto}
   html:not(.mobile-mode) #gqe-toggle-btn{margin-left:0}
 }
-.gqe-hintbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:6px 24px;border-bottom:1px solid var(--border);background:rgba(79,142,255,.07);font-size:11px;color:var(--muted);flex-shrink:0}
+.gqe-hintbar{display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap;padding:6px 24px;border-bottom:1px solid var(--border);background:color-mix(in srgb,var(--tint,#4f8eff) 7%,transparent);font-size:11px;color:var(--muted);flex-shrink:0}
 .gqe-h{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
 .gqe-h kbd{font-family:'JetBrains Mono',monospace;font-size:10px;padding:1px 5px;border:1px solid var(--border2);border-bottom-width:2px;border-radius:4px;background:var(--surface);color:var(--text)}
 #gantt-container.gqe-on #gantt-left{width:540px}
@@ -668,10 +670,10 @@ html.light .gantt-day-cell.holiday{background:rgba(239,68,68,.16);color:#b91c1c}
 .gqe-headcols{display:none;gap:8px;margin-left:auto;text-align:center}
 #gantt-container.gqe-on .gqe-headcols{display:flex}
 .gqe-headcols span{flex:none}
-.gqe-draft-row{background:rgba(79,142,255,.07) !important}
+.gqe-draft-row{background:color-mix(in srgb,var(--tint,#4f8eff) 7%,transparent) !important}
 .gqe-in{background:transparent;border:1px solid transparent;border-radius:4px;color:var(--text);font-family:inherit;font-size:12px;padding:3px 6px;height:26px;min-width:0;outline:none;box-sizing:border-box}
 .gqe-in:hover{border-color:var(--border)}
-.gqe-in:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px rgba(79,142,255,.18)}
+.gqe-in:focus{border-color:var(--accent);background:var(--surface);box-shadow:0 0 0 2px color-mix(in srgb,var(--tint,#4f8eff) 18%,transparent)}
 .gqe-in::placeholder{color:var(--muted);opacity:.65}
 .gqe-name{flex:1}
 .gqe-msname{font-weight:600;font-size:13px}
@@ -693,7 +695,7 @@ html.mobile-mode #gqe-toggle-btn,html.mobile-mode #gqe-hintbar{display:none !imp
 .gantt-right-cell{flex:1;position:relative;height:40px}
 .gantt-bar{position:absolute;top:50%;transform:translateY(-50%);border-radius:4px;cursor:default;transition:none;display:flex;align-items:center;padding:0 8px;font-size:10px;font-weight:600;overflow:visible;white-space:nowrap;box-shadow:0 2px 6px rgba(0,0,0,.3);user-select:none}
 .gantt-bar:hover{opacity:.9}
-.gantt-bar-ghost{background:rgba(79,142,255,.55);border:1px dashed #fff;pointer-events:none;height:16px;top:50%;transform:translateY(-50%)}
+.gantt-bar-ghost{background:color-mix(in srgb,var(--tint,#4f8eff) 55%,transparent);border:1px dashed #fff;pointer-events:none;height:16px;top:50%;transform:translateY(-50%)}
 .gantt-bar.ms-bar{height:24px;z-index:2}
 .gantt-bar.task-bar{height:16px;border-radius:2px;font-size:9px;z-index:1}
 .gantt-bar .bar-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;pointer-events:none;position:relative;z-index:1}
@@ -705,7 +707,7 @@ html.mobile-mode #gqe-toggle-btn,html.mobile-mode #gqe-hintbar{display:none !imp
 .bar-drag-c:active{cursor:grabbing}
 #gantt-drag-tooltip{position:fixed;background:var(--surface2);border:1px solid var(--accent);border-radius:var(--radius);padding:5px 10px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--text);z-index:9999;pointer-events:none;display:none;white-space:nowrap;box-shadow:var(--shadow)}
 .gantt-progress{position:absolute;left:0;top:0;bottom:0;border-radius:inherit;opacity:.35;pointer-events:none}
-.today-line{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:rgba(79,142,255,.7);z-index:15;pointer-events:none}
+.today-line{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:color-mix(in srgb,var(--tint,#4f8eff) 70%,transparent);z-index:15;pointer-events:none}
 .today-line::after{content:'今日';position:absolute;top:-1px;left:4px;font-size:9px;color:var(--accent);font-weight:700;white-space:nowrap;font-family:'JetBrains Mono',monospace}
 .inazuma-svg{position:absolute;top:0;left:0;pointer-events:none;z-index:14}
 .gantt-grid-line{position:absolute;top:0;bottom:0;width:1px;background:rgba(42,53,80,.3);pointer-events:none}
@@ -720,7 +722,7 @@ td.date-invalid-cell{color:var(--red)!important;box-shadow:inset 0 0 0 1px var(-
 .gantt-bar.date-invalid-bar{background:rgba(239,68,68,.12)!important;border:2px dashed var(--red);color:var(--red);box-shadow:none;cursor:pointer;opacity:1!important}
 /* v1.2.4: ガントのイベント行（日付ヘッダーの下に固定表示） */
 .gantt-event-row{position:relative;height:30px;border-bottom:1px solid var(--border);background:var(--surface2);overflow:hidden;cursor:cell}
-.gantt-event-today{position:absolute;top:0;bottom:0;width:2px;background:rgba(79,142,255,.7);pointer-events:none}
+.gantt-event-today{position:absolute;top:0;bottom:0;width:2px;background:color-mix(in srgb,var(--tint,#4f8eff) 70%,transparent);pointer-events:none}
 .gantt-event-mk{position:absolute;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;transform:rotate(45deg);border:1px solid rgba(0,0,0,.35);box-sizing:border-box;cursor:pointer;z-index:2}
 .gantt-event-mk:hover{outline:2px solid var(--accent);z-index:3}
 .gantt-event-lbl{position:absolute;top:50%;transform:translateY(-50%);font-size:10px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none;z-index:1}
@@ -746,7 +748,7 @@ html.light .gantt-col-stripe.holiday{background:rgba(239,68,68,.12)}
 #task-panel.open{transform:translateX(0)}
 #task-panel.resizing{transition:none;user-select:none}
 #panel-resize-handle{position:absolute;left:0;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:20;background:transparent;transition:background .15s}
-#panel-resize-handle:hover{background:rgba(79,142,255,.25)}
+#panel-resize-handle:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent)}
 #panel-backdrop{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:499;display:none;backdrop-filter:blur(2px)}
 #panel-backdrop.show{display:block}
 .panel-header{padding:14px 20px 14px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;flex-shrink:0}
@@ -759,7 +761,7 @@ html.light .gantt-col-stripe.holiday{background:rgba(239,68,68,.12)}
 .status-popup-item:hover{opacity:.75}
 .panel-task-number{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
 .panel-url-copy{background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:11px;padding:3px 8px;border-radius:4px;font-family:'JetBrains Mono',monospace;transition:all .15s;white-space:nowrap}
-.panel-url-copy:hover{background:rgba(79,142,255,.12);border-color:rgba(79,142,255,.4);color:var(--accent)}
+.panel-url-copy:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 12%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent)}
 .panel-url-copy.copied{background:rgba(16,185,129,.12);border-color:rgba(16,185,129,.4);color:var(--green)}
 .panel-like-btn{background:none;border:1px solid var(--border);color:var(--muted);cursor:pointer;font-size:12px;padding:3px 8px;border-radius:4px;transition:all .15s;white-space:nowrap;display:inline-flex;align-items:center;gap:5px}
 .panel-like-btn:hover{background:rgba(255,90,120,.1);border-color:rgba(255,90,120,.35)}
@@ -799,7 +801,7 @@ html.light .gantt-col-stripe.holiday{background:rgba(239,68,68,.12)}
 .panel-assignee-menu{position:fixed;z-index:700;min-width:160px;max-width:260px;max-height:260px;overflow-y:auto;background:var(--surface);border:1px solid var(--border2);border-radius:8px;box-shadow:0 8px 24px rgba(0,0,0,.35);padding:4px}
 .pam-item{display:flex;align-items:center;gap:8px;width:100%;background:none;border:none;color:var(--text);font-size:12px;font-family:inherit;text-align:left;padding:6px 8px;border-radius:5px;cursor:pointer}
 .pam-item:hover{background:var(--surface2)}
-.pam-item.active{background:rgba(79,142,255,.15);color:var(--accent2);font-weight:600}
+.pam-item.active{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent2);font-weight:600}
 .pam-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .panel-title-sticky.scrolled .panel-title-assignee,
 .panel-title-sticky.meta-collapsed .panel-title-assignee{display:flex;opacity:1}
@@ -808,8 +810,8 @@ html.light .gantt-col-stripe.holiday{background:rgba(239,68,68,.12)}
 /* ── META ACCORDION ── */
 .panel-meta-toggle{display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none;padding:4px 8px;margin:0 0 6px 0;font-size:11px;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;border-radius:6px;border:1px solid transparent;transition:background .15s,border-color .15s,color .15s}
 .panel-meta-toggle:hover{color:var(--text)}
-.panel-meta-toggle.collapsed{background:rgba(79,142,255,.15);border-color:rgba(79,142,255,.4);color:var(--accent2)}
-.panel-meta-toggle.collapsed:hover{background:rgba(79,142,255,.22);color:var(--accent2)}
+.panel-meta-toggle.collapsed{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent2)}
+.panel-meta-toggle.collapsed:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 22%,transparent);color:var(--accent2)}
 .panel-meta-toggle-icon{font-size:11px;transition:transform .2s ease}
 .panel-meta-toggle.collapsed .panel-meta-toggle-icon{transform:rotate(-90deg)}
 .panel-meta-wrap{display:grid;grid-template-rows:1fr;transition:grid-template-rows .25s ease,margin-bottom .25s ease;margin-bottom:20px}
@@ -877,39 +879,39 @@ html.light .meta-input[type="date"]::-webkit-calendar-picker-indicator,html.ligh
 .section-title-line{flex:1;height:1px;background:var(--border)}
 .md-toolbar{display:flex;gap:4px;margin-bottom:6px;align-items:center;flex-wrap:wrap}
 .md-btn{background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:11px;font-weight:600;padding:3px 8px;border-radius:4px;cursor:pointer;transition:all .15s;font-family:'JetBrains Mono',monospace}
-.md-btn:hover,.md-btn.active{background:rgba(79,142,255,.15);border-color:rgba(79,142,255,.4);color:var(--accent2)}
+.md-btn:hover,.md-btn.active{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent2)}
 .md-btn-fmt{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:12px;padding:3px 7px;border-radius:4px;cursor:pointer;transition:all .15s;line-height:1.3}
-.md-btn-fmt:hover{background:rgba(79,142,255,.15);border-color:rgba(79,142,255,.4);color:var(--accent2)}
+.md-btn-fmt:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent2)}
 #mention-popup{position:fixed;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.4);z-index:9000;min-width:160px;max-width:260px;max-height:200px;overflow-y:auto;display:none}
 .mention-item{padding:7px 12px;font-size:13px;cursor:pointer;display:flex;align-items:center;gap:8px;color:var(--text)}
-.mention-item:hover,.mention-item.active{background:rgba(79,142,255,.15);color:var(--accent2)}
+.mention-item:hover,.mention-item.active{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent2)}
 .mention-item .mention-avatar{width:22px;height:22px;border-radius:50%;background:var(--surface3);display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--accent2);flex-shrink:0}
 .mention-badge{display:inline-block;background:rgba(122,167,255,.18);color:var(--accent2);border:1px solid rgba(122,167,255,.35);border-radius:4px;padding:0 5px;font-size:.9em;font-weight:600;white-space:nowrap}
 .tfz-file-icon{display:inline-block;margin-right:3px}
 .ext-link-icon{display:inline-block;margin-right:2px;font-size:.85em;opacity:.75}
 .my-tasks-row{cursor:pointer;transition:background .1s}
 .my-tasks-row:hover td{background:var(--surface2)}
-html.light .my-tasks-row:hover td{background:#dce6f5}
+html.light .my-tasks-row:hover td{background:var(--row-hover,#dce6f5)}
 .md-toolbar-sep{width:1px;height:14px;background:var(--border);margin:0 2px;flex-shrink:0}
 #md-table-picker{position:fixed;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.4);z-index:9100;padding:8px;display:none;flex-direction:column;align-items:center;gap:6px}
 #md-code-picker{position:fixed;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.4);z-index:9100;padding:8px;display:none;flex-direction:column;gap:6px;min-width:220px}
 #md-code-picker-title{font-size:11px;color:var(--muted);padding-bottom:2px;border-bottom:1px solid var(--border)}
 #md-code-picker-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}
 .md-cp-lang{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:11px;padding:3px 6px;border-radius:4px;cursor:pointer;text-align:center;transition:all .12s;white-space:nowrap}
-.md-cp-lang:hover{background:rgba(79,142,255,.15);border-color:rgba(79,142,255,.4);color:var(--accent2)}
+.md-cp-lang:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent2)}
 #md-table-picker-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:3px}
 .md-tp-cell{width:18px;height:18px;border-radius:3px;background:var(--surface2);border:1px solid var(--border);cursor:pointer;transition:background .08s,border-color .08s}
-.md-tp-cell.active{background:rgba(79,142,255,.35);border-color:rgba(79,142,255,.7)}
+.md-tp-cell.active{background:color-mix(in srgb,var(--tint,#4f8eff) 35%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 70%,transparent)}
 #md-table-picker-label{font-size:11px;color:var(--muted);height:14px}
 textarea.tab-released{outline:2px dashed var(--yellow) !important;outline-offset:-2px}
 #md-table-conv-picker{position:fixed;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,.4);z-index:9100;padding:8px;display:none;flex-direction:column;gap:5px;min-width:180px}
 #md-table-conv-title{font-size:11px;color:var(--muted);padding-bottom:3px;border-bottom:1px solid var(--border)}
 .md-tc-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:12px;padding:5px 10px;border-radius:4px;cursor:pointer;text-align:left;white-space:nowrap;transition:all .12s}
-.md-tc-btn:hover{background:rgba(79,142,255,.15);border-color:rgba(79,142,255,.4);color:var(--accent2)}
+.md-tc-btn:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent2)}
 .desc-textarea{width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-family:'JetBrains Mono',monospace;font-size:12px;line-height:1.6;padding:12px;resize:vertical;min-height:200px;outline:none;transition:border-color .15s}
 .desc-textarea:focus{border-color:var(--accent)}
-.desc-textarea.md-dragover,.comment-text-input.md-dragover,.form-textarea.md-dragover{border-color:var(--accent);background:rgba(79,142,255,.06);outline:2px dashed var(--accent);outline-offset:-2px}
-#wiki-textarea.md-dragover{outline:3px dashed var(--accent);outline-offset:-3px;background:rgba(79,142,255,.05)}
+.desc-textarea.md-dragover,.comment-text-input.md-dragover,.form-textarea.md-dragover{border-color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 6%,transparent);outline:2px dashed var(--accent);outline-offset:-2px}
+#wiki-textarea.md-dragover{outline:3px dashed var(--accent);outline-offset:-3px;background:color-mix(in srgb,var(--tint,#4f8eff) 5%,transparent)}
 .md-preview{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px 16px;min-height:40px;display:none;font-size:13px;line-height:1.7;overflow-y:visible;height:auto}
 .md-preview h1,.md-preview h2,.md-preview h3{color:var(--text);margin:12px 0 6px;font-family:'Outfit',sans-serif}
 .md-preview h1{font-size:20px}.md-preview h2{font-size:17px}.md-preview h3{font-size:15px}
@@ -945,8 +947,8 @@ html.light .hljs-tag{color:var(--text)}
 .md-preview li{margin-bottom:4px}
 .md-preview blockquote{border-left:3px solid var(--accent);padding:4px 12px;margin:8px 0;color:var(--muted)}
 .md-preview a{color:var(--accent2)}
-.task-ref-link{display:inline-flex;align-items:center;background:rgba(79,142,255,.12);border:1px solid rgba(79,142,255,.3);color:var(--accent);border-radius:4px;padding:0 6px;font-size:11px;font-family:'JetBrains Mono',monospace;cursor:pointer;text-decoration:none;transition:all .15s;vertical-align:middle;line-height:1.6}
-.task-ref-link:hover{background:rgba(79,142,255,.25);border-color:var(--accent);color:var(--accent2)}
+.task-ref-link{display:inline-flex;align-items:center;background:color-mix(in srgb,var(--tint,#4f8eff) 12%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 30%,transparent);color:var(--accent);border-radius:4px;padding:0 6px;font-size:11px;font-family:'JetBrains Mono',monospace;cursor:pointer;text-decoration:none;transition:all .15s;vertical-align:middle;line-height:1.6}
+.task-ref-link:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent);border-color:var(--accent);color:var(--accent2)}
 .task-ref-link.not-found{background:rgba(107,127,168,.1);border-color:var(--border);color:var(--muted);cursor:default}
 .md-preview table{border-collapse:collapse;width:100%;margin:8px 0;font-size:12px}
 .md-preview th,.md-preview td{border:1px solid var(--border);padding:6px 10px;text-align:left}
@@ -987,7 +989,7 @@ button.lb-nav:disabled{opacity:.25;cursor:default}
 .comment-list{display:flex;flex-direction:column;gap:12px;margin-bottom:12px}
 .comment-item{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
 .comment-meta{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.comment-avatar{width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid rgba(79,142,255,.5);box-shadow:0 0 0 2px rgba(79,142,255,.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0;line-height:1;letter-spacing:-.5px}
+.comment-avatar{width:28px;height:28px;border-radius:50%;background:var(--surface);border:2px solid color-mix(in srgb,var(--tint,#4f8eff) 50%,transparent);box-shadow:0 0 0 2px color-mix(in srgb,var(--tint,#4f8eff) 12%,transparent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0;line-height:1;letter-spacing:-.5px}
 .comment-author{font-size:12px;font-weight:600}
 .comment-date{font-size:11px;color:var(--muted);margin-left:auto;font-family:'JetBrains Mono',monospace}
 .comment-text{font-size:13px;line-height:1.5}
@@ -1035,7 +1037,7 @@ html.light .color-swatch.selected{border-color:white;box-shadow:0 0 0 2px #1a223
 /* Milestone list in modal */
 .ms-list-item{display:flex;align-items:center;gap:10px;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:8px;transition:all .15s}
 .ms-list-item.ms-dragging{opacity:.4;border-style:dashed}
-.ms-list-item.ms-drag-over{border-color:var(--accent);background:rgba(79,142,255,.08);transform:translateY(-2px);box-shadow:0 4px 12px rgba(79,142,255,.2)}
+.ms-list-item.ms-drag-over{border-color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 8%,transparent);transform:translateY(-2px);box-shadow:0 4px 12px color-mix(in srgb,var(--tint,#4f8eff) 20%,transparent)}
 .ms-drag-handle{cursor:grab;color:var(--muted);font-size:16px;flex-shrink:0;padding:0 2px;user-select:none;line-height:1;display:flex;flex-direction:column;gap:2px}
 .ms-drag-handle:hover{color:var(--text)}
 .ms-drag-handle:active{cursor:grabbing}
@@ -1102,8 +1104,8 @@ html.light .color-swatch.selected{border-color:white;box-shadow:0 0 0 2px #1a223
 .cl-progress-mini-label{font-size:10px;color:var(--muted);font-family:'JetBrains Mono',monospace;white-space:nowrap}
 .list-ms-group-row td{background:var(--surface2);padding:6px 12px 6px 24px;font-size:11px;font-weight:700;color:var(--muted);border-bottom:1px solid var(--border);cursor:pointer;user-select:none}
 .list-ms-group-row:hover td{background:var(--surface3)}
-html.light .list-ms-group-row td{background:#dbeafe;color:#1e40af}
-html.light .list-ms-group-row:hover td{background:#bfdbfe}
+html.light .list-ms-group-row td{background:var(--row-group,#dbeafe);color:var(--row-group-text,#1e40af)}
+html.light .list-ms-group-row:hover td{background:var(--row-group-hover,#bfdbfe)}
 ::-webkit-scrollbar{width:6px;height:6px}
 ::-webkit-scrollbar-track{background:transparent}
 ::-webkit-scrollbar-thumb{background:var(--border2);border-radius:3px}
@@ -1122,7 +1124,7 @@ html.light .list-ms-group-row:hover td{background:#bfdbfe}
 #wiki-page-sidebar-inner{width:164px;flex-shrink:0;transition:opacity .15s ease;opacity:1}
 #wiki-page-sidebar.hidden #wiki-page-sidebar-inner{opacity:0}
 #wiki-page-sidebar-resize-handle{position:absolute;right:0;top:0;bottom:0;width:6px;cursor:ew-resize;z-index:5;background:transparent;transition:background .15s}
-#wiki-page-sidebar-resize-handle:hover,#wiki-page-sidebar-resize-handle.resizing{background:rgba(79,142,255,.25)}
+#wiki-page-sidebar-resize-handle:hover,#wiki-page-sidebar-resize-handle.resizing{background:color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent)}
 #wiki-page-sidebar.hidden #wiki-page-sidebar-resize-handle{display:none}
 .wiki-page-sidebar-header{display:flex;align-items:center;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:2px 4px 8px}
 #wiki-page-list{display:flex;flex-direction:column;gap:2px}
@@ -1134,12 +1136,12 @@ html.light .list-ms-group-row:hover td{background:#bfdbfe}
 .wiki-page-item-action-btn:hover{background:var(--surface3);color:var(--text)}
 .wiki-page-drag-handle{cursor:grab;color:var(--border2);font-size:12px;padding:0 2px;flex-shrink:0;opacity:0;transition:opacity .15s}
 .wiki-page-item:hover .wiki-page-drag-handle{opacity:1}
-.wiki-page-item.drag-over{background:rgba(79,142,255,.1);border-top:2px solid var(--accent)}
+.wiki-page-item.drag-over{background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);border-top:2px solid var(--accent)}
 .wiki-page-item.dragging{opacity:.4}
 .wiki-page-item.wiki-page-locked{opacity:.45;cursor:not-allowed;pointer-events:none}
 #wiki-page-sidebar-inner.wiki-page-add-locked .wiki-page-sidebar-header .md-btn-fmt{opacity:.35;cursor:not-allowed;pointer-events:none}
 .wiki-toolbar-toggle-btn{background:var(--surface2);border:1px solid var(--border);color:var(--text);font-size:12px;padding:3px 7px;border-radius:4px;cursor:pointer;transition:all .15s;line-height:1.3}
-.wiki-toolbar-toggle-btn.active{background:rgba(79,142,255,.15);border-color:rgba(79,142,255,.4);color:var(--accent2)}
+.wiki-toolbar-toggle-btn.active{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent2)}
 #wiki-editor-pane{flex:1;display:flex;flex-direction:column;overflow:hidden;border-right:1px solid var(--border)}
 #wiki-toc-pane{width:220px;flex-shrink:0;overflow-y:auto;padding:16px 12px;background:var(--surface)}
 .wiki-toolbar{padding:8px 16px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px;background:var(--surface);flex-shrink:0}
@@ -1155,8 +1157,8 @@ html.light{--hl-heading:#0550ae;--hl-marker:#953800;--hl-quote:#116329;--hl-code
 #wiki-caret-mirror{display:none;position:absolute;top:0;left:0;visibility:hidden;pointer-events:none}
 #wiki-content-area.wiki-hl-on #wiki-hl-wrap{display:block}
 #wiki-content-area.wiki-hl-on #wiki-textarea{position:relative;z-index:1;background:transparent;color:transparent;caret-color:var(--text)}
-#wiki-content-area.wiki-hl-on #wiki-textarea.md-dragover{background:rgba(79,142,255,.05)}
-#wiki-content-area.wiki-hl-on #wiki-textarea::selection{background:rgba(79,142,255,.35);color:transparent}
+#wiki-content-area.wiki-hl-on #wiki-textarea.md-dragover{background:color-mix(in srgb,var(--tint,#4f8eff) 5%,transparent)}
+#wiki-content-area.wiki-hl-on #wiki-textarea::selection{background:color-mix(in srgb,var(--tint,#4f8eff) 35%,transparent);color:transparent}
 #wiki-hl .hl-h{color:var(--hl-heading)}
 #wiki-hl .hl-m{color:var(--hl-marker)}
 #wiki-hl .hl-q{color:var(--hl-quote)}
@@ -1175,8 +1177,8 @@ html.light{--hl-heading:#0550ae;--hl-marker:#953800;--hl-quote:#116329;--hl-code
 .wiki-heading-link{display:inline-block;margin-left:6px;font-size:.7em;text-decoration:none;opacity:0;transition:opacity .15s;cursor:pointer;vertical-align:middle}
 #wiki-preview h1:hover .wiki-heading-link,#wiki-preview h2:hover .wiki-heading-link,#wiki-preview h3:hover .wiki-heading-link,#wiki-preview h4:hover .wiki-heading-link{opacity:.6}
 .wiki-heading-link:hover{opacity:1 !important}
-.wiki-ref-link{font-size:.92em;color:var(--accent2);background:rgba(79,142,255,.1);border:1px solid rgba(79,142,255,.25);border-radius:3px;padding:0 5px;text-decoration:none !important;cursor:pointer;white-space:nowrap}
-.wiki-ref-link:hover{background:rgba(79,142,255,.18)}
+.wiki-ref-link{font-size:.92em;color:var(--accent2);background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent);border-radius:3px;padding:0 5px;text-decoration:none !important;cursor:pointer;white-space:nowrap}
+.wiki-ref-link:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 18%,transparent)}
 .wiki-ref-link.wiki-ref-missing{color:var(--muted);background:none;border-style:dashed;text-decoration:line-through !important;cursor:default}
 .wiki-ref-icon{margin-right:2px}
 #wiki-preview p{margin-bottom:12px;color:var(--text)}
@@ -1187,7 +1189,7 @@ html.light{--hl-heading:#0550ae;--hl-marker:#953800;--hl-quote:#116329;--hl-code
 #wiki-preview pre code{background:none;padding:0;color:var(--text);font-size:12px}
 #wiki-preview ul,#wiki-preview ol{padding-left:24px;margin-bottom:12px}
 #wiki-preview li{margin-bottom:6px}
-#wiki-preview blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:12px 0;color:var(--muted);background:rgba(79,142,255,.05);border-radius:0 var(--radius) var(--radius) 0}
+#wiki-preview blockquote{border-left:4px solid var(--accent);padding:8px 16px;margin:12px 0;color:var(--muted);background:color-mix(in srgb,var(--tint,#4f8eff) 5%,transparent);border-radius:0 var(--radius) var(--radius) 0}
 #wiki-preview table{border-collapse:collapse;width:100%;margin:12px 0;font-size:13px}
 #wiki-preview th,#wiki-preview td{border:1px solid var(--border);padding:8px 12px;text-align:left}
 #wiki-preview th{background:var(--surface2);font-weight:600}
@@ -1225,12 +1227,12 @@ html.light{--hl-heading:#0550ae;--hl-marker:#953800;--hl-quote:#116329;--hl-code
 .conflict-field-val{color:var(--text);word-break:break-word;overflow-wrap:anywhere;white-space:pre-wrap;flex:1;min-width:0;max-height:220px;overflow-y:auto}
 .conflict-field-val.changed{color:var(--accent2);font-weight:600}
 .cf-diff{font-weight:600;border-radius:2px;padding:0 1px}
-.conflict-col.cf-mine .cf-diff{color:var(--accent);background:rgba(79,142,255,.2)}
+.conflict-col.cf-mine .cf-diff{color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 20%,transparent)}
 .conflict-col.cf-theirs .cf-diff{color:#a78bfa;background:rgba(168,139,250,.2)}
 .conflict-choose{display:grid;grid-template-columns:1fr 1fr;border-top:1px solid var(--border)}
 .conflict-choose-btn{padding:8px 14px;background:none;border:none;font-size:12px;font-weight:600;cursor:pointer;transition:background .15s;color:var(--muted)}
-.conflict-choose-btn:hover{background:rgba(79,142,255,.12);color:var(--accent)}
-.conflict-choose-btn.selected-mine{background:rgba(79,142,255,.15);color:var(--accent);border-right:1px solid var(--border)}
+.conflict-choose-btn:hover{background:color-mix(in srgb,var(--tint,#4f8eff) 12%,transparent);color:var(--accent)}
+.conflict-choose-btn.selected-mine{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent);border-right:1px solid var(--border)}
 .conflict-choose-btn.selected-theirs{background:rgba(168,139,250,.15);color:#a78bfa}
 .conflict-choose-btn+.conflict-choose-btn{border-left:1px solid var(--border)}
 .conflict-footer{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:8px;justify-content:flex-end;flex-shrink:0;align-items:center}
@@ -1240,7 +1242,7 @@ html.light{--hl-heading:#0550ae;--hl-marker:#953800;--hl-quote:#116329;--hl-code
 .timeline-filter-bar{display:flex;gap:6px;margin-bottom:10px}
 .timeline-filter-btn{background:none;border:1px solid var(--border);color:var(--muted);font-size:11px;padding:3px 10px;border-radius:12px;cursor:pointer;transition:all .15s;font-weight:500}
 .timeline-filter-btn:hover{border-color:var(--border2);color:var(--text)}
-.timeline-filter-btn.active{background:rgba(79,142,255,.15);border-color:rgba(79,142,255,.4);color:var(--accent)}
+.timeline-filter-btn.active{background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);border-color:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent);color:var(--accent)}
 
 /* ── Checklist inline edit ── */
 .checklist-item-label{cursor:pointer;flex:1;padding:2px 4px;border-radius:3px;transition:background .1s;min-width:0;word-break:break-word}
@@ -1255,7 +1257,7 @@ html.light{--hl-heading:#0550ae;--hl-marker:#953800;--hl-quote:#116329;--hl-code
 .checklist-item-del:hover{color:var(--red)}
 .checklist-drag-handle{cursor:grab;color:var(--border2);font-size:14px;padding:0 2px;flex-shrink:0;opacity:0;transition:opacity .15s}
 .checklist-item:hover .checklist-drag-handle{opacity:1}
-.checklist-item.drag-over{background:rgba(79,142,255,.1);border-top:2px solid var(--accent)}
+.checklist-item.drag-over{background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);border-top:2px solid var(--accent)}
 .checklist-item.dragging{opacity:.4}
 
 /* ── Milestone description tooltip (JS-based) ── */
@@ -1278,7 +1280,7 @@ html.light{--hl-heading:#0550ae;--hl-marker:#953800;--hl-quote:#116329;--hl-code
 /* 設定ビュー */
 .settings-nav-item{padding:10px 16px;font-size:13px;color:var(--muted);cursor:pointer;border-left:3px solid transparent;transition:all .15s}
 .settings-nav-item:hover{background:var(--surface3);color:var(--text)}
-.settings-nav-item.active{color:var(--accent2);background:rgba(79,142,255,.08);border-left-color:var(--accent2)}
+.settings-nav-item.active{color:var(--accent2);background:color-mix(in srgb,var(--tint,#4f8eff) 8%,transparent);border-left-color:var(--accent2)}
 /* プロジェクト設定モーダル */
 .ps-tab{padding:10px 18px;font-size:13px;color:var(--muted);cursor:pointer;border-bottom:2px solid transparent;transition:all .15s;flex-shrink:0}
 .ps-tab:hover{color:var(--text)}
@@ -1503,7 +1505,7 @@ html.mobile-mode .m-fade.sc-l{--fl:26px}
 .acc-detailcol{flex:1 1 340px;min-width:0;max-width:760px}
 .acc-item{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid var(--border);border-radius:var(--radius);margin-bottom:6px;cursor:pointer;background:var(--surface2)}
 .acc-item:hover{background:var(--surface3)}
-.acc-item.sel{border-color:var(--accent2);background:rgba(79,142,255,.08)}
+.acc-item.sel{border-color:var(--accent2);background:color-mix(in srgb,var(--tint,#4f8eff) 8%,transparent)}
 .acc-item-main{min-width:0}
 .acc-item-name{font-size:13px;color:var(--text);display:flex;align-items:center;gap:6px;min-width:0}
 .acc-item-name .acc-nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -1596,7 +1598,7 @@ html.mobile-mode #settings-body{flex-direction:column !important;height:auto !im
 html.mobile-mode #settings-left{width:100% !important;flex-direction:row !important;border-right:none !important;border-bottom:1px solid var(--border);overflow-x:auto}
 html.mobile-mode #settings-left .settings-nav-item{flex-shrink:0;border-left:none;border-bottom:3px solid transparent;white-space:nowrap}
 html.mobile-mode #settings-left .settings-nav-item.active{border-bottom-color:var(--accent2)}
-html.mobile-mode #settings-nav-plugins,html.mobile-mode #settings-pane-plugins{display:none !important}
+html.mobile-mode #settings-nav-skin,html.mobile-mode #settings-pane-skin,html.mobile-mode #settings-nav-plugins,html.mobile-mode #settings-pane-plugins{display:none !important}
 html.mobile-mode #settings-right{padding:16px !important}
 
 /* スマホ：プロジェクト一覧の見出し（縦書きになるのを防ぎ、ボタンは下の段に） */
@@ -1809,6 +1811,7 @@ html.mobile-mode .ti-btn{display:none}
           <div id="settings-nav-files"   class="settings-nav-item"        onclick="showSettingsPane('files')">📎 添付ファイル</div>
           <div id="settings-nav-accounts" class="settings-nav-item"       onclick="showSettingsPane('accounts')">👤 アカウント</div>
           <div id="settings-nav-holidays" class="settings-nav-item"       onclick="showSettingsPane('holidays')">📅 共通の休み</div>
+          <div id="settings-nav-skin"    class="settings-nav-item"        onclick="showSettingsPane('skin')">🎨 スキン</div>
           <div id="settings-nav-plugins" class="settings-nav-item"        onclick="showSettingsPane('plugins')">🔌 プラグイン</div>
         </div>
         <!-- 右ペイン -->
@@ -1882,6 +1885,20 @@ html.mobile-mode .ti-btn{display:none}
             <div style="font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text)">📅 共通の休み</div>
             <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:14px;max-width:760px">全プロジェクトのガントチャートに反映する休みです。日付をクリックすると休みのON/OFFを切り替えられ、ドラッグで範囲をまとめて切り替えられます（変更はその場で保存されます）。プロジェクトごとの指定が優先されます。</div>
             <div id="holidays-body"></div>
+          </div>
+          <div id="settings-pane-skin" style="display:none;max-width:760px">
+            <div style="font-size:16px;font-weight:600;margin-bottom:6px;color:var(--text)">🎨 スキン</div>
+            <div style="font-size:12px;color:var(--muted);line-height:1.8;margin-bottom:10px">taskflowzero.html と同じ場所の skin フォルダから読み込みます。選択はこのブラウザに保存されます。</div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+              <button class="btn btn-secondary btn-sm" onclick="document.getElementById('skin-file-input').click()">ファイルを追加</button>
+              <button class="btn btn-secondary btn-sm" onclick="reloadSkins()">再読み込み</button>
+              <button class="btn btn-secondary btn-sm" onclick="selectSkinDir()">📁 フォルダを選択</button>
+              <input type="file" id="skin-file-input" accept=".js" multiple style="display:none" onchange="addSkinFiles(this.files);this.value=''">
+            </div>
+            <div style="font-size:12px;color:var(--muted);margin-bottom:8px">管理中のフォルダ: <span id="skin-folder-name" style="color:var(--text);font-family:'JetBrains Mono',monospace">-</span></div>
+            <div id="skin-folder-notice" style="display:none;font-size:12px;color:var(--orange);margin-bottom:10px">管理中のフォルダが、HTMLと同じ場所の skin フォルダと異なります。「フォルダを選択」で選び直してください。</div>
+            <div id="skin-list" style="display:flex;flex-direction:column;gap:6px" ondragover="event.preventDefault()" ondrop="event.preventDefault();addSkinFiles(event.dataTransfer.files)"></div>
+            <div style="font-size:11px;color:var(--muted);margin-top:8px">一覧へのドラッグ＆ドロップでも追加できます。スキンはJavaScriptのため、信頼できるファイルだけを追加してください。</div>
           </div>
           <div id="settings-pane-plugins" style="display:none">
             <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;gap:12px;flex-wrap:wrap">
@@ -2149,8 +2166,8 @@ html.mobile-mode .ti-btn{display:none}
           </div>
         </div>
         <div class="gantt-legend">
-          <div class="legend-item"><div class="legend-dot" style="height:8px;border-radius:2px;background:rgba(79,142,255,.7)"></div> マイルストーン</div>
-          <div class="legend-item"><div class="legend-dot" style="background:rgba(79,142,255,.4)"></div> タスクバー</div>
+          <div class="legend-item"><div class="legend-dot" style="height:8px;border-radius:2px;background:color-mix(in srgb,var(--tint,#4f8eff) 70%,transparent)"></div> マイルストーン</div>
+          <div class="legend-item"><div class="legend-dot" style="background:color-mix(in srgb,var(--tint,#4f8eff) 40%,transparent)"></div> タスクバー</div>
           <div class="legend-item"><div class="legend-dot" style="background:var(--accent);height:2px"></div> 今日線</div>
           <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;width:8px;height:8px;border-radius:1px;transform:rotate(45deg)"></div> イベント</div>
           <div class="legend-item"><div class="legend-dot" style="background:#f59e0b;height:2px"></div> イナズマ線（マイルストーン）</div>
@@ -2966,6 +2983,11 @@ function applyTheme(theme) {
   const btn = document.getElementById('theme-toggle');
   const sbtn = document.getElementById('settings-theme-btn');
   const mtc = document.querySelector('meta[name="theme-color"]');
+  const only = _skinOnlyMode();
+  if (only) theme = only;   // 片方しかないスキンは固定し、切り替えボタンを隠す（保存済みの設定は変えない）
+  const themeRow = document.getElementById('settings-theme-row');
+  if (btn) btn.style.display = only ? 'none' : '';
+  if (themeRow) themeRow.style.display = only ? 'none' : '';
   if (theme === 'light') {
     document.documentElement.classList.add('light');
     if (btn) btn.innerHTML = '☀️ <span class="btn-label">ライト</span>';
@@ -3052,14 +3074,232 @@ function toggleTheme() {
   const next = isLight ? 'dark' : 'light';
   try { localStorage.setItem('taskflow-theme', next); } catch(e) {}
   applyTheme(next);
+  if (state.currentView === 'burndown' && burndownChart) renderBurndown();
 }
-// Apply saved theme immediately
-(function() {
+// ═══════════════════════════════════════
+// SKIN（v1.8.0・PC版のみ）
+//  skin/*.js が TFZ_registerSkin({name, light, dark, css}) を呼ぶ。light/dark は CSS 変数の上書き。
+//  選択はブラウザの localStorage に保存する。
+// ═══════════════════════════════════════
+const SKIN_KEY = 'taskflow-skin', SKIN_CACHE_KEY = 'taskflow-skin-cache', SKIN_DIR = 'skin';
+const _skins = {};            // ファイル名 → 定義
+let _activeSkin = null;       // 適用中の定義（null = 標準）
+window.TFZ_registerSkin = function(def) {
+  const src = document.currentScript && document.currentScript.src;
+  if (!src || !def || (!def.light && !def.dark)) return;
+  _skins[decodeURIComponent(src.split(/[?#]/)[0].split('/').pop())] = def;
+};
+function _selectedSkin() { try { return localStorage.getItem(SKIN_KEY) || ''; } catch(e) { return ''; } }
+function _skinOnlyMode() {
+  const s = _activeSkin;
+  return !s || (s.light && s.dark) ? null : (s.light ? 'light' : 'dark');
+}
+function _useSkin(def) {
+  _activeSkin = def;
+  let el = document.getElementById('tfz-skin-style');
+  if (!el) { el = document.createElement('style'); el.id = 'tfz-skin-style'; document.head.appendChild(el); }
+  const vars = o => Object.entries(o || {}).map(([k, v]) => '--' + k + ':' + v + ';').join('');
+  el.textContent = !def ? '' :
+    'html.tfz-skin:not(.light){' + vars(def.dark) + '}html.tfz-skin.light{' + vars(def.light) + '}\n' + (def.css || '');
+  document.documentElement.classList.toggle('tfz-skin', !!def);
+  let theme = 'dark';
+  try { theme = localStorage.getItem('taskflow-theme') || 'dark'; } catch(e) {}
+  applyTheme(theme);
+}
+function _loadScript(path) {
+  return new Promise(resolve => {
+    const s = document.createElement('script');
+    s.src = path + '?t=' + Date.now();
+    s.onload = () => { s.remove(); resolve(true); };
+    s.onerror = () => { s.remove(); resolve(false); };
+    document.head.appendChild(s);
+  });
+}
+async function _loadSkinFile(file) {
+  delete _skins[file];
+  await _loadScript(SKIN_DIR + '/' + encodeURIComponent(file));
+  return _skins[file] || null;
+}
+async function selectSkin(file) {
+  const def = file ? await _loadSkinFile(file) : null;
+  if (file && !def) { toast('スキンを読み込めませんでした', 'error'); return; }
   try {
-    const saved = localStorage.getItem('taskflow-theme') || 'dark';
-    applyTheme(saved);
-  } catch(e) { applyTheme('dark'); }
-})();
+    localStorage.setItem(SKIN_KEY, file);
+    localStorage.setItem(SKIN_CACHE_KEY, JSON.stringify({ file, def }));
+  } catch(e) {}
+  _useSkin(def);
+  renderSkinPane();
+}
+// 起動時：ちらつき防止のためキャッシュを先に適用し、その後ファイルを読み直す
+function initSkin() {
+  const file = window.IS_MOBILE_MODE ? '' : _selectedSkin();
+  let cached = null;
+  try { const c = JSON.parse(localStorage.getItem(SKIN_CACHE_KEY)); if (c && c.file === file) cached = c.def; } catch(e) {}
+  _useSkin(file ? cached : null);
+  if (file) _loadSkinFile(file).then(def => {
+    if (_selectedSkin() !== file) return;
+    try { localStorage.setItem(SKIN_CACHE_KEY, JSON.stringify({ file, def })); } catch(e) {}
+    _useSkin(def);   // ファイルが無ければ標準表示（選択は残す）
+  });
+}
+
+// ── スキン管理（設定画面） ──
+async function _skinRuntimeList() {
+  window.TFZ_SKIN_LIST = [];
+  await _loadScript(SKIN_DIR + '/skin_manifest.js');
+  return window.TFZ_SKIN_LIST;
+}
+// 画面を開いたとき、skin フォルダと skin_manifest.js が無ければ作成する（既存の一覧は書き換えない）
+async function initSkinPane() {
+  try {
+    const dir = await _skinDir(true);
+    try { await dir.getFileHandle('skin_manifest.js'); }
+    catch(e) { if (e.name !== 'NotFoundError') throw e; await _writeSkinManifest(dir); }
+    await _showSkinFolder(dir);
+  } catch(e) {
+    console.warn('[skin] folder init:', e);
+    await _showSkinFolder(null);
+  }
+  await renderSkinPane();
+}
+// 管理中のフォルダを表示し、HTMLの隣に skin が無ければ案内する
+async function _showSkinFolder(dir) {
+  let label = dir ? dir.name : '（未作成）';
+  try {
+    const rel = dir && state.rootDirHandle && await state.rootDirHandle.resolve(dir);
+    if (rel) label = [state.rootDirHandle.name, ...rel].join('/');
+  } catch(e) {}
+  document.getElementById('skin-folder-name').textContent = label;
+  const loaded = await _loadScript(SKIN_DIR + '/skin_manifest.js');
+  const notice = document.getElementById('skin-folder-notice');
+  notice.style.display = dir && loaded ? 'none' : '';
+  if (!dir) notice.textContent = 'skin フォルダを作成できませんでした。「フォルダを選択」で taskflowzero.html のあるフォルダを選んでください。';
+  else if (!loaded) notice.textContent = 'taskflowzero.html と同じ場所に skin フォルダがありません。「フォルダを選択」で taskflowzero.html のあるフォルダを選ぶと作成します。';
+  if (dir && loaded) return;
+  // ブラウザはHTMLの場所へ直接は書き込めないため、フォルダを一度選んでもらう
+  if (location.protocol === 'file:') {
+    const path = document.createElement('div');
+    path.style.cssText = 'font-family:monospace;word-break:break-all;margin-top:4px';
+    path.textContent = decodeURIComponent(location.pathname.replace(/[^/]*$/, '')).replace(/^\/(?=[A-Za-z]:)/, '');
+    notice.appendChild(path);
+  }
+  const btn = document.createElement('button');
+  btn.className = 'btn btn-primary btn-sm';
+  btn.style.marginTop = '6px';
+  btn.textContent = 'HTMLと同じ場所に skin フォルダを作成';
+  btn.onclick = selectSkinDir;
+  notice.appendChild(btn);
+}
+async function renderSkinPane() {
+  const box = document.getElementById('skin-list');
+  if (!box) return;
+  const files = await _skinRuntimeList();
+  for (const f of files) await _loadSkinFile(f);
+  const sel = _selectedSkin();
+  const swatch = v => ['bg', 'surface2', 'accent', 'text'].map(k =>
+    '<span style="width:18px;height:18px;border-radius:50%;border:1px solid var(--border2);background:' + esc(String(v[k] || 'transparent')) + '"></span>').join('');
+  const card = (file, name, def) => {
+    const mode = !def ? '読み込めません' : def.light && def.dark ? 'ライト・ダーク' : def.light ? 'ライトのみ' : 'ダークのみ';
+    const on = file === sel;
+    return '<div class="plugin-list-item" data-file="' + esc(file) + '" style="cursor:pointer' + (on ? ';border-color:var(--accent)' : '') + '" onclick="selectSkin(this.dataset.file)">'
+      + '<span style="width:16px;color:var(--accent)">' + (on ? '✓' : '') + '</span>'
+      + '<span class="plugin-name">' + esc(name) + '</span>'
+      + (def ? swatch(def.dark || def.light) : '')
+      + '<span class="plugin-ver" style="min-width:90px">' + mode + '</span>'
+      + (file ? '<button class="plugin-del-btn" title="削除" onclick="event.stopPropagation();deleteSkin(this.parentNode.dataset.file)">✕</button>' : '<span style="width:18px"></span>')
+      + '</div>';
+  };
+  const std = { dark: { bg: '#0b0f1a', surface2: '#1a2234', accent: '#4f8eff', text: '#e2e8f4' }, light: {} };
+  box.innerHTML = card('', '標準', std) + files.map(f => card(f, (_skins[f] && _skins[f].name) || f, _skins[f])).join('');
+}
+function _skinDirKey() { return 'skinDirHandle::' + (state.rootDirHandle ? state.rootDirHandle.name : ''); }
+async function _skinDirStore(mode, fn) {
+  const db = await openIDB();
+  const req = fn(db.transaction(IDB_STORE, mode).objectStore(IDB_STORE));
+  return new Promise(res => { req.onsuccess = () => { db.close(); res(req.result); }; req.onerror = () => { db.close(); res(null); }; });
+}
+// 手動で選んだフォルダを優先し、なければプロジェクトフォルダ直下の skin
+async function _skinDir(create) {
+  let dir = null;
+  try { dir = await _skinDirStore('readonly', s => s.get(_skinDirKey())); } catch(e) {}
+  if (dir) {
+    let perm = await dir.queryPermission({ mode: 'readwrite' });
+    if (perm !== 'granted') perm = await dir.requestPermission({ mode: 'readwrite' });
+    if (perm === 'granted') return dir;
+    throw new Error('permission');
+  }
+  if (!state.rootDirHandle) throw new Error('no root');
+  return state.rootDirHandle.getDirectoryHandle(SKIN_DIR, { create });
+}
+// フォルダ内の *.js から skin_manifest.js を作り直す
+async function _writeSkinManifest(dir) {
+  const files = [];
+  for await (const [name, h] of dir.entries()) {
+    if (h.kind === 'file' && name.endsWith('.js') && name !== 'skin_manifest.js') files.push(name);
+  }
+  files.sort();
+  const fh = await dir.getFileHandle('skin_manifest.js', { create: true });
+  const w = await fh.createWritable();
+  await w.write('// このファイルはスキン管理UIから自動生成されます。\nwindow.TFZ_SKIN_LIST = ' + JSON.stringify(files, null, 2) + ';\n');
+  await w.close();
+  return files;
+}
+async function _syncSkins(dir, msg) {
+  const files = await _writeSkinManifest(dir);
+  const runtime = await _skinRuntimeList();
+  const same = JSON.stringify(files) === JSON.stringify(runtime);
+  await _showSkinFolder(dir);
+  if (!same) {
+    const notice = document.getElementById('skin-folder-notice');
+    notice.style.display = '';
+    notice.textContent = '管理中のフォルダが、HTMLと同じ場所の skin フォルダと異なります。「フォルダを選択」で選び直してください。';
+  }
+  await renderSkinPane();
+  toast(same ? msg : 'HTMLと同じ場所の skin フォルダを選んでください', same ? 'success' : 'error');
+}
+async function reloadSkins() {
+  try { await _syncSkins(await _skinDir(false), 'スキン一覧を更新しました'); }
+  catch(e) { toast('skin フォルダが見つかりません', 'error'); }
+}
+async function selectSkinDir() {
+  try {
+    const opts = { mode: 'readwrite' };
+    if (state.rootDirHandle) opts.startIn = state.rootDirHandle;
+    let dir = await window.showDirectoryPicker(opts);
+    if (dir.name !== SKIN_DIR) dir = await dir.getDirectoryHandle(SKIN_DIR, { create: true });
+    await _skinDirStore('readwrite', s => s.put(dir, _skinDirKey()));
+    await _syncSkins(dir, 'スキンフォルダを変更しました');
+  } catch(e) { if (e.name !== 'AbortError') toast('フォルダの選択に失敗しました', 'error'); }
+}
+async function addSkinFiles(list) {
+  const files = Array.from(list);   // input を空にする前に退避
+  try {
+    const dir = await _skinDir(true);
+    let added = 0;
+    for (const file of files) {
+      const text = await file.text();
+      if (!file.name.endsWith('.js') || file.name === 'skin_manifest.js' || !text.includes('TFZ_registerSkin')) continue;
+      const w = await (await dir.getFileHandle(file.name, { create: true })).createWritable();
+      await w.write(text);
+      await w.close();
+      added++;
+    }
+    if (!added) { toast('スキンのファイルではありません', 'error'); return; }
+    await _syncSkins(dir, 'スキンを追加しました');
+  } catch(e) { toast('スキンの追加に失敗しました', 'error'); }
+}
+async function deleteSkin(file) {
+  if (!confirm('このスキンを削除しますか？\n' + file)) return;
+  try {
+    const dir = await _skinDir(false);
+    await dir.removeEntry(file);
+    if (_selectedSkin() === file) await selectSkin('');
+    await _syncSkins(dir, 'スキンを削除しました');
+  } catch(e) { toast('スキンの削除に失敗しました', 'error'); }
+}
+
+// Apply saved theme immediately
+initSkin();
 // ═══════════════════════════════════════
 // FILE I/O
 // ═══════════════════════════════════════
@@ -8328,8 +8568,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.7.0';
-const APP_VERSION_DATE = '2026-12-23';
+const APP_VERSION      = '1.8.0';
+const APP_VERSION_DATE = '2026-12-25';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -8357,12 +8597,13 @@ function showSettings() {
 
 function showSettingsPane(pane) {
   if (pane === 'accounts' && window.IS_MOBILE_MODE) pane = 'version';   // スマホ版にはアカウント設定を出さない
-  ['version','sync','files','accounts','holidays','plugins'].forEach(p => {
+  ['version','sync','files','accounts','holidays','skin','plugins'].forEach(p => {
     document.getElementById('settings-pane-' + p).style.display = p === pane ? '' : 'none';
     const nav = document.getElementById('settings-nav-' + p);
     if (nav) nav.classList.toggle('active', p === pane);
   });
   if (pane === 'plugins') initPluginPane();
+  if (pane === 'skin') initSkinPane();
   if (pane === 'files') renderAttPane();
   if (pane === 'accounts') renderAccountsPane();
   if (pane === 'holidays') renderGlobalHolidaysPane();
@@ -9924,7 +10165,7 @@ function buildListRow(t, ro) {
     <td data-col="assignee">
       ${t.assignee?`<div style="display:flex;align-items:center;gap:6px">${avatarHtml(t.assignee,'assignee-avatar')}<span style="font-size:12px">${esc(t.assignee)}</span></div>`:'<span style="color:var(--muted);font-size:12px">—</span>'}
     </td>
-    <td class="sp-cell${_kids>0?' tp-agg-off':''}"${_kids>0?' title="親タスクのSP・工数は集計に含まれません（子タスクの合計で数えます）"':''} data-col="storyPoints">${t.storyPoints>0?`<span style="background:rgba(79,142,255,.15);color:var(--accent);padding:1px 7px;border-radius:4px">${t.storyPoints}</span>`:'—'}</td>
+    <td class="sp-cell${_kids>0?' tp-agg-off':''}"${_kids>0?' title="親タスクのSP・工数は集計に含まれません（子タスクの合計で数えます）"':''} data-col="storyPoints">${t.storyPoints>0?`<span style="background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent);padding:1px 7px;border-radius:4px">${t.storyPoints}</span>`:'—'}</td>
     <td data-col="estimatedHours" style="text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)">${t.estimatedHours>0?t.estimatedHours:'—'}</td>
     <td data-col="actualHours" style="text-align:right;padding-right:8px;font-family:'JetBrains Mono',monospace;font-size:12px;${t.actualHours>0&&t.estimatedHours>0?(t.actualHours>t.estimatedHours?'color:var(--red)':'color:var(--green)'):'color:var(--muted)'}">${t.actualHours>0?t.actualHours:'—'}</td>
     ${_listRemainCell(t)}
@@ -10342,9 +10583,9 @@ function renderBurndown() {
     if (_notice) {
       _notice.textContent = `📅 ${_msObj.name} の期間 (${fmt(start)} – ${fmt(end)})`;
       _notice.style.display = '';
-      _notice.style.background = 'rgba(79,142,255,.15)';
+      _notice.style.background = 'color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent)';
       _notice.style.color = 'var(--accent)';
-      _notice.style.border = '1px solid rgba(79,142,255,.3)';
+      _notice.style.border = '1px solid color-mix(in srgb,var(--tint,#4f8eff) 30%,transparent)';
     }
   } else {
     const _range = getProjectDateRange(p);
@@ -10389,10 +10630,17 @@ function renderBurndown() {
       m.textContent = _libMissingText('chart.min.js');
       _cv.parentElement.insertBefore(m, _cv);
     }
-  } else burndownChart=new Chart(ctx,{type:'line',data:{labels,datasets:[
-    {label:'理想線',data:idealData,borderColor:'rgba(107,127,168,.5)',borderDash:[6,3],borderWidth:2,pointRadius:0,fill:false,tension:0},
-    {label:'実績',data:actualData,borderColor:'#4f8eff',backgroundColor:'rgba(79,142,255,.1)',borderWidth:2.5,pointRadius:3,pointBackgroundColor:'#4f8eff',fill:true,tension:.3,spanGaps:false}
-  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:'#6b7fa8',font:{size:12}}},tooltip:{backgroundColor:'#1a2234',borderColor:'#2a3550',borderWidth:1,titleColor:'#e2e8f4',bodyColor:'#6b7fa8',callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y??'—'} pt`}}},scales:{x:{grid:{color:'rgba(42,53,80,.5)'},ticks:{color:'#6b7fa8',font:{size:11},maxTicksLimit:12}},y:{grid:{color:'rgba(42,53,80,.5)'},ticks:{color:'#6b7fa8',font:{size:11}},min:0,title:{display:true,text:'ストーリーポイント',color:'#6b7fa8',font:{size:11}}}}}});
+  }
+  // スキン適用時はグラフの色もスキンに合わせる（標準テーマは従来の色）
+  const cc = (name, std, alpha='') => {
+    const v = _activeSkin ? getComputedStyle(document.documentElement).getPropertyValue('--'+name).trim() : '';
+    if (!v) return std;
+    return /^#[0-9a-f]{6}$/i.test(v) ? v + alpha : v;
+  };
+  if (typeof Chart !== 'undefined') burndownChart=new Chart(ctx,{type:'line',data:{labels,datasets:[
+    {label:'理想線',data:idealData,borderColor:cc('muted','rgba(107,127,168,.5)','80'),borderDash:[6,3],borderWidth:2,pointRadius:0,fill:false,tension:0},
+    {label:'実績',data:actualData,borderColor:cc('accent','#4f8eff'),backgroundColor:cc('accent','rgba(79,142,255,.1)','1a'),borderWidth:2.5,pointRadius:3,pointBackgroundColor:cc('accent','#4f8eff'),fill:true,tension:.3,spanGaps:false}
+  ]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{color:cc('muted','#6b7fa8'),font:{size:12}}},tooltip:{backgroundColor:cc('surface2','#1a2234'),borderColor:cc('border2','#2a3550'),borderWidth:1,titleColor:cc('text','#e2e8f4'),bodyColor:cc('muted','#6b7fa8'),callbacks:{label:c=>`${c.dataset.label}: ${c.parsed.y??'—'} pt`}}},scales:{x:{grid:{color:cc('border','rgba(42,53,80,.5)')},ticks:{color:cc('muted','#6b7fa8'),font:{size:11},maxTicksLimit:12}},y:{grid:{color:cc('border','rgba(42,53,80,.5)')},ticks:{color:cc('muted','#6b7fa8'),font:{size:11}},min:0,title:{display:true,text:'ストーリーポイント',color:cc('muted','#6b7fa8'),font:{size:11}}}}}});
 
   const SMAP=STATUSES.reduce((m,x)=>({...m,[x.id]:x}),{});
   const groups=[{id:'done',label:'完了',tasks:tasks.filter(t=>t.status==='done')},{id:'inprogress',label:'進行中',tasks:tasks.filter(t=>t.status==='inprogress')},{id:'review',label:'レビュー',tasks:tasks.filter(t=>t.status==='review')},{id:'todo',label:'To Do',tasks:tasks.filter(t=>t.status==='todo')}];
@@ -10417,7 +10665,7 @@ function renderBurndown() {
           <td style="padding:5px 8px;font-family:'JetBrains Mono',monospace;color:var(--muted)">#${t.number||'?'}</td>
           <td style="padding:5px 8px"><span style="display:inline-flex;align-items:center;gap:3px;background:${s.color}22;color:${s.color};border:1px solid ${s.color}44;border-radius:10px;font-size:10px;font-weight:600;padding:1px 7px;white-space:nowrap">${s.label}</span></td>
           <td style="padding:5px 8px">${esc(t.title)}</td>
-          <td style="padding:5px 8px;text-align:center">${t.storyPoints>0?`<span style="background:rgba(79,142,255,.15);color:var(--accent);padding:1px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace">${t.storyPoints}</span>`:'—'}</td>
+          <td style="padding:5px 8px;text-align:center">${t.storyPoints>0?`<span style="background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent);padding:1px 7px;border-radius:4px;font-family:'JetBrains Mono',monospace">${t.storyPoints}</span>`:'—'}</td>
           <td style="padding:5px 8px">${esc(t.assignee||'—')}</td>
           <td style="padding:5px 8px;${dueColorStyle(t)}">${t.dueDate?fmtFull(t.dueDate):'—'}${relDueHtml(t)}</td>
           <td style="padding:5px 8px;color:var(--green)">${t.completedAt?fmtFull(t.completedAt):'—'}</td>
@@ -10448,7 +10696,7 @@ function _ganttBadgeChanged() {
 function _ganttTaskBadgeHtml(t, mode) {
   if (mode === 'sp') {
     return t.storyPoints > 0
-      ? `<span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:rgba(79,142,255,.15);color:var(--accent);padding:0 5px;border-radius:3px;flex-shrink:0">${t.storyPoints}</span>`
+      ? `<span style="font-family:'JetBrains Mono',monospace;font-size:10px;background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent);padding:0 5px;border-radius:3px;flex-shrink:0">${t.storyPoints}</span>`
       : '';
   }
   return t.assignee
@@ -11194,7 +11442,7 @@ function _renderGanttCore() {
     dl.innerHTML = _gqeDraftLeftHtml(_dr);
     leftParent.appendChild(dl);
     const dr = document.createElement('div');
-    dr.style.cssText = `height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.3)`;
+    dr.style.cssText = `height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid color-mix(in srgb,var(--line,#2a3550) 30%,transparent)`;
     rightParent.appendChild(dr);
     rowIndex++;
   };
@@ -11219,7 +11467,7 @@ function _renderGanttCore() {
 
     // Milestone row (right)
     const rightEl = document.createElement('div');
-    rightEl.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.4);background:var(--surface2)`;
+    rightEl.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid color-mix(in srgb,var(--line,#2a3550) 40%,transparent);background:var(--surface2)`;
     if (m.startDate && m.endDate) {
       const barStart = dateToNum(m.startDate);
       const barEnd = dateToNum(m.endDate);
@@ -11287,7 +11535,7 @@ function _renderGanttCore() {
 
         // Right
         const tRight = document.createElement('div');
-        tRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.3);cursor:pointer`;
+        tRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid color-mix(in srgb,var(--line,#2a3550) 30%,transparent);cursor:pointer`;
         tRight.onclick = () => openTaskPanel(t.id);
 
         const taskStart = t.startDate || (t.dueDate ? addDays(t.dueDate,-3) : null);
@@ -11367,7 +11615,7 @@ function _renderGanttCore() {
     hLeft.innerHTML=`<div class="gantt-left-cell ms"><span style="width:10px;height:10px;border-radius:50%;background:var(--muted);flex-shrink:0"></span><span style="color:var(--muted)">未割り当て</span><span style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-left:auto">${aggTasks(p, unassigned).length}件</span></div>`;
     leftRows.appendChild(hLeft);
     const hRight = document.createElement('div');
-    hRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.4);background:var(--surface2)`;
+    hRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid color-mix(in srgb,var(--line,#2a3550) 40%,transparent);background:var(--surface2)`;
     rightRows.appendChild(hRight);
     rowIndex++;
     if (_dr && _dr.kind === 'task' && !_dr.msId && !_dr.ownerId) _emitDraft(leftRows, rightRows);
@@ -11385,7 +11633,7 @@ function _renderGanttCore() {
         if (!_gqeOn) tLeft.onclick=()=>openTaskPanel(t.id);
         leftRows.appendChild(tLeft);
         const tRight=document.createElement('div');
-        tRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid rgba(42,53,80,.3);cursor:pointer`;
+        tRight.style.cssText=`height:${GANTT_ROW_H}px;position:relative;border-bottom:1px solid color-mix(in srgb,var(--line,#2a3550) 30%,transparent);cursor:pointer`;
         tRight.onclick = () => openTaskPanel(t.id);
         const _sumEls = ro.kids > 0 ? _tpSummaryEls(_tpi, t, s, gStartMs, totalW) : null;   // v1.5.0: 親はサマリーバー
         if (!t.startDate && !t.dueDate && !_sumEls) {
@@ -13893,7 +14141,7 @@ function _tmAppendLabelTag(text){
   const display = document.getElementById('tm-labels-display');
   const tag = document.createElement('span');
   tag.dataset.label = text;
-  tag.style.cssText = 'display:inline-flex;align-items:center;gap:4px;background:rgba(79,142,255,.15);color:var(--accent);border-radius:4px;padding:2px 8px;font-size:12px;cursor:default';
+  tag.style.cssText = 'display:inline-flex;align-items:center;gap:4px;background:color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent);color:var(--accent);border-radius:4px;padding:2px 8px;font-size:12px;cursor:default';
   tag.innerHTML = `${esc(text)}<span onclick="this.parentNode.remove()" style="cursor:pointer;opacity:.6;font-size:10px">✕</span>`;
   display.appendChild(tag);
 }
@@ -14306,7 +14554,7 @@ function renderBacklinks(t, p) {
       ${statusDot}
       <a href="javascript:void(0)"
          onclick="navigateToHash('${jsq(hash)}')"
-         style="font-family:'JetBrains Mono',monospace;font-size:.85em;color:var(--accent);background:rgba(79,142,255,.1);border:1px solid rgba(79,142,255,.25);border-radius:3px;padding:0 4px;text-decoration:none;flex-shrink:0"
+         style="font-family:'JetBrains Mono',monospace;font-size:.85em;color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent);border-radius:3px;padding:0 4px;text-decoration:none;flex-shrink:0"
       >${hash}</a>
       <span style="flex:1;min-width:0;font-size:12px;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(bt.title)}</span>
       ${sourceLabel}
@@ -15436,7 +15684,7 @@ function linkifyTaskRefs(html) {
     a.href = 'javascript:void(0)';
     a.title = title;
     a.style.cssText = found
-      ? "font-family:'JetBrains Mono',monospace;font-size:.9em;color:var(--accent);background:rgba(79,142,255,.1);border:1px solid rgba(79,142,255,.25);border-radius:3px;padding:0 4px;cursor:pointer;text-decoration:none"
+      ? "font-family:'JetBrains Mono',monospace;font-size:.9em;color:var(--accent);background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent);border-radius:3px;padding:0 4px;cursor:pointer;text-decoration:none"
       : "font-family:'JetBrains Mono',monospace;font-size:.9em;color:var(--muted);text-decoration:line-through";
     // ナビゲーションは短縮表記でも常にフル表記へ正規化してから行う
     const fullHash = '#' + (folderName ? folderName + '-' : '') + 'P' + pNum + '-' + tNum + (commentNo != null ? '-C' + commentNo : '');
@@ -16260,7 +16508,7 @@ function renderTimeline(t) {
         const parts = [];
         if (c.effortLog.estimated) parts.push(`見積 ${c.effortLog.estimated}h`);
         if (c.effortLog.actual)    parts.push(`実績 ${c.effortLog.actual}h`);
-        return parts.length ? `<div style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:rgba(79,142,255,.1);border:1px solid rgba(79,142,255,.25);border-radius:4px;padding:2px 8px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--accent)">⏱ ${parts.join('　')}</div>` : '';
+        return parts.length ? `<div style="display:inline-flex;align-items:center;gap:6px;margin-top:6px;background:color-mix(in srgb,var(--tint,#4f8eff) 10%,transparent);border:1px solid color-mix(in srgb,var(--tint,#4f8eff) 25%,transparent);border-radius:4px;padding:2px 8px;font-size:11px;font-family:'JetBrains Mono',monospace;color:var(--accent)">⏱ ${parts.join('　')}</div>` : '';
       })() : '';
       const editedBadge = c.editedAt ? `<span style="font-size:10px;color:var(--muted);font-style:italic">編集済み ${fmtDatetime(c.editedAt)}</span>` : '';
       return `<div class="activity-item" id="comment-anchor-${commentNo}">
@@ -17071,7 +17319,7 @@ function scrollToComment(commentNo) {
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
   // ハイライト演出
   el.style.transition = 'background .2s';
-  el.style.background = 'rgba(79,142,255,.15)';
+  el.style.background = 'color-mix(in srgb,var(--tint,#4f8eff) 15%,transparent)';
   setTimeout(() => { el.style.background = ''; }, 1800);
 }
 

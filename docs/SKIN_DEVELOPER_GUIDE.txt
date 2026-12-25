@@ -1,0 +1,51 @@
+TaskFlowZero スキン作成ガイド（v1.8.0 / PC版のみ）
+
+■ 配置
+  taskflowzero.html と同じ場所の skin フォルダに、1スキンにつき1つの .js を置きます。
+  設定 →「スキン」の「ファイルを追加」か、手で置いて「再読み込み」します。
+  一覧の skin_manifest.js は自動生成されるため、編集は不要です。
+
+■ 最小の例（skin_my.js）
+  TFZ_registerSkin({
+    name: 'マイスキン',
+    light: { bg: '#fafafa', surface: '#ffffff', text: '#222222', accent: '#0a7' },
+    dark:  { bg: '#101010', surface: '#1a1a1a', text: '#eeeeee', accent: '#3db' },
+    css: ''
+  });
+
+■ 項目
+  name  : 一覧に表示する名前
+  light : ライト用の色（CSS変数名から「--」を除いたもの）
+  dark  : ダーク用の色
+  css   : 追加のCSS（省略可）
+
+  light と dark の片方だけでも動きます。その場合はそのテーマに固定され、
+  テーマ切り替えボタンは表示されません。少なくともどちらか一方が必要です。
+  指定しなかった変数は、標準テーマの値になります。
+
+■ 指定できる主な変数
+  背景       : bg（全体） / surface（パネル） / surface2 / surface3（一段ずつ濃い面）
+  枠線       : border / border2
+  文字       : text / muted（補足）
+  強調       : accent / accent2
+  状態色     : green / yellow / red / orange / purple
+  カンバン列 : col-todo / col-inprogress / col-review / col-done
+  行の色     : row-hover / row-group / row-group-hover / row-group-text（省略時は accent から自動、ライトのみ）
+  形         : radius（角丸） / shadow（影）
+  キー名にハイフンを含む場合は 'col-todo' のように引用符で囲みます。
+
+■ 追加CSSの書き方
+  他の状態に影響しないよう、先頭に html.tfz-skin を付けます。
+    html.tfz-skin .task-card { box-shadow: none; }
+  ライトだけ: html.tfz-skin.light ...   ダークだけ: html.tfz-skin:not(.light) ...
+  ヘッダーの色だけ変える例は skin_back.js を参照してください。
+  クラス名は本体の更新で変わることがあります。色は変数の指定を優先してください。
+
+■ 同梱サンプル
+  skin_nord.js（ライト・ダーク） / skin_mono.js（ライト・ダーク） / skin_sakura.js（ライトのみ）
+  skin_terminal.js（ダークのみ） / skin_back.js（ライトのみ・追加CSSの例）
+
+■ 注意
+  ・スキンはJavaScriptです。信頼できるファイルだけを追加してください。
+  ・外部サーバーの画像やフォントは、セキュリティ設定により読み込めない場合があります。
+  ・ファイルを直したら、スキンを選び直すと反映されます。
