@@ -1626,8 +1626,8 @@ html.mobile-mode .ios-blur-fix{display:block;position:fixed;top:0;left:0;right:0
 /* スマホ版の設定にアカウントは出さない（登録情報はPC側の settings.json にあり、スマホには取り込まれないため） */
 html.mobile-mode #settings-nav-accounts{display:none !important}
 /* v1.2.11: 表示テーマの切替はスマホ版の設定に出す（PC版はヘッダーのボタン） */
-#settings-theme-row{display:none}
-html.mobile-mode #settings-theme-row{display:flex}
+#settings-theme-row,#settings-skin-row{display:none}
+html.mobile-mode #settings-theme-row,html.mobile-mode #settings-skin-row{display:flex}
 
 /* スマホ：リストの下部に常に見える「タスクを追加」 / ガントの凡例は横スクロールの1行 */
 html.mobile-mode .gantt-legend{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none;gap:18px;padding:8px 14px}
@@ -1828,6 +1828,7 @@ html.mobile-mode .ti-btn{display:none}
               <div style="font-size:13px;color:var(--muted)">バージョン: <span style="color:var(--text);font-family:'JetBrains Mono',monospace" id="settings-version-num"></span></div>
               <div style="font-size:13px;color:var(--muted)">最終更新: <span style="color:var(--text)" id="settings-version-date"></span></div>
               <div id="settings-theme-row" style="font-size:13px;color:var(--muted);align-items:center;gap:8px">表示テーマ: <button id="settings-theme-btn" class="btn btn-secondary btn-sm" onclick="toggleTheme()">🌙 ダーク</button></div>
+              <div id="settings-skin-row" style="font-size:13px;color:var(--muted);align-items:center;gap:8px">スキン: <select id="settings-skin-select" onchange="selectSkin(this.value)" style="flex:1;min-width:0;font-size:16px;padding:4px 6px;background:var(--surface);color:var(--text);border:1px solid var(--border2);border-radius:6px"><option value="">標準</option></select></div>
               <div style="font-size:12px;color:var(--muted)">© 2026 Yusuke</div>
               <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:6px">
                 <a href="https://github.com/sasayan0825/TaskFlowZero" target="_blank" rel="noopener"
@@ -3077,7 +3078,7 @@ function toggleTheme() {
   if (state.currentView === 'burndown' && burndownChart) renderBurndown();
 }
 // ═══════════════════════════════════════
-// SKIN（v1.8.0・PC版のみ）
+// SKIN（v1.8.0。スマホ版は v1.8.1 から選択のみ・追加削除なし）
 //  skin/*.js が TFZ_registerSkin({name, light, dark, css}) を呼ぶ。light/dark は CSS 変数の上書き。
 //  選択はブラウザの localStorage に保存する。
 // ═══════════════════════════════════════
@@ -3128,16 +3129,17 @@ async function selectSkin(file) {
     localStorage.setItem(SKIN_CACHE_KEY, JSON.stringify({ file, def }));
   } catch(e) {}
   _useSkin(def);
-  renderSkinPane();
+  if (window.IS_MOBILE_MODE) renderMobileSkinSelect(); else renderSkinPane();
 }
 // 起動時：ちらつき防止のためキャッシュを先に適用し、その後ファイルを読み直す
 function initSkin() {
-  const file = window.IS_MOBILE_MODE ? '' : _selectedSkin();
+  const file = _selectedSkin();
   let cached = null;
   try { const c = JSON.parse(localStorage.getItem(SKIN_CACHE_KEY)); if (c && c.file === file) cached = c.def; } catch(e) {}
   _useSkin(file ? cached : null);
   if (file) _loadSkinFile(file).then(def => {
     if (_selectedSkin() !== file) return;
+    if (!def && window.IS_MOBILE_MODE) return;   // スマホは通信できないときキャッシュの配色を保つ
     try { localStorage.setItem(SKIN_CACHE_KEY, JSON.stringify({ file, def })); } catch(e) {}
     _useSkin(def);   // ファイルが無ければ標準表示（選択は残す）
   });
@@ -3148,6 +3150,17 @@ async function _skinRuntimeList() {
   window.TFZ_SKIN_LIST = [];
   await _loadScript(SKIN_DIR + '/skin_manifest.js');
   return window.TFZ_SKIN_LIST;
+}
+// スマホ版：HTMLと同じ配信元の skin フォルダから選ぶだけ
+async function renderMobileSkinSelect() {
+  const el = document.getElementById('settings-skin-select');
+  const files = await _skinRuntimeList();
+  for (const f of files) if (!_skins[f]) await _loadSkinFile(f);
+  const sel = _selectedSkin();
+  if (sel && !files.includes(sel)) files.push(sel);   // 一覧を取得できないときも選択中は表示する
+  el.innerHTML = '<option value="">標準</option>' + files.map(f =>
+    '<option value="' + esc(f) + '">' + esc((_skins[f] && _skins[f].name) || f) + '</option>').join('');
+  el.value = sel;
 }
 // 画面を開いたとき、skin フォルダと skin_manifest.js が無ければ作成する（既存の一覧は書き換えない）
 async function initSkinPane() {
@@ -8568,8 +8581,8 @@ function _viewFadeIn(el) {
 // ═══════════════════════════════════════
 // SETTINGS VIEW
 // ═══════════════════════════════════════
-const APP_VERSION      = '1.8.0';
-const APP_VERSION_DATE = '2026-12-25';
+const APP_VERSION      = '1.8.1';
+const APP_VERSION_DATE = '2026-12-28';
 
 // 本体の全標準ビューを隠す共通関数（プラグインからも呼べるようTaskFlowに公開）
 function _hideAllViews() {
@@ -8592,7 +8605,10 @@ function showSettings() {
   document.getElementById('settings-version-date').textContent = APP_VERSION_DATE;
   renderSidebar();
   renderSyncPane();
-  if (IS_MOBILE_MODE) showSettingsPane('sync');   // スマホでは設定を開いたらまず「スマホ連携」
+  if (IS_MOBILE_MODE) {
+    showSettingsPane('sync');   // スマホでは設定を開いたらまず「スマホ連携」
+    renderMobileSkinSelect();
+  }
 }
 
 function showSettingsPane(pane) {

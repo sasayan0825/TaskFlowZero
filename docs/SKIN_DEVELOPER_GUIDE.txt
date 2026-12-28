@@ -1,4 +1,4 @@
-TaskFlowZero スキン作成ガイド（v1.8.0 / PC版のみ）
+TaskFlowZero スキン作成ガイド（v1.8.0〜 / スマホ版は v1.8.1 から選択のみ）
 
 ■ 配置
   taskflowzero.html と同じ場所の skin フォルダに、1スキンにつき1つの .js を置きます。
